@@ -482,9 +482,11 @@
     iniciarParticulas(pz, {...(parts[voo.V.part] || {}), raios: voo.V.raios, tipo: voo.V.part === 'brasas' ? 'sol' : 'voo'});
     (async () => {
       await new Promise(r => setTimeout(r, 700));
+      if (id !== 'sol') { iniciarDesvio(id); }
       await falar(fala);
       await ganharSelo(id);
       if (id === 'sol' && modo === 'voo') calorDoSol();
+      else if (modo === 'voo' && desvio && !P().dicaDesvio) { P().dicaDesvio = 1; api.salvar(); falar(C.EXPED.desvio); }
     })();
     if (id === 'sol') { pz.insertAdjacentHTML('beforeend', `<div class="termometro" aria-label="Temperatura"><i></i><span>🌡</span></div>`); }
   }
@@ -496,7 +498,93 @@
     const bt = $('#xp-decolar'); bt && bt.classList.add('pisca-sair');
     falar(C.EXPED.calor);
   }
-  function sairVoo() { pararParticulas(); if (voo) { voo.cena.traverse(o => { o.geometry && o.geometry.dispose(); }); voo = null; } }
+  /* ---------- jogo de desvio durante o voo pela atmosfera ---------- */
+  const OBST = {
+    terra: ['passaro', 'balao', 'tempestade'], marte: ['redemoinho', 'rocha'], venus: ['raio', 'brasa'],
+    lua: ['meteoro'], mercurio: ['meteoro'], jupiter: ['raio', 'vortice', 'granizo'], saturno: ['gelo', 'vortice'],
+    urano: ['cristal', 'vortice'], netuno: ['cristal', 'vortice']
+  };
+  let desvio = null;
+  function iniciarDesvio(id) {
+    const pz = $('#xp-pouso'); if (!pz) return;
+    pz.insertAdjacentHTML('beforeend', `<canvas class="desvio-cv"></canvas><div class="desvio-prog"><span>Atravessando a atmosfera</span><div><i id="desvio-barra"></i></div></div>`);
+    const cv2 = pz.querySelector('.desvio-cv'), g = cv2.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
+    const tam = () => { cv2.width = innerWidth * dpr; cv2.height = innerHeight * dpr; }; tam();
+    desvio = {id, pz, cv: cv2, g, dpr, obs: [], t: 0, prox: 2.2, dur: 28, batidas: 0, desvios: 0, invul: 0, ultimo: performance.now(), raf: 0, fim: false, vel: 0.26};
+    const teclas = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]};
+    desvio.tecla = e => { const k = teclas[e.key]; if (k) { e.preventDefault(); naveVooMover(k[0] * 40, k[1] * 40); } };
+    addEventListener('keydown', desvio.tecla);
+    desvio.raf = requestAnimationFrame(passoDesvio);
+  }
+  function pararDesvio() { if (!desvio) return; cancelAnimationFrame(desvio.raf); removeEventListener('keydown', desvio.tecla); desvio = null; }
+  function criarObst() {
+    const D = desvio, tipos = OBST[D.id], tipo = tipos[Math.floor(Math.random() * tipos.length)];
+    const nv = D.pz.querySelector('.voo-nave img').getBoundingClientRect();
+    const alvoY = Math.random() < 0.55 ? nv.top + nv.height / 2 + (Math.random() - 0.5) * nv.height : innerHeight * (0.18 + Math.random() * 0.6);
+    const s = Math.min(innerWidth, innerHeight) * (tipo === 'tempestade' || tipo === 'vortice' || tipo === 'redemoinho' ? 0.16 : tipo === 'balao' ? 0.13 : 0.1) * (0.85 + Math.random() * 0.35);
+    D.obs.push({tipo, x: innerWidth + s, y: Math.max(innerHeight * 0.14, Math.min(innerHeight * 0.82, alvoY)), s, vx: (D.vel + Math.random() * 0.08) * innerWidth * (tipo === 'meteoro' || tipo === 'raio' ? 1.35 : 1), vy: tipo === 'meteoro' ? innerHeight * 0.05 : tipo === 'cristal' || tipo === 'granizo' ? innerHeight * 0.03 : 0, rot: Math.random() * 6, fase: Math.random() * 6});
+  }
+  function passoDesvio(agora) {
+    const D = desvio; if (!D) return;
+    D.raf = requestAnimationFrame(passoDesvio);
+    const dt = Math.min((agora - D.ultimo) / 1000, 0.05); D.ultimo = agora;
+    if (D.fim) return;
+    D.t += dt; D.invul -= dt;
+    const prog = Math.min(1, D.t / D.dur);
+    const barra = $('#desvio-barra'); if (barra) barra.style.width = (prog * 100) + '%';
+    /* começa calmo e acelera aos pouquinhos, devagar se ela bater */
+    D.vel = Math.min(0.42, D.vel + dt * 0.004);
+    D.prox -= dt;
+    if (D.prox <= 0 && prog < 0.92) { criarObst(); D.prox = 1.6 - Math.min(0.7, D.t * 0.02) + Math.random() * 0.6; }
+    const g = D.g, k = D.dpr; g.clearRect(0, 0, D.cv.width, D.cv.height);
+    const img = D.pz.querySelector('.voo-nave img'); const r = img && img.getBoundingClientRect();
+    const cx = r ? r.left + r.width / 2 : 0, cy = r ? r.top + r.height * 0.55 : 0, rx = r ? r.width * 0.42 : 0, ry = r ? r.height * 0.28 : 0;
+    for (let i = D.obs.length - 1; i >= 0; i--) {
+      const o = D.obs[i];
+      o.x -= o.vx * dt; o.y += o.vy * dt; o.rot += dt * 2; o.fase += dt * 8;
+      desenharObst(g, o, k);
+      if (!o.bateu && r && D.invul <= 0) { const nx = (o.x - cx) / (rx + o.s * 0.4), ny = (o.y - cy) / (ry + o.s * 0.4); if (nx * nx + ny * ny < 1) bateuVoo(o); }
+      if (!o.passou && o.x < cx - rx) { o.passou = true; if (!o.bateu) { D.desvios++; if (D.desvios === 6 || D.desvios === 16) falar(C.MISSAO.bem); } }
+      if (o.x < -o.s * 2) D.obs.splice(i, 1);
+    }
+    if (prog >= 1 && !D.fim) atravessou();
+  }
+  function bateuVoo(o) {
+    const D = desvio; o.bateu = true; D.batidas++; D.invul = 1.2; D.vel = Math.max(0.2, D.vel - 0.04);
+    const nv = D.pz.querySelector('.voo-nave'); nv.classList.remove('escudo-on'); void nv.offsetWidth; nv.classList.add('escudo-on');
+    D.pz.classList.remove('tremeu'); void D.pz.offsetWidth; D.pz.classList.add('tremeu');
+    api.sfx('pop');
+    if (D.batidas === 1 || D.batidas % 4 === 0) falar(C.MISSAO.escudo);
+  }
+  async function atravessou() {
+    const D = desvio; D.fim = true; D.obs = []; D.g.clearRect(0, 0, D.cv.width, D.cv.height);
+    D.pz.querySelector('.desvio-prog')?.classList.add('completo');
+    api.sfx('festa'); api.confete();
+    await falar(C.EXPED.atravessou);
+    if (modo !== 'voo' || !desvio || desvio !== D) return;
+    if (C.EXPED.astros[D.id].pousa) { pararDesvio(); sairVoo(); pousar(); }
+  }
+  function naveVooMover(dx, dy) { const el = $('#xp-pouso .voo-nave'); if (el && el._mover) el._mover(dx, dy); }
+  function desenharObst(g, o, k) {
+    const x = o.x * k, y = o.y * k, s = o.s * k;
+    g.save(); g.translate(x, y); g.shadowColor = 'rgba(255,255,255,.55)'; g.shadowBlur = 10 * k;
+    const brilho = (cor, rr) => { const gr = g.createRadialGradient(0, 0, 0, 0, 0, rr); gr.addColorStop(0, cor); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rr, 0, 7); g.fill(); };
+    const rocha = (c1, c2) => { g.rotate(o.rot); const gr = g.createRadialGradient(-s * 0.15, -s * 0.15, s * 0.05, 0, 0, s * 0.5); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, rr = s * (0.38 + 0.12 * Math.sin(i * 2.7 + o.s)); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); };
+    switch (o.tipo) {
+      case 'passaro': { const asa = Math.sin(o.fase) * s * 0.35; g.strokeStyle = '#2b2b3a'; g.lineWidth = s * 0.09; g.lineCap = 'round'; g.beginPath(); g.moveTo(-s * 0.5, -asa); g.quadraticCurveTo(-s * 0.2, -s * 0.1, 0, 0); g.quadraticCurveTo(s * 0.2, -s * 0.1, s * 0.5, -asa); g.stroke(); break; }
+      case 'balao': { g.fillStyle = '#e5484d'; g.beginPath(); g.ellipse(0, -s * 0.2, s * 0.42, s * 0.5, 0, 0, 7); g.fill(); g.fillStyle = '#F7CF55'; g.fillRect(-s * 0.42, -s * 0.25, s * 0.84, s * 0.12); g.strokeStyle = '#6b4a2a'; g.lineWidth = s * 0.03; g.beginPath(); g.moveTo(-s * 0.2, s * 0.25); g.lineTo(-s * 0.12, s * 0.45); g.moveTo(s * 0.2, s * 0.25); g.lineTo(s * 0.12, s * 0.45); g.stroke(); g.fillStyle = '#8a5a33'; g.fillRect(-s * 0.13, s * 0.45, s * 0.26, s * 0.18); break; }
+      case 'tempestade': { g.fillStyle = '#4a4f63'; for (const [dx, dy, rr] of [[-0.3, 0.05, 0.3], [0, -0.12, 0.38], [0.32, 0.04, 0.3], [0.05, 0.12, 0.32]]) { g.beginPath(); g.arc(dx * s, dy * s, rr * s, 0, 7); g.fill(); } if (Math.sin(o.fase * 0.7) > 0.3) { g.strokeStyle = '#ffe27a'; g.lineWidth = s * 0.06; g.beginPath(); g.moveTo(0, s * 0.3); g.lineTo(-s * 0.1, s * 0.55); g.lineTo(s * 0.05, s * 0.55); g.lineTo(-s * 0.08, s * 0.85); g.stroke(); } break; }
+      case 'redemoinho': case 'vortice': { g.rotate(o.rot * 1.5); const cor = o.tipo === 'redemoinho' ? 'rgba(200,110,70,' : 'rgba(255,255,255,'; for (let i = 0; i < 4; i++) { g.strokeStyle = cor + (0.7 - i * 0.12) + ')'; g.lineWidth = s * 0.07; g.beginPath(); g.arc(0, 0, s * (0.12 + i * 0.11), i, i + 4.2); g.stroke(); } break; }
+      case 'rocha': rocha('#b8583a', '#5e2414'); break;
+      case 'brasa': brilho('rgba(255,140,40,.7)', s * 0.8); rocha('#ffb03a', '#8a2a08'); break;
+      case 'meteoro': { g.save(); g.rotate(-0.25); const gr = g.createLinearGradient(0, 0, s * 2.2, 0); gr.addColorStop(0, 'rgba(255,200,120,.8)'); gr.addColorStop(1, 'rgba(255,120,60,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, -s * 0.25); g.lineTo(s * 2.2, 0); g.lineTo(0, s * 0.25); g.fill(); g.restore(); rocha('#9d9488', '#4a443e'); break; }
+      case 'raio': { brilho('rgba(255,240,150,.5)', s * 0.9); g.strokeStyle = '#fff6b0'; g.lineWidth = s * 0.12; g.lineJoin = 'round'; g.beginPath(); g.moveTo(s * 0.1, -s * 0.6); g.lineTo(-s * 0.15, 0); g.lineTo(s * 0.1, 0); g.lineTo(-s * 0.1, s * 0.6); g.stroke(); break; }
+      case 'granizo': case 'gelo': rocha('#f2fbff', '#8fb8d0'); break;
+      case 'cristal': { g.rotate(o.rot); g.strokeStyle = '#eaf8ff'; g.lineWidth = s * 0.07; g.lineCap = 'round'; for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, s * 0.45); g.moveTo(0, s * 0.28); g.lineTo(s * 0.12, s * 0.38); g.moveTo(0, s * 0.28); g.lineTo(-s * 0.12, s * 0.38); g.stroke(); } break; }
+    }
+    g.restore();
+  }
+  function sairVoo() { pararDesvio(); pararParticulas(); if (voo) { voo.cena.traverse(o => { o.geometry && o.geometry.dispose(); }); voo = null; } }
   /* a nave do voo também vai para onde o dedo levar */
   function arrastarNaveVoo(el) {
     let arr = null, x = 0, y = 0;
@@ -505,6 +593,7 @@
     el.addEventListener('pointermove', e => { if (!arr) return; x = Math.max(-innerWidth * 0.3, Math.min(innerWidth * 0.3, e.clientX - arr.x0)); y = Math.max(-innerHeight * 0.25, Math.min(innerHeight * 0.22, e.clientY - arr.y0)); pos(); });
     const fim = () => { arr = null; el.classList.remove('segura'); };
     el.addEventListener('pointerup', fim); el.addEventListener('pointercancel', fim);
+    el._mover = (dx, dy) => { x = Math.max(-innerWidth * 0.3, Math.min(innerWidth * 0.3, x + dx)); y = Math.max(-innerHeight * 0.25, Math.min(innerHeight * 0.22, y + dy)); pos(); };
   }
   async function ganharSelo(id) {
     if (selos()[id]) return;

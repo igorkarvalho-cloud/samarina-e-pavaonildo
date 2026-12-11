@@ -71,6 +71,8 @@
     selo: 'Ganhamos o selo desse lugar no nosso passaporte espacial!',
     todos: 'Você visitou todos os astros! Você é uma astronauta de verdade!',
     pulo: 'Toca na gente pra ver como a gente pula aqui!',
+    desvio: 'Cuidado com os obstáculos! Leva a nave com o dedo pra desviar!',
+    atravessou: 'Conseguimos atravessar a atmosfera! Você é uma ótima pilota!',
     calor: 'Samarina, tá ficando quente demais! Tô suando! Comandante, tira a gente daqui!',
     alivio: 'Ufa! Que alívio! Lá perto do Sol é quente demais!',
     astros: {

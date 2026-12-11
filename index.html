@@ -532,6 +532,20 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .mj-op.errado{opacity:.45}
 .mj-erro{position:absolute;inset:40% 10% auto;text-align:center;font-size:22px}
 </style>
+<style>
+/* jogo de desvio no voo pela atmosfera */
+.desvio-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.desvio-prog{position:absolute;left:50%;top:132px;transform:translateX(-50%);width:min(70vw,460px);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3;pointer-events:none}
+.desvio-prog span{font:800 15px 'Nunito';color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.desvio-prog div{width:100%;height:14px;border-radius:999px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);overflow:hidden}
+.desvio-prog i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#40C9C6,#B58BE8,#F7CF55)}
+.desvio-prog.completo div{box-shadow:inset 0 0 0 2px #F7CF55,0 0 16px #F7CF55}
+.voo-nave .nave::after{content:"";position:absolute;inset:-12% -6%;border-radius:50%;background:radial-gradient(ellipse,rgba(127,231,255,0) 55%,rgba(127,231,255,.5) 68%,rgba(220,250,255,.85) 72%,rgba(127,231,255,0) 76%);opacity:0;pointer-events:none}
+.voo-nave.escudo-on .nave::after{animation:escudoVoo 1.1s ease-out}
+@keyframes escudoVoo{0%{opacity:1;transform:scale(.95)}100%{opacity:0;transform:scale(1.08)}}
+.xp-pouso.tremeu{animation:tremeuVoo .35s linear}
+@keyframes tremeuVoo{20%{transform:translate(6px,-3px)}40%{transform:translate(-5px,4px)}60%{transform:translate(4px,2px)}80%{transform:translate(-3px,-2px)}}
+</style>
 <main id="app" aria-live="polite"></main>
 
 <style>
