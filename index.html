@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Mundo Encantado da Samarina</title>
+<meta name="claude:search" content="Aplicativo educativo infantil bilíngue que mistura aprendizado e jogo: uma criança ensina um pavão amigo sobre o sistema solar, números e palavras em português e inglês. Tem mini-jogos de foguete, chuva de penas e bolhas, missão do dia, cauda de penas como progresso e área dos pais. Visual lilás com penas de pavão e botões grandes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carinhoso, mágico, calmo — uma criança de 4 anos manda e o pavão aprende.
+   IDEA: um jardim de pavão ao entardecer, cada ambiente é uma pena do leque.
+   PICTURE: Samarina e o Pavãonildo grandes; a cauda de penas cresce com o progresso.
+   COLOUR and TYPE: lilás dominante, lavanda de fundo, turquesa e esmeralda de apoio, dourado como brilho; Baloo 2 + Nunito.
+   LAYOUT: telas cheias, um assunto por vez, botões enormes, quase nada para ler. */
+:root{color-scheme:light;--lilas:#B58BE8;--lavanda:#DCC8F5;--violeta:#8652C7;--turq:#40C9C6;--esm:#219B78;--ouro:#E9C46A;--fundo:#F6EFFE;--tinta:#2E1A47;--suave:#6B5A80;--card:#FFFFFF}
+*{box-sizing:border-box;min-width:0}
+html{background:#EBDDFB}
+html,body{margin:0}
+body{min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,#fff 0%,var(--fundo) 55%,#EBDDFB 100%);color:var(--tinta);font:600 17px/1.45 'Nunito',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--turq);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.topo{display:flex;align-items:center;gap:12px;padding:12px max(4vw,14px);position:sticky;top:0;z-index:5;background:rgba(246,239,254,.86);backdrop-filter:blur(8px)}
+.topo h1{font-size:clamp(20px,3.2vw,30px);color:var(--violeta);flex:1}
+.ico{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:#fff;box-shadow:0 2px 0 var(--lavanda)}
+.ico svg{width:24px;height:24px}
+main{max-width:1180px;margin:0 auto;padding:8px max(4vw,14px) 48px}
+</style>
+<header class="topo">
+  <button class="ico" id="bt-casa" aria-label="Voltar ao jardim"><svg viewBox="0 0 24 24" fill="none" stroke="#8652C7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></button>
+  <h1>O Mundo Encantado da Samarina</h1>
+  <button class="ico" id="bt-pais" aria-label="Área dos pais"><svg viewBox="0 0 24 24" fill="none" stroke="#6B5A80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+</header>
+
+<style>
+.heroi{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center;padding:8px 0 20px}
+.cena{position:relative;aspect-ratio:1/1;max-height:62vh;border-radius:36px;overflow:hidden;background:var(--lavanda);box-shadow:0 18px 40px -18px rgba(134,82,199,.55)}
+.cena img{width:100%;height:100%;object-fit:cover;display:block}
+.balao{position:relative;background:#fff;border-radius:28px;padding:18px 22px;font-size:clamp(18px,2.2vw,22px);box-shadow:0 6px 0 var(--lavanda);min-height:70px}
+.balao::after{content:"";position:absolute;left:34px;bottom:-14px;border:14px solid transparent;border-top-color:#fff;border-bottom:0}
+.pav{width:clamp(120px,18vw,190px);height:auto;display:block;filter:drop-shadow(0 10px 14px rgba(46,26,71,.18))}
+.pav.fala{animation:balanca 1.2s ease-in-out infinite}
+@keyframes balanca{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-3deg) translateY(-4px)}}
+.lado{display:flex;flex-direction:column;gap:18px}
+.linha-pav{display:flex;align-items:flex-end;gap:14px}
+.missao{display:flex;align-items:center;gap:16px;width:100%;padding:18px 22px;border-radius:30px;background:linear-gradient(135deg,var(--violeta),var(--lilas));color:#fff;box-shadow:0 8px 0 #6a3fa3;font-family:'Baloo 2';font-size:clamp(24px,3vw,32px);text-align:left}
+.missao:active{transform:translateY(4px);box-shadow:0 4px 0 #6a3fa3}
+.missao svg{width:54px;height:54px;flex:none}
+.ambientes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:8px}
+.amb{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px 16px;border-radius:30px;background:#fff;box-shadow:0 6px 0 var(--lavanda);font-family:'Baloo 2';font-size:22px;color:var(--violeta)}
+.amb:active{transform:translateY(3px);box-shadow:0 3px 0 var(--lavanda)}
+.amb svg{width:96px;height:96px}
+.amb small{font:700 14px 'Nunito';color:var(--suave)}
+.cauda-box{display:flex;align-items:center;gap:14px;background:#fff;border-radius:28px;padding:12px 18px;box-shadow:0 6px 0 var(--lavanda)}
+.cauda-box svg{width:150px;height:90px;flex:none}
+@media(max-width:760px){.heroi{grid-template-columns:1fr}.cena{max-height:none}}
+</style>
+
+<style>
+/* Ajustes com base nas aulas de Design para Dispositivos Móveis (Uninter):
+   consistência e padrões, cor por mundo (similaridade da Gestalt), contraste,
+   estados de botão, visibilidade de onde a criança está e layout que ocupa a tela. */
+:root{--c-astro:#2B2066;--c-mat:#137370;--c-idio:#136B52}
+/* Similaridade: cada mundo tem sempre a mesma cor, nos jogos e nos lugares */
+.jogos .jg.f{background:radial-gradient(120% 90% at 50% 20%,#3a2b86,#120c2e);box-shadow:0 6px 0 #120c2e}
+.jogos .jg.p{background:linear-gradient(180deg,#2FB0AC,#137370);box-shadow:0 6px 0 #0d5250}
+.jogos .jg.b{background:linear-gradient(180deg,#36B98F,#136B52);box-shadow:0 6px 0 #0d4d3b}
+.jg span{text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.amb[data-amb="astro"]{--cor:#3a2b86}.amb[data-amb="mat"]{--cor:#137370}.amb[data-amb="idio"]{--cor:#136B52}
+.amb[data-amb]{box-shadow:0 6px 0 var(--cor,var(--lavanda));color:var(--cor,var(--violeta))}
+.amb[data-amb]:active{box-shadow:0 3px 0 var(--cor,var(--lavanda))}
+.amb[data-amb] small{background:color-mix(in srgb,var(--cor) 12%,#fff);color:var(--cor);padding:3px 12px;border-radius:999px}
+.viagem-ico{position:relative;width:110px;height:96px}
+.viagem-ico svg{position:absolute;inset:0;width:100%!important;height:100%!important}
+.viagem-ico img{position:absolute;width:auto!important;object-fit:contain}
+/* Visibilidade: a casinha fica marcada quando ela já está no início */
+#bt-casa[aria-current="page"]{background:var(--violeta);box-shadow:0 2px 0 #6a3fa3}
+#bt-casa[aria-current="page"] svg{stroke:#fff}
+/* Estados de botão: pressionado, desabilitado e passar o mouse */
+.ouvir:active,.ico:active{transform:translateY(2px);box-shadow:0 2px 0 var(--lavanda)}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media(hover:hover){.jg:hover,.amb:hover,.missao:hover,.grande:hover{filter:brightness(1.06)}.op:hover,.ouvir:hover,.ico:hover{background:#FBF7FF}}
+/* Consistência: a mesma barra de ações no pé de toda atividade (Repetir sempre no mesmo lugar) */
+.acoes{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:56px}
+.acoes-esq{display:flex;align-items:center;gap:10px;min-height:52px}
+/* Missão: mostra quanto já foi feito e deixa continuar depois */
+.missao .m-txt{display:flex;flex-direction:column;gap:6px;flex:1}
+.missao .m-prog{display:flex;align-items:center;gap:10px;font:800 15px 'Nunito';color:#fff;opacity:.95}
+.missao .m-prog i{flex:1;max-width:220px;height:10px;border-radius:999px;background:rgba(255,255,255,.3);overflow:hidden}
+.missao .m-prog i b{display:block;height:100%;background:var(--ouro);border-radius:999px}
+/* Responsivo: o palco do jogo usa a altura que a tela tem */
+.topo-acoes.so-missao{grid-template-columns:1fr}
+/* Fundo: jardim do Pavãonildo ao entardecer, suave para não tirar a atenção das atividades */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:#F3EAFE url("img/fundo-jardim.jpg") center bottom/cover no-repeat;pointer-events:none}
+body{background:transparent}
+html{background:#F3EAFE}
+.palco-jogo{height:clamp(380px,calc(100dvh - 360px),720px)}
+@media(max-width:600px){.palco-jogo{height:clamp(340px,calc(100dvh - 330px),620px)}}
+</style>
+<style>
+/* ---------- Expedição espacial ---------- */
+.exped-card{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:150px;margin-top:18px;padding:22px 26px;border-radius:30px;color:#fff;text-align:left;background:radial-gradient(120% 140% at 85% 30%,#3a2b86 0%,#120c2e 60%,#07051a 100%);box-shadow:0 7px 0 #07051a}
+.exped-card::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 30%,#fff,transparent),radial-gradient(1px 1px at 30% 75%,#fff,transparent),radial-gradient(1.5px 1.5px at 48% 20%,#fff,transparent),radial-gradient(1px 1px at 62% 82%,#fff,transparent),radial-gradient(2px 2px at 8% 70%,#fff,transparent),radial-gradient(1px 1px at 40% 50%,#fff,transparent);opacity:.8}
+.exped-card:active{transform:translateY(4px);box-shadow:0 3px 0 #07051a}
+.exped-card.carregando{opacity:.7}
+.ec-txt{position:relative;display:flex;flex-direction:column;gap:4px}
+.ec-txt b{font-family:'Baloo 2';font-size:clamp(26px,3.4vw,36px);line-height:1}
+.ec-txt small{font:700 16px 'Nunito';opacity:.85;max-width:30ch}
+.ec-fig{position:relative;width:220px;height:120px;flex:none}
+.ec-sat{position:absolute;right:0;top:-10px;width:130px}
+.ec-ter{position:absolute;left:20px;bottom:-8px;width:62px}
+.ec-nave{position:absolute;left:70px;top:44px;width:86px;height:44px;border-radius:30px 40px 40px 30px;background:linear-gradient(#fff,#d9ccf2);border:3px solid #8652C7;animation:ecvoa 3s ease-in-out infinite}
+.ec-nave img{position:absolute;right:8px;top:5px;width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #40C9C6}
+.ec-nave::before{content:"";position:absolute;left:-18px;top:12px;width:20px;height:14px;border-radius:50%;background:radial-gradient(circle at 70% 50%,#FFE27A,#F7A440 60%,transparent 70%)}
+@keyframes ecvoa{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(8px,-8px) rotate(2deg)}}
+@media(max-width:600px){.ec-fig{width:120px}.ec-sat{width:80px}.ec-ter{display:none}.ec-nave{left:0}}
+
+body.em-expedicao{overflow:hidden}
+body.em-expedicao .topo,body.em-expedicao main{visibility:hidden}
+.xp{position:fixed;inset:0;z-index:50;background:#02020a;color:#fff;font-family:'Nunito',system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#xp-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.xp-rot{position:absolute;inset:0;pointer-events:none}
+.xp-rot span{position:absolute;left:0;top:0;font:800 12px 'Nunito';color:#dfe6ff;text-shadow:0 1px 3px #000;white-space:nowrap;transition:opacity .3s}
+.xp-topo{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:12px max(3vw,14px);background:linear-gradient(180deg,rgba(2,2,10,.8),rgba(2,2,10,0));z-index:4}
+.xp-topo h2{font-family:'Baloo 2';font-size:clamp(20px,3vw,28px);color:#fff;flex:1}
+.xp-ico{background:rgba(255,255,255,.95)}
+.xp-selos{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:52vw}
+.selo{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.selo img{width:24px;height:24px;filter:grayscale(1) brightness(.45)}
+.selo.tem{background:rgba(233,196,106,.25);box-shadow:inset 0 0 0 2px #E9C46A}
+.selo.tem img{filter:none}
+.selo.novo{animation:selonovo 1.2s ease}
+@keyframes selonovo{0%{transform:scale(1)}40%{transform:scale(1.9)}100%{transform:scale(1)}}
+.xp-fala{position:absolute;left:max(3vw,14px);top:72px;display:flex;align-items:flex-start;gap:10px;max-width:min(620px,86vw);z-index:4;opacity:0;transform:translateY(-8px);transition:.35s;pointer-events:none}
+.xp-fala.ativo{opacity:1;transform:none}
+.xp-fala img{width:74px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.xp-fala .cap{position:absolute;left:30px;top:-4px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),rgba(190,230,255,.12) 45%,rgba(190,230,255,.05) 70%);box-shadow:inset 0 0 0 2px rgba(220,240,255,.6)}
+.xp-fala p{margin:6px 0 0;background:rgba(255,255,255,.95);color:var(--tinta);border-radius:22px;padding:12px 16px;font-size:clamp(16px,2vw,19px);font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.xp-fala p:empty{display:none}
+.xp-baixo{position:absolute;left:0;right:0;bottom:0;padding:0 max(3vw,14px) max(16px,env(safe-area-inset-bottom));z-index:5;pointer-events:none}
+.xp-painel{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 auto;max-width:900px}
+.xp-mapa{flex-direction:row;justify-content:space-between;flex-wrap:wrap;width:100%;pointer-events:none}.xp-mapa > *{pointer-events:auto}.xp-mapa .xp-dica{pointer-events:none}
+.xp-dica{margin:0;font:800 17px 'Nunito';color:#e8e2ff;display:flex;align-items:center;gap:10px;text-shadow:0 1px 4px #000}
+.xp-dedo{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 6px rgba(255,255,255,.2);animation:dedo 1.6s ease-in-out infinite}
+@keyframes dedo{0%,100%{transform:scale(.8)}50%{transform:scale(1.1)}}
+.xp-bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;min-width:56px;padding:0 18px;border-radius:999px;background:rgba(24,14,48,.62);color:#fff;font:800 17px 'Nunito';backdrop-filter:blur(8px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.xp-bt:active{transform:translateY(2px)}
+.xp-bt svg{width:28px;height:28px}
+.xp-bt:disabled{opacity:.35}
+.xp-bt span{white-space:nowrap}
+.xp-pousar{background:linear-gradient(135deg,#8652C7,#B58BE8);box-shadow:0 5px 0 #4b2a80;font-family:'Baloo 2';font-size:22px;min-height:64px;padding:0 26px}
+.xp-pousar svg{width:44px;height:28px}
+.xp-alem{gap:10px}.xp-alem img{width:40px;height:40px}
+.xp-linha-nome{display:flex;align-items:center;gap:14px}
+.xp-nome{margin:0;font-family:'Baloo 2';font-size:clamp(34px,5vw,52px);line-height:1;text-shadow:0 3px 12px rgba(0,0,0,.6)}
+.xp-seta{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font:800 34px/1 'Nunito';box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.xp-acoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+/* nave */
+.nave{position:absolute;width:200px;z-index:3}
+.nave svg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.nave .janela{position:absolute;left:52%;top:26%;width:30%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 40% 35%,#cdeffb,#4aa6c4);border:4px solid #8652C7;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5)}
+.nave .janela::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%)}
+.j-sam{position:absolute;left:-6%;top:12%;width:66%;height:66%;object-fit:cover;border-radius:50%}
+.j-pav{position:absolute;right:-28%;top:-8%;width:104%;transform:scaleX(-1)}
+.nave .fogo{animation:fogo .25s ease-in-out infinite alternate;transform-origin:30px 75px}
+@keyframes fogo{from{transform:scaleX(.8)}to{transform:scaleX(1.2)}}
+.nave.voa{left:-220px;bottom:30%;animation:navevoa 1.9s cubic-bezier(.5,0,.5,1) forwards}
+@keyframes navevoa{0%{transform:translate(0,0) scale(.8) rotate(-8deg)}60%{transform:translate(60vw,-18vh) scale(1.1) rotate(-12deg);opacity:1}100%{transform:translate(110vw,-30vh) scale(.3) rotate(-16deg);opacity:0}}
+.nave.parada{left:max(3vw,14px);bottom:170px;width:170px;cursor:pointer;animation:flutuar 3s ease-in-out infinite;pointer-events:auto}
+@keyframes flutuar{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@media(max-width:700px){.nave.parada{width:120px;bottom:200px}}
+/* pouso */
+.xp-pouso{position:absolute;inset:0;z-index:3;overflow:hidden;animation:chegar .9s ease}
+.xp-pouso[hidden]{display:none}
+.xp-pouso.saindo{animation:sair .9s ease forwards}
+@keyframes chegar{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+@keyframes sair{to{opacity:0;transform:scale(.85) translateY(-6%)}}
+.xp-pouso .ceu{position:absolute;inset:0}
+.estrelas-ceu,.alem-estrelas{position:absolute;inset:0;background:url(img/tex/estrelas.jpg) center/cover;opacity:.9}
+.ceu-sol{position:absolute;width:var(--tam);height:var(--tam);border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 0%,#fff6d8 35%,#ffd36b 60%,rgba(255,200,90,0) 72%);box-shadow:0 0 calc(var(--tam)*.6) calc(var(--tam)*.25) rgba(255,210,120,.55)}
+.ceu-sol.fraco{opacity:.45;filter:blur(10px)}
+.ceu-sol.azul{background:radial-gradient(circle,#fff 0%,#eef6ff 40%,rgba(160,200,255,.6) 60%,rgba(160,200,255,0) 75%);box-shadow:0 0 40px 20px rgba(150,190,255,.45)}
+.terra-ceu{position:absolute;right:10%;top:10%;width:min(22vmin,170px)}
+.terra-ceu img{width:100%;filter:drop-shadow(0 0 20px rgba(120,170,255,.5))}
+.brilha{animation:brilhaxp 1.6s ease}
+@keyframes brilhaxp{30%{filter:drop-shadow(0 0 24px #fff) brightness(1.3)}}
+.chao{position:absolute;left:-5%;right:-5%;bottom:0;height:44%;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,var(--tom) 30%,rgba(0,0,0,.45) 100%),var(--tex) center 40%/160% auto;border-radius:50% 50% 0 0/14% 14% 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.35)}
+.chao .cr{position:absolute;width:var(--s);height:calc(var(--s)*.32);border-radius:50%;background:radial-gradient(ellipse at 50% 30%,rgba(0,0,0,.45),rgba(0,0,0,.15) 60%,rgba(255,255,255,.18) 72%,transparent 76%)}
+.chao .rocha{position:absolute;width:var(--s);height:calc(var(--s)*.62);border-radius:45% 55% 30% 30%;background:radial-gradient(circle at 35% 30%,#b8583a,#5e2414);box-shadow:4px 6px 8px rgba(0,0,0,.35)}
+.vulcao{position:absolute;left:8%;bottom:38%;width:46%;height:22%;background:var(--c);clip-path:polygon(0 100%,40% 8%,46% 0,54% 0,60% 8%,100% 100%);opacity:.75;filter:blur(1px)}
+.nevoa{position:absolute;inset:0;background:linear-gradient(180deg,var(--n),rgba(255,255,255,0) 40%,var(--n) 75%);animation:nevoa 8s ease-in-out infinite alternate;pointer-events:none}
+@keyframes nevoa{from{opacity:.7}to{opacity:1}}
+.grupo-astro{position:absolute;left:0;right:0;bottom:14%;height:42%;pointer-events:none}
+.grupo-astro .nave.pousada{left:6%;bottom:0;width:min(34vw,300px);transform:rotate(-4deg);pointer-events:auto}
+.astronauta{position:absolute;bottom:2%;pointer-events:auto;background:none}
+.astronauta.sam{left:46%;width:min(16vw,130px)}
+.astronauta.sam .traje{width:100%;height:auto;display:block}
+.astronauta.sam .cabeca{position:absolute;left:18%;top:-12%;width:64%;aspect-ratio:1;border-radius:50%;overflow:hidden}
+.astronauta.sam .cabeca img{width:100%;height:100%;object-fit:cover}
+.astronauta.sam .capacete{left:6%;top:-20%;width:88%}
+.astronauta.pav{left:64%;width:min(28vw,240px)}
+.astronauta.pav img{width:100%;display:block;filter:drop-shadow(0 10px 10px rgba(0,0,0,.4))}
+.astronauta.pav .capacete{left:42%;top:-6%;width:46%}
+.capacete{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.6),rgba(200,235,255,.14) 35%,rgba(200,235,255,.06) 70%,rgba(255,255,255,.25) 100%);box-shadow:inset 0 0 0 3px rgba(230,245,255,.75),0 0 12px rgba(180,220,255,.35);pointer-events:none}
+.pegada{position:absolute;width:28px;height:12px;border-radius:50%;background:rgba(0,0,0,.35);box-shadow:inset 0 2px 3px rgba(0,0,0,.5);animation:somepeg 9s linear forwards}
+@keyframes somepeg{80%{opacity:1}100%{opacity:0}}
+.po{position:absolute;width:8px;height:8px;border-radius:50%;opacity:.8;animation:po var(--t,.8s) ease-out forwards}
+@keyframes po{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.clarao{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.clarao.pisca{animation:pisca .6s ease}
+@keyframes pisca{0%{opacity:0}10%{opacity:.75}20%{opacity:.1}30%{opacity:.5}100%{opacity:0}}
+.toque-extra{position:absolute;background:none}
+/* Terra: o jardim de casa */
+.cena-terra{position:absolute;inset:0;background:url(img/fundo-jardim.jpg) center bottom/cover,linear-gradient(#bfe4ff,#eaf6ff)}
+.nuvem{position:absolute;width:180px;height:60px;border-radius:40px;background:#fff;opacity:.85;box-shadow:40px -20px 0 10px #fff,90px 0 0 -4px #fff;animation:nuvem 40s linear infinite}
+.nuvem.n1{top:12%;left:-20%}.nuvem.n2{top:24%;left:-40%;animation-duration:60s;transform:scale(.7)}
+@keyframes nuvem{to{left:120%}}
+/* gigantes de gás */
+.nuvens-gas{position:absolute;left:0;right:0;background-repeat:repeat-x;background-size:auto 260%;animation:gas 80s linear infinite}
+.nuvens-gas.c1{bottom:0;height:46%;background-position:0 60%;border-radius:60% 60% 0 0/12% 12% 0 0;filter:saturate(1.1)}
+.nuvens-gas.c2{bottom:-6%;height:30%;background-position:0 30%;opacity:.85;animation-duration:50s;border-radius:50% 50% 0 0/20% 20% 0 0}
+@keyframes gas{to{background-position-x:-2000px}}
+.mancha{position:absolute;left:58%;bottom:22%;width:18vmin;height:9vmin;border-radius:50%;background:radial-gradient(ellipse,#b8452a,#d9774f 55%,rgba(230,150,110,0) 72%);animation:giramancha 6s linear infinite}
+@keyframes giramancha{50%{transform:scale(1.06,.94)}}
+.luinha{position:absolute;width:12px;height:12px;border-radius:50%;background:#f2e6c9;box-shadow:0 0 8px #fff}.luinha.p{width:7px;height:7px}
+.aneis-ceu{position:absolute;left:-30%;right:-30%;top:-6%;height:52%;border-radius:50%;background:none;box-shadow:inset 0 -18px 0 0 rgba(236,220,176,.55),inset 0 -34px 0 0 rgba(190,160,110,.35),inset 0 -40px 0 0 rgba(0,0,0,.25),inset 0 -58px 0 0 rgba(236,220,176,.3);transform:rotate(-8deg)}
+.flutua{position:absolute;left:50%;top:44%;width:min(70vw,560px);transform:translate(-50%,-50%);animation:boia 4s ease-in-out infinite}
+.flutua .nave{position:relative;width:100%}
+@keyframes boia{0%,100%{transform:translate(-50%,-50%) rotate(-2deg)}50%{transform:translate(-50%,-56%) rotate(2deg)}}
+.nave.bate{animation:bate .5s ease}
+@keyframes bate{40%{transform:scale(1.06) rotate(3deg)}}
+/* Sol */
+.cena-sol{position:absolute;inset:0;background:radial-gradient(140% 90% at 50% 120%,#fff4c2 0%,#ffb340 25%,#d9480f 50%,#3a0a02 80%,#120200 100%)}
+.cena-sol .sup{position:absolute;left:-20%;right:-20%;bottom:-55%;height:95%;border-radius:50%;background:url(img/tex/sol.jpg) center/60% auto;box-shadow:0 0 120px 60px rgba(255,170,60,.65);animation:sup 30s linear infinite}
+@keyframes sup{to{background-position-x:-1200px}}
+.labareda{position:absolute;bottom:34%;width:22vmin;height:16vmin;border:2.4vmin solid rgba(255,190,80,.9);border-bottom:0;border-radius:50% 50% 0 0;filter:blur(2px);animation:lab 5s ease-in-out infinite;cursor:pointer}
+.labareda.l1{left:12%}.labareda.l2{left:58%;animation-delay:-2s;width:30vmin;height:22vmin}.labareda.l3{left:36%;animation-delay:-3.5s;width:14vmin;height:10vmin}
+@keyframes lab{0%,100%{transform:scaleY(.7);opacity:.6}50%{transform:scaleY(1.15);opacity:1}}
+.nave.escudo::before{content:"";position:absolute;inset:-18% -10%;border-radius:50%;background:radial-gradient(circle,rgba(120,220,255,0) 55%,rgba(120,220,255,.35) 68%,rgba(200,245,255,.7) 72%,rgba(120,220,255,0) 76%);animation:escudo 1.5s ease-in-out infinite alternate}
+@keyframes escudo{from{opacity:.6}to{opacity:1}}
+/* Além do Sistema Solar */
+.xp-pouso.alem{background:#02020a}
+.alem-cena{position:absolute;inset:0;display:grid;place-items:center}
+.alem-pontos{position:absolute;top:76px;right:max(3vw,14px);display:flex;gap:6px}
+.alem-pontos i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.25)}.alem-pontos i.ok{background:var(--ouro)}.alem-pontos i.agora{background:#fff}
+.gira-lento{position:relative;width:min(80vmin,640px);animation:gira 120s linear infinite}
+.gira-lento img{width:100%}
+@keyframes gira{to{transform:rotate(360deg)}}
+.aqui{position:absolute;left:58%;top:54%;font:800 14px 'Nunito';color:#fff;padding:4px 10px;border-radius:999px;background:rgba(134,82,199,.85)}
+.aqui::before{content:"";position:absolute;left:-14px;top:50%;width:10px;height:10px;border-radius:50%;background:#E9C46A;transform:translateY(-50%);box-shadow:0 0 10px #E9C46A}
+.cosmos{position:relative;width:min(70vmin,520px);aspect-ratio:1;animation:gira 60s linear infinite}
+.cosmos span{position:absolute;left:50%;top:50%;width:22%;transform:rotate(calc(var(--i)*60deg)) translate(160%) rotate(calc(var(--i)*-60deg));margin:-11% 0 0 -11%}
+.cosmos span:first-child{transform:none;width:34%;margin:-17% 0 0 -17%}
+.cosmos img{width:100%}
+.vel{position:relative;display:flex;align-items:center;justify-content:space-between;width:min(86vw,760px)}
+.vel img:first-child{width:34%}.vel img:last-child{width:16%}
+.vel .raio{position:absolute;left:30%;top:50%;width:14%;height:10px;border-radius:999px;background:linear-gradient(90deg,rgba(255,230,140,0),#fff3b0,#fff);box-shadow:0 0 18px #ffe27a;animation:raio 2.6s linear infinite}
+@keyframes raio{0%{left:30%;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:74%;opacity:0}}
+.bn{width:min(72vmin,560px);animation:bn 8s ease-in-out infinite}.bn img{width:100%}
+@keyframes bn{50%{transform:scale(1.04)}}
+.nave-longe{position:absolute;right:8%;top:24%;width:120px;animation:flutuar 3s ease-in-out infinite}
+.nave-longe .nave{position:relative;width:100%}
+.balao-cresce{width:min(70vmin,520px);animation:cresce 6s ease-in-out infinite}
+.balao-cresce svg{width:100%;height:auto}
+@keyframes cresce{0%{transform:scale(.35)}70%,100%{transform:scale(1)}}
+.bb{position:relative;width:min(60vmin,460px)}
+.bb svg{width:100%;height:auto;animation:bbnoz 6s ease-in-out infinite}
+.bb .explosao{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 60px 30px #ffe9a8;animation:explode 6s ease-in infinite}
+@keyframes bbnoz{0%,40%{transform:scale(1);opacity:1}60%,100%{transform:scale(.6);opacity:0}}
+@keyframes explode{0%,45%{transform:translate(-50%,-50%) scale(0);opacity:0}55%{opacity:1}100%{transform:translate(-50%,-50%) scale(60);opacity:0}}
+.ciclo{position:relative;width:min(70vmin,520px);aspect-ratio:1;display:grid;place-items:center}
+.ciclo > img{width:30%}
+.orbita-ciclo{position:absolute;inset:6%;border-radius:50%;border:2px dashed rgba(255,255,255,.35);animation:gira 12s linear infinite}
+.c-terra{position:absolute;left:50%;top:-7%;width:14%;margin-left:-7%}.c-terra img{width:100%}
+</style>
+<style>
+/* nave nova (imagem da Samarina e do Pavãonildo) */
+.nave img{width:100%;height:auto;display:block;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));pointer-events:none;-webkit-user-drag:none;user-select:none}
+.nave .chama{position:absolute;left:-15%;top:44%;width:22%;height:15%;border-radius:50% 40% 40% 50%;background:radial-gradient(ellipse at 92% 50%,#fff 0%,#bff1ff 22%,#8f7bff 52%,rgba(140,90,255,0) 76%);filter:blur(1.5px);transform-origin:100% 50%;animation:chama .16s ease-in-out infinite alternate;pointer-events:none}
+.nave.sem .chama{left:-17%;top:50%}
+@keyframes chama{from{transform:scaleX(.7)}to{transform:scaleX(1.15)}}
+.nave.voando .chama,.nave.voa .chama{width:34%;left:-28%}
+.nave.voa{width:min(46vw,320px)}
+.nave.parada{width:min(40vw,280px)}
+.nave.piloto{left:0;top:0;width:min(30vw,190px);cursor:grab;pointer-events:auto;touch-action:none;z-index:6;transition:transform .08s linear}
+.nave.piloto.voando{cursor:grabbing;filter:drop-shadow(0 0 18px rgba(160,140,255,.7))}
+.nave.piloto::after{content:"";position:absolute;inset:-14%;border-radius:50%;border:3px dashed rgba(255,255,255,.55);animation:dica-nave 1.8s ease-in-out infinite;pointer-events:none}
+.nave.piloto.voando::after{display:none}
+@keyframes dica-nave{0%,100%{opacity:.2;transform:scale(.92)}50%{opacity:.8;transform:scale(1.04)}}
+.nave.piloto.entrando{transition:transform .6s ease-in,opacity .6s;opacity:0}
+.grupo-astro .nave.pousada{left:50%;bottom:0;width:min(74vw,600px);margin-left:calc(min(74vw,600px) / -2);transform:none;pointer-events:auto;cursor:pointer}
+.grupo-astro .nave.pousada .chama{display:none}
+.flutua{width:min(84vw,680px)}
+.nave-longe{width:180px}
+.xp-fala img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.8),0 6px 14px rgba(0,0,0,.45)}
+.exped-card{background:linear-gradient(90deg,#120c2e 0%,#120c2e 34%,rgba(18,12,46,.55) 52%,rgba(18,12,46,0) 70%),url(img/exped-capa.jpg) right 38% / auto 135% no-repeat,#120c2e;min-height:190px}
+.exped-card::before{display:none}
+.ec-fig{display:none}
+@media(max-width:600px){.exped-card{background:linear-gradient(180deg,rgba(18,12,46,0) 30%,#120c2e 82%),url(img/exped-capa.jpg) center 30% / cover no-repeat;min-height:240px;align-items:flex-end}}
+</style>
+<style>
+/* voo pela atmosfera */
+.xp-pouso.tipo-voo{background:none;animation:entraAtm 1.2s ease}
+@keyframes entraAtm{0%{opacity:0;filter:brightness(2.5)}100%{opacity:1;filter:none}}
+.voo-nave{position:absolute;left:50%;top:50%;width:min(64vw,520px);transform:translate(calc(-50% + var(--x,0px)),calc(-50% + var(--y,0px)));touch-action:none;cursor:grab;z-index:2;transition:transform .12s ease-out}
+.voo-nave.segura{cursor:grabbing;transition:none}
+.voo-nave .nave{position:relative;width:100%;animation:vooboia 3.2s ease-in-out infinite}
+.voo-nave .nave .chama{width:30%;left:-26%}
+@keyframes vooboia{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-14px) rotate(1.5deg)}}
+</style>
+<style>
+/* calor perto do Sol */
+.termometro{position:absolute;right:max(3vw,14px);top:110px;width:26px;height:200px;border-radius:14px;background:rgba(255,255,255,.25);box-shadow:inset 0 0 0 3px rgba(255,255,255,.7);overflow:hidden;z-index:3}
+.termometro i{position:absolute;left:4px;right:4px;bottom:4px;height:20%;border-radius:10px;background:linear-gradient(0deg,#ff3b1f,#ffb03a);animation:esquenta 9s ease-in forwards}
+.termometro span{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);font-size:24px}
+@keyframes esquenta{to{height:calc(100% - 8px)}}
+.xp-pouso.quente{animation:tremor .25s linear infinite}
+.xp-pouso.quente::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 100%,rgba(255,80,20,.35),rgba(255,80,20,0) 60%);pointer-events:none;animation:pulsaCalor 1.4s ease-in-out infinite}
+@keyframes tremor{0%,100%{transform:translate(0,0)}25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
+@keyframes pulsaCalor{50%{opacity:.5}}
+.pav-calor{position:absolute;right:max(3vw,14px);bottom:150px;width:min(34vw,210px);aspect-ratio:1;z-index:4;animation:entraPav .6s cubic-bezier(.3,1.5,.6,1),abana 0.5s ease-in-out .6s infinite}
+.pav-calor img{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 5px #fff,0 0 30px 10px rgba(255,90,40,.7);filter:saturate(1.2) sepia(.25) hue-rotate(-12deg)}
+@keyframes entraPav{from{transform:scale(0) rotate(-20deg)}to{transform:none}}
+@keyframes abana{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.gota{position:absolute;width:26px;height:36px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 35%,#fff,#9fe2ff 45%,#3aa6e6);box-shadow:0 2px 4px rgba(0,0,0,.25);opacity:0;animation:gota 1.3s ease-in infinite}
+.gota::before{content:"";position:absolute;left:50%;top:-8px;margin-left:-5px;border:5px solid transparent;border-bottom:9px solid #bfeaff}
+.gota.g1{left:14%;top:18%}.gota.g2{left:78%;top:10%;animation-delay:.4s}.gota.g3{left:84%;top:40%;animation-delay:.8s}.gota.g4{left:6%;top:44%;animation-delay:1.1s}
+@keyframes gota{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(70px) scale(.9)}}
+.calor-onda{position:absolute;left:-12%;right:-12%;top:-22%;height:30%;background:repeating-linear-gradient(90deg,rgba(255,170,80,0) 0 10px,rgba(255,170,80,.6) 10px 14px,rgba(255,170,80,0) 14px 24px);filter:blur(2px);border-radius:50%;animation:ondaCalor 1s ease-in-out infinite}
+@keyframes ondaCalor{0%,100%{transform:translateY(0) scaleX(1);opacity:.4}50%{transform:translateY(-10px) scaleX(1.05);opacity:.9}}
+.pisca-sair{animation:piscaSair 0.8s ease-in-out infinite;box-shadow:0 5px 0 #4b2a80,0 0 0 0 rgba(255,90,40,.8)}
+@keyframes piscaSair{50%{box-shadow:0 5px 0 #4b2a80,0 0 0 12px rgba(255,90,40,0);transform:scale(1.06)}}
+</style>
+<style>
+/* ---------- Pavãonildo animado: corpo, cabeça, topete e asas que viram braços ---------- */
+.pav-rig{position:relative;aspect-ratio:1;height:auto;flex:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.pav-rig .pr-todo{position:absolute;inset:0;transform-origin:52% 96%}
+.pav-rig .pr,.pav-rig .pr-cab img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.pav-rig .pr-cab{transform-origin:65.3% 40.3%}
+.pav-rig .pr-top{transform-origin:66.7% 15.6%}
+.pav-rig .pr-asa{transform-origin:56.3% 54.9%}
+.pav-rig .pr-asatras{transform-origin:43.75% 54.9%;opacity:0;transform:translateX(27.8%)}
+.pav-rig .olho{position:absolute;border-radius:50%;background:#2c5ccc;transform:scaleY(0);transform-origin:50% 0;box-shadow:0 2px 0 #1d3f99}
+.pav-rig .o1{left:55.4%;top:20%;width:6%;height:6.6%}
+.pav-rig .o2{left:66.6%;top:22%;width:7.2%;height:7.4%}
+.pav-rig.pisca .olho{animation:piscaOlho .2s ease-in-out}
+@keyframes piscaOlho{50%{transform:scaleY(1)}}
+.pav-rig .nervoso,.pav-rig .suor{position:absolute;opacity:0;pointer-events:none}
+.pav-rig .nervoso{left:72%;top:4%;width:12%;aspect-ratio:1;background:
+  linear-gradient(45deg,transparent 42%,#e5484d 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#e5484d 42% 58%,transparent 58%);border-radius:30%}
+.pav-rig .suor{width:4.5%;height:6.5%;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 35%,#fff,#9fe2ff 45%,#3aa6e6)}
+.pav-rig .s1{left:51%;top:18%}.pav-rig .s2{left:80%;top:24%}
+
+/* respirar sempre */
+.pav-rig .pr-todo{animation:respira 2.6s ease-in-out infinite}
+@keyframes respira{50%{transform:scale(1.012,.988)}}
+
+/* falar: a cabeça acompanha a fala */
+.pav-rig.fala .pr-cab{animation:falaCab .42s ease-in-out infinite alternate}
+@keyframes falaCab{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-.6%)}}
+
+/* ---- danças (uma de cada vez, trocando sozinhas) ---- */
+/* reggae: balanço relaxado no contratempo */
+.pav-rig.d-reggae .pr-todo{animation:reggaeCorpo 1.6s ease-in-out infinite}
+.pav-rig.d-reggae .pr-cab{animation:reggaeCab .8s ease-in-out infinite}
+.pav-rig.d-reggae .pr-asa{animation:reggaeAsa 1.6s ease-in-out infinite}
+.pav-rig.d-reggae .pr-top{animation:reggaeTop .8s ease-in-out infinite}
+@keyframes reggaeCorpo{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-1.5%) translateY(2%) rotate(-3deg)}50%{transform:translateX(0) rotate(0)}75%{transform:translateX(1.5%) translateY(2%) rotate(3deg)}}
+@keyframes reggaeCab{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg) translateY(1%)}}
+@keyframes reggaeAsa{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+@keyframes reggaeTop{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
+/* robô: movimentos duros, parando em cada pose */
+.pav-rig.d-robo .pr-todo{animation:roboCorpo 2s steps(1) infinite}
+.pav-rig.d-robo .pr-cab{animation:roboCab 1s steps(1) infinite}
+.pav-rig.d-robo .pr-asa{animation:roboAsa 2s steps(1) infinite}
+@keyframes roboCorpo{0%{transform:rotate(0)}25%{transform:rotate(-5deg)}50%{transform:rotate(0) translateY(1.5%)}75%{transform:rotate(5deg)}}
+@keyframes roboCab{0%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+@keyframes roboAsa{0%{transform:rotate(0)}25%{transform:rotate(55deg)}50%{transform:rotate(85deg)}75%{transform:rotate(40deg)}}
+/* galinha: bate as asas e bica o ar */
+.pav-rig.d-galinha .pr-asa{animation:galinhaAsa .32s ease-in-out infinite}
+.pav-rig.d-galinha .pr-asatras{animation:galinhaAsaT .32s ease-in-out infinite}
+.pav-rig.d-galinha .pr-cab{animation:galinhaCab .64s ease-in-out infinite}
+.pav-rig.d-galinha .pr-todo{animation:galinhaCorpo .64s ease-in-out infinite}
+@keyframes galinhaAsa{0%,100%{transform:rotate(0)}50%{transform:rotate(38deg)}}
+@keyframes galinhaAsaT{0%,100%{opacity:.9;transform:translateX(27.8%) rotate(0)}50%{opacity:.9;transform:translateX(27.8%) rotate(-38deg)}}
+@keyframes galinhaCab{0%,100%{transform:rotate(0)}40%{transform:translateX(4%) translateY(2%) rotate(14deg)}}
+@keyframes galinhaCorpo{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5%)}}
+/* rodopio: gira e abre tudo no final */
+.pav-rig.d-rodopio .pr-todo{animation:rodopio 2.4s cubic-bezier(.5,0,.3,1) infinite}
+.pav-rig.d-rodopio .pr-asa{animation:rodopioAsa 2.4s ease-in-out infinite}
+@keyframes rodopio{0%,15%{transform:perspective(800px) rotateY(0)}55%{transform:perspective(800px) rotateY(360deg) translateY(-3%)}70%,100%{transform:perspective(800px) rotateY(360deg)}}
+@keyframes rodopioAsa{0%,50%,100%{transform:rotate(0)}62%{transform:rotate(108deg)}80%{transform:rotate(98deg)}}
+/* pulinho de sapo */
+.pav-rig.d-sapo .pr-todo{animation:sapo 1.4s cubic-bezier(.3,.7,.4,1) infinite}
+.pav-rig.d-sapo .pr-asa{animation:sapoAsa 1.4s ease-in-out infinite}
+@keyframes sapo{0%,100%{transform:translate(0,0) scale(1,1)}10%{transform:translate(0,1%) scale(1.05,.93)}30%{transform:translate(-5%,-14%) scale(.96,1.05)}50%{transform:translate(-8%,0) scale(1.05,.94)}60%{transform:translate(-8%,1%) scale(1.04,.95)}80%{transform:translate(-3%,-12%) scale(.96,1.05)}}
+@keyframes sapoAsa{0%,50%,100%{transform:rotate(0)}30%,80%{transform:rotate(55deg)}}
+/* twist: quadril para lá e para cá, asas para os lados */
+.pav-rig.d-twist .pr-todo{animation:twist .5s ease-in-out infinite alternate}
+.pav-rig.d-twist .pr-asa{transform:rotate(70deg);animation:twistAsa .5s ease-in-out infinite alternate}
+.pav-rig.d-twist .pr-cab{animation:twistCab .5s ease-in-out infinite alternate}
+@keyframes twist{from{transform:skewX(5deg) rotate(-3deg)}to{transform:skewX(-5deg) rotate(3deg) translateY(1.5%)}}
+@keyframes twistAsa{from{transform:rotate(55deg)}to{transform:rotate(85deg)}}
+@keyframes twistCab{from{transform:rotate(6deg)}to{transform:rotate(-6deg)}}
+/* sambinha: passinhos rápidos e asas para cima */
+.pav-rig.d-samba .pr-todo{animation:samba .36s ease-in-out infinite alternate}
+.pav-rig.d-samba .pr-asa{animation:sambaAsa .18s ease-in-out infinite alternate}
+.pav-rig.d-samba .pr-asatras{animation:sambaAsaT .18s ease-in-out infinite alternate}
+.pav-rig.d-samba .pr-top{animation:sambaTop .18s ease-in-out infinite alternate}
+@keyframes samba{from{transform:translateX(-2.5%) rotate(-2deg)}to{transform:translateX(2.5%) translateY(1.5%) rotate(2deg)}}
+@keyframes sambaAsa{from{transform:rotate(104deg)}to{transform:rotate(118deg)}}
+@keyframes sambaAsaT{from{opacity:.95;transform:translateX(27.8%) rotate(-118deg)}to{opacity:.95;transform:translateX(27.8%) rotate(-132deg)}}
+@keyframes sambaTop{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+/* cabeça de pombo */
+.pav-rig.d-pombo .pr-cab{animation:pombo .5s steps(2,jump-none) infinite}
+.pav-rig.d-pombo .pr-todo{animation:pomboCorpo 1s ease-in-out infinite}
+@keyframes pombo{0%{transform:translateX(-5%)}100%{transform:translateX(6%)}}
+@keyframes pomboCorpo{0%,100%{transform:translateX(0)}50%{transform:translateX(3%)}}
+
+/* ---- gestos (por cima das danças) ---- */
+/* vitória: pula com as duas asas para cima */
+.pav-rig.vitoria .pr-todo{animation:vitoria 1.1s cubic-bezier(.3,.7,.4,1) 2}
+.pav-rig.vitoria .pr-asa{animation:vitoriaAsa 1.1s ease-in-out 2}
+.pav-rig.vitoria .pr-asatras{animation:vitoriaAsaT 1.1s ease-in-out 2}
+.pav-rig.vitoria .pr-top{animation:sambaTop .15s ease-in-out infinite alternate}
+@keyframes vitoria{0%,100%{transform:translateY(0)}40%{transform:translateY(-16%) rotate(-4deg)}70%{transform:translateY(0) scale(1.05,.95)}}
+@keyframes vitoriaAsa{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(118deg)}}
+@keyframes vitoriaAsaT{0%,100%{opacity:0;transform:translateX(27.8%) rotate(0)}30%,70%{opacity:1;transform:translateX(27.8%) rotate(-140deg)}}
+/* estressado (como o papai faz): "não, não, não" com a asa, depois asas na cabeça puxando o topete */
+.pav-rig.estressado .pr-todo{animation:estrCorpo 7s ease-in-out 1}
+.pav-rig.estressado .pr-cab{animation:estrCab 7s ease-in-out 1}
+.pav-rig.estressado .pr-top{animation:estrTop 7s linear 1}
+.pav-rig.estressado .pr-asa{animation:estrAsa 7s ease-in-out 1}
+.pav-rig.estressado .pr-asatras{animation:estrAsaT 7s ease-in-out 1}
+.pav-rig.estressado .nervoso{animation:estrNervoso 7s steps(1) 1}
+.pav-rig.estressado .suor{animation:estrSuor 7s ease-in 1}
+@keyframes estrCorpo{0%,100%{transform:none}30%,80%{transform:translateY(1%)}40%,50%,60%,70%{transform:translateY(1%) rotate(-2deg)}45%,55%,65%,75%{transform:translateY(1%) rotate(2deg)}}
+@keyframes estrCab{0%{transform:none}6%,28%{transform:rotate(9deg)}32%{transform:rotate(0)}36%{transform:rotate(-7deg)}40%{transform:rotate(7deg)}44%{transform:rotate(-7deg)}48%{transform:rotate(7deg)}52%{transform:rotate(-7deg)}56%{transform:rotate(7deg)}60%{transform:rotate(-7deg)}64%{transform:rotate(7deg)}68%{transform:rotate(-6deg)}72%{transform:rotate(6deg)}78%{transform:rotate(-4deg)}86%,100%{transform:none}}
+@keyframes estrTop{0%,30%{transform:none}36%{transform:translateY(-6%) scale(1.05,1.25)}42%{transform:translateY(-1%) scale(1,1.05)}48%{transform:translateY(-7%) scale(1.06,1.3)}54%{transform:translateY(-1%) scale(1,1.05)}60%{transform:translateY(-7%) scale(1.06,1.3) rotate(4deg)}66%{transform:translateY(-1%)}72%{transform:translateY(-6%) scale(1.05,1.25) rotate(-4deg)}82%,100%{transform:none}}
+@keyframes estrAsa{0%{transform:rotate(0)}6%{transform:rotate(112deg) translate(2%,-4%)}9%{transform:rotate(100deg) translate(2%,-4%)}12%{transform:rotate(114deg) translate(2%,-4%)}15%{transform:rotate(100deg) translate(2%,-4%)}18%{transform:rotate(114deg) translate(2%,-4%)}21%{transform:rotate(100deg) translate(2%,-4%)}24%{transform:rotate(114deg) translate(2%,-4%)}28%{transform:rotate(106deg) translate(2%,-4%)}33%{transform:rotate(124deg)}36%{transform:rotate(128deg) translateY(-5%)}42%{transform:rotate(122deg)}48%{transform:rotate(128deg) translateY(-5%)}54%{transform:rotate(122deg)}60%{transform:rotate(128deg) translateY(-5%)}66%{transform:rotate(122deg)}72%{transform:rotate(128deg) translateY(-5%)}80%{transform:rotate(122deg)}88%,100%{transform:rotate(0)}}
+@keyframes estrAsaT{0%,30%{opacity:0;transform:translateX(27.8%) rotate(0)}34%{opacity:1;transform:translateX(27.8%) rotate(-136deg)}36%,48%,60%,72%{opacity:1;transform:translateX(27.8%) rotate(-142deg) translateY(-5%)}42%,54%,66%,80%{opacity:1;transform:translateX(27.8%) rotate(-134deg)}88%,100%{opacity:0;transform:translateX(27.8%) rotate(0)}}
+@keyframes estrNervoso{0%,32%{opacity:0}34%,40%{opacity:1;transform:scale(1)}41%,45%{opacity:1;transform:scale(1.3)}46%,58%{opacity:1;transform:scale(1)}59%,63%{opacity:1;transform:scale(1.3)}64%,82%{opacity:1;transform:scale(1)}84%,100%{opacity:0}}
+@keyframes estrSuor{0%,34%{opacity:0;transform:translateY(0)}40%{opacity:1}58%{opacity:0;transform:translateY(160%)}60%{opacity:0;transform:translateY(0)}64%{opacity:1}82%{opacity:0;transform:translateY(160%)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pav-rig *{animation:none!important}}
+</style>
+<style>
+/* ---------- Missão Espacial (minigame) ---------- */
+.mj{position:fixed;inset:0;z-index:55;background:#03020c;color:#fff;font-family:'Nunito',system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.mj-fundo{position:absolute;inset:0;background:url(img/tex/estrelas.jpg) center/cover;opacity:.85}
+.mj-fundo::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 30% 30%,rgba(134,82,199,.35),transparent 70%),radial-gradient(70% 60% at 80% 80%,rgba(64,201,198,.22),transparent 70%)}
+.mj-lista{position:absolute;left:0;right:0;top:90px;bottom:70px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:12px max(3vw,14px);align-content:center;max-width:980px;margin:0 auto}
+@media(max-width:700px){.mj-lista{grid-template-columns:repeat(2,minmax(0,1fr));top:80px;overflow:auto}}
+.mj-planeta{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:24px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);color:#fff;animation:mjsurge .5s ease both;animation-delay:calc(var(--i)*60ms)}
+.mj-planeta:active{transform:scale(.96)}
+.mj-planeta img{width:min(22vw,110px);filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}
+.mj-planeta b{font-family:'Baloo 2';font-size:22px}
+.mj-planeta.feita{box-shadow:inset 0 0 0 3px #E9C46A}
+@keyframes mjsurge{from{opacity:0;transform:translateY(16px)}}
+.mj-estrelas{display:flex;gap:4px}
+.mj-estrelas i{width:18px;height:18px;background:rgba(255,255,255,.25);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.mj-estrelas i.on{background:#F7CF55}
+.mj-estrelas.grande i{width:40px;height:40px}
+.mj-distintivo{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#F7CF55 40%,#c9962c 41% 55%,#F7CF55 56%);box-shadow:0 0 10px rgba(247,207,85,.7)}
+.mj-dica{position:absolute;left:0;right:0;bottom:22px;text-align:center;margin:0;font:800 18px 'Nunito';color:#e8e2ff}
+.mj-brief{position:absolute;inset:80px 14px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.mj-brief-astro img{width:min(46vmin,320px);filter:drop-shadow(0 0 40px rgba(160,140,255,.45));animation:mjgira 30s linear infinite}
+@keyframes mjgira{to{transform:rotate(360deg)}}
+.mj-brief-trip{display:flex;gap:10px}.mj-brief-trip img{width:76px;height:76px;border-radius:50%;box-shadow:0 0 0 3px #fff}
+.mj-brief p{margin:0;font-family:'Baloo 2';font-size:clamp(24px,4vw,36px);text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.mj-brief-botoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#mj-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mj.bateu #mj-cv{animation:mjbate .4s ease}
+@keyframes mjbate{20%{filter:brightness(1.6) hue-rotate(-20deg)}}
+.mj-hud{position:absolute;inset:0;pointer-events:none}
+.mj-hud button{pointer-events:auto}
+.mj-hud-topo{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:12px max(3vw,14px);background:linear-gradient(180deg,rgba(3,2,12,.75),rgba(3,2,12,0))}
+.mj-pq{min-width:52px;min-height:52px;padding:0 12px;font-size:20px}
+.mj-pq svg{width:24px;height:24px}
+.mj-pq.off{opacity:.45;text-decoration:line-through}
+.mj-prog{flex:1;display:flex;align-items:center;gap:8px}
+.mj-prog img{width:34px;height:34px}
+.mj-barra{position:relative;flex:1;height:14px;border-radius:999px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.mj-barra i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#40C9C6,#B58BE8,#F7CF55)}
+.mj-escudo{display:flex;gap:4px;padding:8px 10px;border-radius:999px;background:rgba(24,14,48,.62)}
+.mj-escudo i{width:18px;height:22px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:radial-gradient(circle at 40% 35%,#dffaff,#40C9C6);box-shadow:0 0 8px #7fe7ff;transition:.3s}
+.mj-escudo i.vazio{background:rgba(255,255,255,.15);box-shadow:none}
+.mj-hud-lado{position:absolute;right:max(3vw,14px);top:80px;display:flex;flex-direction:column;gap:10px}
+.mj-destino{position:absolute;left:0;right:0;top:78px;margin:0;text-align:center;font-family:'Baloo 2';font-size:24px;text-shadow:0 2px 8px #000;opacity:.85}
+.mj-fala{position:absolute;left:max(3vw,14px);top:130px;display:flex;gap:10px;align-items:flex-start;max-width:min(560px,74vw);opacity:0;transform:translateY(-8px);transition:.3s;pointer-events:none;z-index:3}
+.mj-fala.ativo{opacity:1;transform:none}
+.mj-fala img{width:60px;height:60px;border-radius:50%;box-shadow:0 0 0 3px #fff}
+.mj-fala p{margin:4px 0 0;background:rgba(255,255,255,.95);color:var(--tinta);border-radius:20px;padding:10px 14px;font-weight:800;font-size:17px}
+.mj-setas{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:14px;z-index:4}
+.mj-esq{left:max(3vw,14px)}.mj-dir{right:max(3vw,14px);flex-direction:column}
+.mj-setas button{width:clamp(78px,12vw,104px);height:clamp(78px,12vw,104px);border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:clamp(30px,5vw,42px);box-shadow:inset 0 0 0 3px rgba(255,255,255,.45),0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(6px);touch-action:none}
+.mj-setas button.apertado{background:rgba(181,139,232,.6);transform:scale(.94)}
+.mj-dir button{width:clamp(70px,10.5vw,92px);height:clamp(70px,10.5vw,92px)}
+.mj-setas.some{opacity:0;pointer-events:none;transition:.5s}
+.mj-cabine{position:absolute;inset:0;pointer-events:none;display:none}
+.mj.primeira .mj-cabine{display:block}
+.mj-parabrisa{position:absolute;inset:0;border:clamp(26px,5vw,54px) solid #2a1c4e;border-radius:0 0 46% 46%/0 0 18% 18%;box-shadow:inset 0 0 0 4px #8652C7,inset 0 0 60px rgba(120,200,255,.25)}
+.mj-painel{position:absolute;left:12%;right:12%;bottom:0;height:16%;border-radius:40% 40% 0 0/60% 60% 0 0;background:linear-gradient(180deg,#3b2a6b,#1c1236);box-shadow:inset 0 3px 0 #B58BE8;display:flex;align-items:center;justify-content:center;gap:4%}
+.mj-painel i{width:9%;height:28%;border-radius:8px;background:linear-gradient(#40C9C6,#1b6f8a);box-shadow:0 0 12px #40C9C6;animation:mjluz 1.2s ease-in-out infinite alternate}
+.mj-painel i:nth-child(2){background:linear-gradient(#F7CF55,#a0751c);box-shadow:0 0 12px #F7CF55;animation-delay:.4s}
+.mj-painel i:nth-child(3){background:linear-gradient(#e78bff,#7a2fa8);box-shadow:0 0 12px #e78bff;animation-delay:.8s}
+@keyframes mjluz{to{opacity:.55}}
+.mj-radar{width:12%;aspect-ratio:1;border-radius:50%;border:2px solid #40C9C6;background:conic-gradient(from 0deg,rgba(64,201,198,.6),transparent 30%);animation:mjgira 2s linear infinite}
+.mj-copiloto{position:absolute;right:16%;bottom:10%;width:clamp(80px,14vw,130px);border-radius:50%;box-shadow:0 0 0 4px #fff,0 8px 20px rgba(0,0,0,.5);animation:flutuar 3s ease-in-out infinite}
+.mj.primeira .mj-setas{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 4%)}
+.mj-pausado{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(3,2,12,.65);backdrop-filter:blur(4px)}
+.mj-pausado[hidden]{display:none}
+.mj-premio{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:90px 18px 24px;text-align:center;background:radial-gradient(60% 50% at 50% 40%,rgba(134,82,199,.55),rgba(3,2,12,.85));animation:chegar .8s ease}
+.mj-premio h3{margin:0;font-family:'Baloo 2';font-size:clamp(34px,6vw,54px);color:#F7CF55;text-shadow:0 3px 14px rgba(0,0,0,.5)}
+.mj-premio p{margin:0;max-width:640px;font-size:clamp(18px,2.6vw,24px);font-weight:800}
+.mj-premio-topo{display:flex;align-items:center;gap:18px}
+.mj-pena-esp{width:70px;height:96px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 38%,#10183a 10%,#2b4fd0 18%,#e9c46a 28%,#40C9C6 44%,#B58BE8 70%,#8652C7 72%);box-shadow:0 0 30px rgba(181,139,232,.9);animation:mjpena 2s ease-in-out infinite}
+@keyframes mjpena{50%{transform:rotate(8deg) translateY(-6px)}}
+.mj-dist{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#2b2066 55%,#F7CF55 56% 64%,#c9962c 65% 68%,#F7CF55 69%);box-shadow:0 0 24px rgba(247,207,85,.8)}
+.mj-dist img{width:62%}
+.mj-quiz{display:flex;gap:14px}
+.mj-quiz[hidden]{display:none}
+.mj-op{width:clamp(96px,18vw,140px);aspect-ratio:1;border-radius:24px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 3px rgba(255,255,255,.3);display:grid;place-items:center}
+.mj-op img{width:80%}
+.mj-op.certo{box-shadow:inset 0 0 0 5px #2fd18c,0 0 24px #2fd18c}
+.mj-op.errado{opacity:.45}
+.mj-erro{position:absolute;inset:40% 10% auto;text-align:center;font-size:22px}
+</style>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.tela{display:flex;flex-direction:column;gap:18px}
+.barra{display:flex;align-items:center;gap:12px}
+.barra h2{font-size:clamp(24px,3.4vw,36px);color:var(--violeta);flex:1}
+.pontos{display:flex;gap:6px}.pontos i{width:14px;height:14px;border-radius:50%;background:var(--lavanda)}.pontos i.ok{background:var(--ouro)}.pontos i.agora{background:var(--violeta)}
+.palco{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:end}
+.opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.op{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:190px;padding:14px;border-radius:30px;background:#fff;box-shadow:0 7px 0 var(--lavanda);transition:transform .15s}
+.op:active{transform:translateY(4px)}
+.op svg.fig{width:min(180px,86%);height:auto;aspect-ratio:1}
+.op img.fig{width:min(180px,86%);aspect-ratio:1;object-fit:contain}
+.op.certo:has(img.astro){background:radial-gradient(120% 90% at 50% 30%,#1f6b5a,#0c2e26)}
+.op.errado:has(img.astro){background:radial-gradient(120% 90% at 50% 30%,#4a2340,#1e0d1c)}
+.ceu{display:grid;place-items:center;background:radial-gradient(110% 90% at 50% 35%,#2b2066,#120c2e);border-radius:28px;padding:16px}
+.amb img.fig{width:110px;height:110px;object-fit:contain}
+.op .num{font-family:'Baloo 2';font-size:84px;color:var(--violeta);line-height:1}
+.op .pal{font-family:'Baloo 2';font-size:34px;color:var(--tinta)}
+.op:has(img.astro){background:radial-gradient(120% 90% at 50% 30%,#2b2066,#120c2e)}
+.op.certo{background:#E3F7F0;box-shadow:0 7px 0 var(--esm)}
+.op.errado{background:#FBEFF4;box-shadow:0 7px 0 #e7b6c8;opacity:.75}
+.op.dica{animation:brilho 1s ease-in-out infinite}
+.op.chute{outline:6px dashed var(--ouro);outline-offset:4px}
+.op .marca{position:absolute;top:-22px;right:-8px;width:74px}
+@keyframes brilho{0%,100%{box-shadow:0 7px 0 var(--lavanda),0 0 0 0 rgba(233,196,106,.0)}50%{box-shadow:0 7px 0 var(--lavanda),0 0 0 10px rgba(233,196,106,.55)}}
+.sn{display:flex;gap:16px}.sn button{flex:1;min-height:110px;border-radius:30px;background:#fff;box-shadow:0 7px 0 var(--lavanda);display:grid;place-items:center}
+.sn svg{width:70px;height:70px}
+.livro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;background:linear-gradient(160deg,#fff,#F3EAFE);border-radius:36px;padding:clamp(18px,3vw,32px);box-shadow:0 8px 0 var(--lavanda),inset 0 0 0 6px #fff}
+.livro .fig{width:100%;max-width:320px;margin:auto;display:block}
+.livro p{font-size:clamp(20px,2.6vw,26px);margin:0}
+.livro .rot{font:800 15px 'Nunito';color:var(--violeta);letter-spacing:.02em}
+.grande{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:76px;padding:0 30px;border-radius:999px;background:var(--esm);color:#fff;font-family:'Baloo 2';font-size:28px;box-shadow:0 7px 0 #146b52}
+.grande:active{transform:translateY(4px);box-shadow:0 3px 0 #146b52}
+.grande svg{width:34px;height:34px}
+.ouvir{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border-radius:999px;background:#fff;box-shadow:0 4px 0 var(--lavanda);font-weight:800;color:var(--violeta)}
+.ouvir svg{width:26px;height:26px}
+.grupo{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:420px}
+.grupo svg{width:58px;height:58px}
+.mostra{display:flex;justify-content:center;background:#fff;border-radius:30px;padding:18px;box-shadow:0 6px 0 var(--lavanda)}
+.mostra .conta{box-shadow:none;padding:0}
+.op .grupo svg{width:40px;height:40px}
+.conta{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;background:#fff;border-radius:30px;padding:18px;box-shadow:0 6px 0 var(--lavanda)}
+.conta b{font-family:'Baloo 2';font-size:56px;color:var(--violeta)}
+@media(max-width:600px){.palco{grid-template-columns:1fr}.livro{grid-template-columns:1fr}.op{min-height:150px}.opcoes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style>
+.festa{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(46,26,71,.55);padding:20px}
+.festa .caixa{background:#fff;border-radius:40px;padding:28px;max-width:560px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;animation:sobe .5s ease-out}
+.festa svg.leque{width:min(420px,100%);height:auto}
+.festa h2{font-size:38px;color:var(--violeta)}
+@keyframes sobe{from{transform:translateY(30px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.pena-nova{animation:pulsa 1.2s ease-in-out infinite;transform-origin:150px 170px}
+@keyframes pulsa{0%,100%{filter:none}50%{filter:drop-shadow(0 0 10px #E9C46A)}}
+.pais{display:flex;flex-direction:column;gap:18px}
+.cartao{background:#fff;border-radius:24px;padding:18px 20px;box-shadow:0 4px 0 var(--lavanda)}
+.cartao h3{font-size:24px;color:var(--violeta);margin-bottom:8px}
+.metas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.meta b{display:block;font-family:'Baloo 2';font-size:32px;color:var(--tinta)}
+.meta span{color:var(--suave);font-size:15px}
+.barra-nivel{height:14px;border-radius:999px;background:var(--lavanda);overflow:hidden;margin-top:6px}.barra-nivel i{display:block;height:100%;background:var(--violeta)}
+.dias{display:flex;gap:8px;align-items:flex-end;height:120px}.dias div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--suave)}.dias i{display:block;width:100%;max-width:34px;border-radius:8px 8px 4px 4px;background:var(--lilas)}
+.campo{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.campo label{font-weight:800}
+.campo select,.campo input{font:700 16px 'Nunito';padding:12px 14px;border-radius:14px;border:2px solid var(--lavanda);background:#fff;color:var(--tinta);min-height:48px}
+.btn2{min-height:48px;padding:0 18px;border-radius:14px;background:var(--lavanda);font-weight:800;color:var(--tinta)}
+.btn2.perigo{background:#FBE3E6;color:#9b1c35}
+.nota{font-size:14px;color:var(--suave)}
+.portao{max-width:460px;margin:30px auto;text-align:center}
+.conversa{display:flex;flex-direction:column;gap:12px;max-height:46vh;overflow:auto;padding:4px}
+.msg{max-width:80%;padding:14px 18px;border-radius:24px;font-size:20px}
+.msg.ela{align-self:flex-end;background:var(--violeta);color:#fff;border-bottom-right-radius:8px}
+.msg.ele{align-self:flex-start;background:#fff;box-shadow:0 4px 0 var(--lavanda);border-bottom-left-radius:8px}
+.mic{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--violeta),var(--lilas));display:grid;place-items:center;box-shadow:0 8px 0 #6a3fa3;margin:auto}
+.mic.ouvindo{animation:brilho 1s infinite;background:linear-gradient(135deg,var(--esm),var(--turq))}
+.mic svg{width:56px;height:56px}
+.escrever{display:flex;gap:10px}.escrever input{flex:1;font:700 18px 'Nunito';padding:14px 16px;border-radius:18px;border:2px solid var(--lavanda);min-height:56px}
+</style>
+
+<style>
+.boas{display:flex;align-items:center;gap:clamp(14px,3vw,28px);padding:6px 0 14px}
+.avatar{width:clamp(110px,17vw,170px);aspect-ratio:1;border-radius:50%;object-fit:cover;flex:none;border:6px solid #fff;box-shadow:0 8px 24px -10px rgba(134,82,199,.6)}
+.boas-meio{flex:1}
+.boas .pav{width:clamp(90px,13vw,140px)}
+.topo-acoes{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.topo-acoes .missao{min-height:120px}
+@media(max-width:640px){.topo-acoes{grid-template-columns:1fr}.boas{align-items:flex-start}.boas .pav{display:none}.avatar{width:96px}}
+.secao-titulo{font-family:'Baloo 2';font-size:26px;color:var(--violeta);margin:26px 4px 10px}
+.jogos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.jg{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:170px;padding:14px;border-radius:30px;color:#fff;font-family:'Baloo 2';font-size:22px;box-shadow:0 6px 0 rgba(46,26,71,.25)}
+.jg:active{transform:translateY(3px)}
+.jg img,.jg svg{width:96px;height:96px;object-fit:contain}
+.jg.f{background:radial-gradient(120% 90% at 50% 20%,#3a2b86,#120c2e)}
+.jg.p{background:linear-gradient(180deg,#7fd6d3,#40C9C6)}
+.jg.b{background:linear-gradient(180deg,#cdb2f2,#8652C7)}
+.palco-jogo{position:relative;height:min(64vh,560px);min-height:380px;border-radius:36px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.palco-jogo.espaco{background:radial-gradient(120% 90% at 30% 20%,#2f2470,#0d0824 70%)}
+.palco-jogo.espaco::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 35%,#fff,transparent),radial-gradient(1px 1px at 75% 80%,#fff,transparent),radial-gradient(2px 2px at 88% 15%,#fff,transparent),radial-gradient(1px 1px at 45% 90%,#fff,transparent),radial-gradient(1px 1px at 20% 45%,#fff,transparent),radial-gradient(1.5px 1.5px at 66% 55%,#fff,transparent);opacity:.8}
+.palco-jogo.jardim{background:linear-gradient(180deg,#bfe9ff 0%,#e9f7ff 55%,#c7efd9 56%,#9bdcb9 100%)}
+.palco-jogo.lilas{background:radial-gradient(120% 100% at 50% 0%,#f3eafe,#cdb2f2 70%,#a985e0)}
+.alvo-astro{position:absolute;width:clamp(96px,16vw,150px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;transition:transform .2s}
+.alvo-astro img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.alvo-astro:active{transform:translate(-50%,-50%) scale(.94)}
+.alvo-astro.errou{animation:treme .45s}
+.foguete{position:absolute;left:8%;bottom:6%;width:clamp(70px,10vw,96px);transition:transform 1.1s cubic-bezier(.45,.05,.3,1);pointer-events:none;z-index:2}
+.foguete svg{width:100%;height:auto;display:block;transform:rotate(30deg)}
+.foguete .fogo{animation:fogo .18s infinite alternate;transform-origin:100px 122px}
+@keyframes fogo{from{transform:scaleY(.8)}to{transform:scaleY(1.2)}}
+@keyframes treme{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(-56%,-50%)}40%{transform:translate(-44%,-50%)}60%{transform:translate(-54%,-50%)}80%{transform:translate(-47%,-50%)}}
+.pena-cai{position:absolute;top:-90px;width:clamp(66px,9vw,86px);animation:cai linear forwards;padding:6px}
+.pena-cai svg{width:100%;height:auto;display:block;animation:balança 1.6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes cai{to{transform:translateY(calc(min(64vh,560px) + 120px))}}
+@keyframes balança{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.pena-cai.errou svg{animation:none;filter:grayscale(1);opacity:.5}
+.cesta{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-width:220px;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 6px 0 rgba(33,155,120,.35)}
+.cesta b{font-family:'Baloo 2';font-size:52px;color:var(--esm);line-height:1;min-width:1.2em;text-align:center}
+.cesta .mini{display:flex;flex-wrap:wrap;gap:2px;max-width:160px}.cesta .mini svg{width:22px;height:22px}
+.bolha{position:absolute;width:clamp(116px,19vw,170px);transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 8%,rgba(255,255,255,.35) 9% 30%,rgba(255,255,255,.12) 60%,rgba(181,139,232,.35) 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),0 6px 18px rgba(134,82,199,.25);animation:flutua ease-in-out infinite alternate}
+.bolha .fig{width:66%;height:66%;object-fit:contain;pointer-events:none}
+.bolha.astro-bg .fig{border-radius:50%}
+@keyframes flutua{0%{transform:translate(-50%,-50%) translate(-10px,14px) scale(.97)}50%{transform:translate(-50%,-50%) translate(12px,-16px) scale(1.03)}100%{transform:translate(-50%,-50%) translate(-6px,-30px) scale(1)}}
+.bolha.estoura{animation:estoura .35s forwards!important}
+@keyframes estoura{to{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
+.bolha.errou{filter:saturate(.3)}
+.confete{position:fixed;width:12px;height:16px;border-radius:3px;pointer-events:none;z-index:40;animation:confete 1.1s ease-out forwards}
+@keyframes confete{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.pav.pula{animation:pula .7s ease-out 2}
+@keyframes pula{0%,100%{transform:translateY(0)}40%{transform:translateY(-26px) rotate(-6deg)}}
+.foguete{cursor:grab;pointer-events:auto;touch-action:none;width:clamp(84px,12vw,116px)}
+.foguete.arrastando{transition:none;cursor:grabbing}
+.foguete.orbita svg{animation:orbita 1.2s ease-in-out}
+@keyframes orbita{0%{transform:rotate(30deg) translate(0,0)}25%{transform:rotate(120deg) translate(40px,-10px)}50%{transform:rotate(210deg) translate(0,-40px)}75%{transform:rotate(300deg) translate(-40px,-10px)}100%{transform:rotate(390deg) translate(0,0)}}
+.rastro{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(#fff,#E9C46A 60%,transparent 70%);pointer-events:none;animation:some .8s forwards}
+@keyframes some{to{transform:scale(.2);opacity:0}}
+.estrela-pega{position:absolute;width:clamp(34px,5vw,46px);transform:translate(-50%,-50%);pointer-events:none;animation:pisca 1.4s ease-in-out infinite alternate}
+.estrela-pega svg{width:100%;height:auto;display:block}
+@keyframes pisca{from{transform:translate(-50%,-50%) scale(.85);filter:drop-shadow(0 0 2px #fff6)}to{transform:translate(-50%,-50%) scale(1.1);filter:drop-shadow(0 0 10px #F7CF55)}}
+.estrela-pega.pegou{animation:voa .6s forwards}
+@keyframes voa{to{left:94%;top:6%;opacity:0;transform:translate(-50%,-50%) scale(.4)}}
+.placar{position:absolute;top:12px;right:14px;z-index:3;display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-family:'Baloo 2';font-size:26px}
+.placar svg{width:28px;height:28px}
+.alvo-astro.chegou{animation:chega .6s ease-out}
+@keyframes chega{0%,100%{transform:translate(-50%,-50%) scale(1)}40%{transform:translate(-50%,-50%) scale(1.18)}}
+.alvo-astro.visitado::after{content:"";position:absolute;inset:-8px;border-radius:50%;box-shadow:0 0 0 4px rgba(233,196,106,.8)}
+.orbita-linha{position:absolute;left:-30%;top:50%;width:160%;height:140%;border:2px dashed rgba(255,255,255,.12);border-radius:50%;transform:translateY(-50%);pointer-events:none}
+.palco-jogo.viagem .alvo-astro{width:clamp(64px,10vw,104px)}
+.palco-jogo.viagem .alvo-astro.sol{width:clamp(110px,16vw,170px)}
+.palco-jogo.viagem .alvo-astro .rot{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);color:#fff;font:800 14px 'Nunito';white-space:nowrap;opacity:.85}
+.arrastavel{touch-action:none;cursor:grab;transition:translate .35s ease}
+.arrastavel.segurando{transition:none;cursor:grabbing;z-index:30;filter:drop-shadow(0 12px 16px rgba(46,26,71,.35))}
+.palco .pav.arrastavel{position:relative;z-index:6}
+.op.sobre,.bolha.sobre{outline:6px solid var(--turq);outline-offset:4px}
+.cesta.sobre{box-shadow:0 0 0 6px var(--ouro),0 6px 0 rgba(33,155,120,.35)}
+.mao{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:var(--suave);font-weight:800}
+.mao svg{width:26px;height:26px;animation:empurra 1.4s ease-in-out infinite}
+@keyframes empurra{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,8px)}}
+.rodadas{display:flex;gap:6px}.rodadas i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 2px var(--lavanda)}.rodadas i.ok{background:var(--ouro)}
+</style>
+
+<script src="js/conteudo.js"></script>
+<script>
+{
+const C = window.CONTEUDO;
+const {LICOES, FIG_LICAO, EXPED, FIG, cor, pena, estrelinha, grupo, NUM_PT, NUM_EN, CEU, PALAVRAS, CORES, sorte, mistura, GERA, JOGO, F, AMB, PT, EN, Cap} = C;
+const ICON = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="#fff"/></svg>',
+  som: '<svg viewBox="0 0 24 24" fill="none" stroke="#8652C7" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#DCC8F5"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'
+};
+const FOGUETE = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="janela"><circle cx="100" cy="76" r="21"/></clipPath></defs><path class="fogo" d="M80 122 Q100 196 120 122Z" fill="#F4A62A"/><path d="M100 18 Q140 52 138 120 H62 Q60 52 100 18Z" fill="#F2F0F7" stroke="#8652C7" stroke-width="6"/><circle cx="100" cy="76" r="22" fill="#40C9C6"/><image href="img/pavaonildo.png" x="62" y="46" width="86" height="86" clip-path="url(#janela)" transform="rotate(-30 100 76)"/><circle cx="100" cy="76" r="22" fill="none" stroke="#8652C7" stroke-width="6"/><path d="M62 104 36 140 64 132Z M138 104 164 140 136 132Z" fill="#B58BE8" stroke="#8652C7" stroke-width="5" stroke-linejoin="round"/></svg>`;
+const CORES_AREA = {astro: '#8652C7', mat: '#40C9C6', idio: '#219B78', missao: '#E9C46A'};
+
+function leque(penas, novo = -1, total = 12) {
+  const vis = penas.slice(-total);
+  let s = `<svg class="leque" viewBox="0 0 300 190" role="img" aria-label="Cauda do Pavãonildo com ${penas.length} penas">`;
+  /* a cauda abre do meio para os lados: a 1ª pena fica no centro */
+  const ordem = []; for (let k = 0; k < total; k++) ordem.push(Math.floor(total / 2) + (k % 2 ? -Math.ceil(k / 2) : Math.ceil(k / 2)));
+  const slot = new Array(total); ordem.forEach((pos, k) => { slot[pos] = k; });
+  for (let j = 0; j < total; j++) {
+    const i = slot[j]; const ang = -78 + j * (156 / (total - 1)); const p = vis[i];
+    const c = p ? CORES_AREA[p.area] || '#B58BE8' : '#EFE6FB';
+    const nova = p && (penas.length - vis.length + i) === novo;
+    s += `<g transform="rotate(${ang} 150 170)" ${nova ? 'class="pena-nova"' : ''}><path d="M150 170 V58" stroke="${p ? '#219B78' : '#E2D6F3'}" stroke-width="3"/><ellipse cx="150" cy="52" rx="15" ry="30" fill="${c}" ${p ? '' : 'stroke="#DCC8F5" stroke-width="2" stroke-dasharray="4 4"'}/>${p ? '<ellipse cx="150" cy="44" rx="8" ry="11" fill="#E9C46A"/><ellipse cx="150" cy="44" rx="4.5" ry="6" fill="#2d1f6e"/>' : ''}</g>`;
+  }
+  return s + `<ellipse cx="150" cy="172" rx="26" ry="16" fill="#2a5fd0"/></svg>`;
+}
+
+/* ---------------- progresso ---------------- */
+const CHAVE = 'mundo-samarina-v1';
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const novaArea = () => ({nivel: 1, seq: 0, err: 0, acertos: 0, tent: 0});
+const padrao = () => ({v: 1, atualizado: 0, areas: {astro: novaArea(), mat: novaArea(), idio: novaArea()}, penas: [], dias: {}, vistos: {}, cfg: {limite: 15, voz: 'pavao', vel: 1}});
+let P = padrao();
+try { const s = localStorage.getItem(CHAVE); if (s) P = Object.assign(padrao(), JSON.parse(s)); } catch (e) {}
+if (!P.cfg.vozV2) { P.cfg.voz = 'pavao'; P.cfg.vozV2 = 1; }
+const dia = () => (P.dias[hoje()] ||= {min: 0, missao: false, acertos: 0, tent: 0});
+let nuvem = null, salvando = false, pendente = false, tSalva = 0;
+function salvar() { P.atualizado = Date.now(); try { localStorage.setItem(CHAVE, JSON.stringify(P)); } catch (e) {} clearTimeout(tSalva); tSalva = setTimeout(enviar, 1500); }
+async function enviar() { if (!nuvem) return; if (salvando) { pendente = true; return; } salvando = true; try { await nuvem.set(JSON.parse(JSON.stringify(P))); } catch (e) {} salvando = false; if (pendente) { pendente = false; enviar(); } }
+async function ligarNuvem() {
+  try {
+    if (!window.claude?.use) return;
+    const [db, u] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !u) return;
+    const id = await u.id(); if (!id) return;
+    const ref = db.doc(`data/users/${id}/progresso`);
+    const snap = await Promise.race([ref.get(), new Promise((_, r) => setTimeout(() => r(new Error('tempo')), 10000))]);
+    if (snap.exists && !snap.metadata?.fromCache) {
+      const d = snap.data();
+      if ((d.atualizado || 0) > (P.atualizado || 0)) { P = Object.assign(padrao(), JSON.parse(JSON.stringify(d))); if (!P.cfg.vozV2) { P.cfg.voz = 'pavao'; P.cfg.vozV2 = 1; } try { localStorage.setItem(CHAVE, JSON.stringify(P)); } catch (e) {} if (tela === 'inicio') inicio(); }
+    }
+    nuvem = ref;
+    if (!snap.exists || (P.atualizado || 0) > ((snap.exists && snap.data().atualizado) || 0)) enviar();
+  } catch (e) {}
+}
+let tela = 'inicio';
+function marcarTela(t) { tela = t; const c = document.getElementById('bt-casa'); if (t === 'inicio') c.setAttribute('aria-current', 'page'); else c.removeAttribute('aria-current'); }
+setInterval(() => { if (document.visibilityState === 'visible' && !['inicio','pais'].includes(tela)) { dia().min = Math.round((dia().min + 0.25) * 100) / 100; salvar(); } }, 15000);
+
+/* ---------------- som: falas gravadas, voz de reserva e efeitos ---------------- */
+let tts = null, ditado = null, ia = null, AUDIOS = {};
+fetch('audio/indice.json').then(r => r.ok ? r.json() : {}).then(j => { AUDIOS = j || {}; preCarregarPacotes(); }).catch(() => {});
+/* as falas gravadas ficam em 16 pacotes (o artefato aceita poucos arquivos); cada pacote é carregado uma vez */
+const PACOTES = {}, URLS = {};
+const pacote = k => PACOTES[k] ||= fetch(`audio/pacote-${k}.json`).then(r => r.ok ? r.json() : {}).catch(() => { delete PACOTES[k]; return {}; });
+async function urlClip(arq) {
+  if (URLS[arq]) return URLS[arq];
+  const b64 = (await pacote(arq[0]))[arq]; if (!b64) return null;
+  const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return URLS[arq] = URL.createObjectURL(new Blob([u8], {type: 'audio/mpeg'}));
+}
+function preCarregarPacotes() { const ks = [...new Set(Object.values(AUDIOS).map(a => a[0]))]; let i = 0; const prox = () => { if (i < ks.length) pacote(ks[i++]).then(() => setTimeout(prox, 300)); }; setTimeout(prox, 1500); }
+const player = new Audio(); player.preload = 'auto';
+const SILENCIO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+let actx = null;
+function destravar() {
+  try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
+  try { if (!player.src) { player.src = SILENCIO; player.play().catch(() => {}); } } catch (e) {}
+}
+document.addEventListener('pointerdown', destravar, {passive: true});
+function sfx(tipo, n = 0) {
+  if (tipo === 'erro') gestoPav('estressado', 7000);
+  if (!actx) return;
+  const t0 = actx.currentTime;
+  const nota = (f, ini, dur, tipoOnda = 'sine', vol = 0.18) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = tipoOnda; o.frequency.setValueAtTime(f, t0 + ini); g.gain.setValueAtTime(0, t0 + ini); g.gain.linearRampToValueAtTime(vol, t0 + ini + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + ini + dur); o.connect(g).connect(actx.destination); o.start(t0 + ini); o.stop(t0 + ini + dur + 0.05); };
+  try {
+    if (tipo === 'acerto') { [523, 659, 784, 1047].forEach((f, i) => nota(f, i * 0.09, 0.35, 'triangle')); }
+    else if (tipo === 'erro') { nota(330, 0, 0.18, 'sine', 0.12); nota(262, 0.14, 0.3, 'sine', 0.12); }
+    else if (tipo === 'pop') { nota(880 + Math.random() * 300, 0, 0.12, 'square', 0.06); }
+    else if (tipo === 'ding') { nota(600 + n * 70, 0, 0.3, 'triangle', 0.16); }
+    else if (tipo === 'whoosh') { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(180, t0); o.frequency.exponentialRampToValueAtTime(700, t0 + 0.9); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.05, t0 + 0.2); g.gain.exponentialRampToValueAtTime(0.001, t0 + 1.0); o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + 1.05); }
+    else if (tipo === 'festa') { [523, 659, 784, 659, 784, 1047].forEach((f, i) => nota(f, i * 0.12, 0.4, 'triangle')); }
+  } catch (e) {}
+}
+function confete(el) {
+  const r = el ? el.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0};
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const cores = ['#B58BE8','#40C9C6','#E9C46A','#219B78','#F49AC1','#8652C7'];
+  for (let i = 0; i < 26; i++) {
+    const c = document.createElement('i'); c.className = 'confete';
+    const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 160;
+    c.style.cssText = `left:${cx}px;top:${cy}px;background:${cores[i % cores.length]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 60}px;--r:${Math.random() * 720 - 360}deg`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 1200);
+  }
+}
+/* ---------- Pavãonildo animado ---------- */
+const pavHTML = () => `<div class="pav pav-rig" role="img" aria-label="Pavãonildo"><div class="pr-todo">
+  <img class="pr pr-asatras" src="img/pav/asa-tras.webp" alt=""><img class="pr pr-corpo" src="img/pav/corpo.webp" alt="">
+  <div class="pr pr-cab"><img src="img/pav/cabeca.webp" alt=""><img class="pr-top" src="img/pav/topete.webp" alt=""><i class="olho o1"></i><i class="olho o2"></i><i class="nervoso"></i><i class="suor s1"></i><i class="suor s2"></i></div>
+  <img class="pr pr-asa" src="img/pav/asa.webp" alt=""></div></div>`;
+const DANCAS = ['reggae', 'robo', 'galinha', 'rodopio', 'sapo', 'twist', 'samba', 'pombo'];
+let dancaAtual = 0;
+function trocarDanca(prox) {
+  dancaAtual = prox ?? (dancaAtual + 1 + Math.floor(Math.random() * (DANCAS.length - 1))) % DANCAS.length;
+  document.querySelectorAll('.pav-rig').forEach(p => { DANCAS.forEach(d => p.classList.remove('d-' + d)); p.classList.add('d-' + DANCAS[dancaAtual]); });
+}
+function gestoPav(nome, dur) {
+  document.querySelectorAll('.pav-rig').forEach(p => {
+    p.classList.remove('vitoria', 'estressado'); void p.offsetWidth; p.classList.add(nome);
+    DANCAS.forEach(d => p.classList.remove('d-' + d));
+    clearTimeout(p._gesto); p._gesto = setTimeout(() => { p.classList.remove(nome); p.classList.add('d-' + DANCAS[dancaAtual]); }, dur);
+  });
+}
+setInterval(() => { if (!document.querySelector('.pav-rig.estressado,.pav-rig.vitoria')) trocarDanca(); }, 9000);
+setInterval(() => { document.querySelectorAll('.pav-rig').forEach(p => { p.classList.add('pisca'); setTimeout(() => p.classList.remove('pisca'), 220); }); }, 3400);
+new MutationObserver(() => { document.querySelectorAll('.pav-rig:not([data-ok])').forEach(p => { p.dataset.ok = 1; if (!p.matches('.vitoria,.estressado')) p.classList.add('d-' + DANCAS[dancaAtual]); }); }).observe(document.body, {childList: true, subtree: true});
+function pavPula() { gestoPav('vitoria', 2300); document.querySelectorAll('.pav:not(.pav-rig)').forEach(p => { p.classList.remove('pula'); void p.offsetWidth; p.classList.add('pula'); }); }
+
+let vozes = [];
+try { vozes = speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { vozes = speechSynthesis.getVoices(); }; } catch (e) {}
+function falarNavegador(txt, lang) {
+  return new Promise(res => {
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt); u.lang = lang; u.rate = 0.98 * (P.cfg.vel || 1); u.pitch = 1.2;
+      const pref = vozes.filter(v => v.lang.replace('_','-').toLowerCase().startsWith(lang.toLowerCase().slice(0,2)));
+      u.voice = pref.find(v => v.lang.replace('_','-') === lang) || pref[0] || null;
+      u.onend = u.onerror = () => res(); speechSynthesis.speak(u);
+      setTimeout(res, 2500 + txt.length * 110);
+    } catch (e) { res(); }
+  });
+}
+function tocarClip(url) {
+  return new Promise(res => {
+    let feito = false; const fim = () => { if (!feito) { feito = true; player.onended = player.onerror = null; res(true); } };
+    player.onended = fim; player.onerror = () => { feito = true; res(false); };
+    player.src = url; player.playbackRate = P.cfg.vel || 1;
+    const p = player.play(); if (p) p.catch(() => { if (!feito) { feito = true; res(false); } });
+  });
+}
+let falaId = 0;
+const chaveAudio = (t, lang) => (lang === EN ? 'en' : 'pt') + '|' + String(t).trim();
+async function falar(txt, lang = PT) {
+  if (!txt) return;
+  const id = ++falaId;
+  document.querySelectorAll('.pav').forEach(p => p.classList.add('fala'));
+  const v = P.cfg.voz || 'pavao';
+  const arq = AUDIOS[chaveAudio(txt, lang)];
+  let ok = false;
+  if (v === 'pavao' && arq) { const u = await urlClip(arq); if (u && id === falaId) ok = await tocarClip(u); }
+  if (!ok && id === falaId) {
+    try {
+      if (tts && v !== 'aparelho') await tts.speak(txt, {voice: v.startsWith('claude-') ? v.slice(7) : 'airy', language: lang === EN ? 'en' : 'pt-BR', rate: P.cfg.vel || 1});
+      else await falarNavegador(txt, lang);
+    } catch (e) { if (e?.code !== 'viewer_stopped' && e?.code !== 'busy') await falarNavegador(txt, lang); }
+  }
+  if (id === falaId) document.querySelectorAll('.pav').forEach(p => p.classList.remove('fala'));
+}
+async function falarSeq(segs) { const id = falaId + 1; for (const [t, l] of segs) { await falar(t, l); if (falaId > id + segs.length) return; } }
+function pararFala() { falaId++; try { player.pause(); } catch (e) {} try { tts?.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
+const texto = segs => segs.map(s => s[0]).join(' ');
+const balao = t => { const b = document.getElementById('balao'); if (b) b.textContent = t; };
+async function diz(t, lang) { balao(t); await falar(t, lang); }
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+
+/* ---------------- arrastar com o dedo (usado em perguntas e jogos) ---------------- */
+function arrastavel(el, {alvos, aoSoltar, aoComecar, aoCancelar}) {
+  el.classList.add('arrastavel');
+  let st = null, sobre = null;
+  const alvoEm = (x, y) => [...document.querySelectorAll(alvos)].find(a => { const r = a.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+  el.addEventListener('pointerdown', e => {
+    if (el.dataset.trava) return;
+    st = {x: e.clientX, y: e.clientY, moveu: false};
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  el.addEventListener('pointermove', e => {
+    if (!st) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.moveu && Math.hypot(dx, dy) > 10) { st.moveu = true; el.classList.add('segurando'); aoComecar && aoComecar(); }
+    if (!st.moveu) return;
+    e.preventDefault();
+    el.style.translate = `${dx}px ${dy}px`;
+    const a = alvoEm(e.clientX, e.clientY);
+    if (a !== sobre) { sobre?.classList.remove('sobre'); sobre = a; sobre?.classList.add('sobre'); }
+  });
+  const fim = e => {
+    if (!st) return;
+    const moveu = st.moveu; st = null;
+    el.classList.remove('segurando'); sobre?.classList.remove('sobre');
+    if (!moveu) return;
+    el.dataset.arrastou = '1'; setTimeout(() => delete el.dataset.arrastou, 80);
+    const a = alvoEm(e.clientX, e.clientY); sobre = null;
+    el.style.translate = '';
+    if (a) aoSoltar(a); else aoCancelar && aoCancelar();
+  };
+  el.addEventListener('pointerup', fim); el.addEventListener('pointercancel', fim);
+}
+const MAO = '<svg viewBox="0 0 24 24" fill="none" stroke="#6B5A80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 13a1.5 1.5 0 0 1 2.4-1.8L9 14"/></svg>';
+const dicas = {};
+async function dicaUmaVez(chave, fala) { if (dicas[chave]) return; dicas[chave] = 1; balao(fala); await falar(fala); }
+
+/* ---------------- início ---------------- */
+const ICONE_AMB = {
+  astro: () => FIG.saturno(),
+  mat: () => `<svg viewBox="0 0 200 200" class="fig"><circle cx="100" cy="100" r="80" fill="#DDF6F5"/><text x="100" y="128" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="88" fill="#40C9C6">123</text></svg>`,
+  idio: () => `<svg viewBox="0 0 200 200" class="fig"><rect x="18" y="40" width="104" height="72" rx="20" fill="#219B78"/><path d="M42 112 30 136 66 112Z" fill="#219B78"/><text x="70" y="88" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="34" fill="#fff">Olá</text><rect x="80" y="92" width="104" height="72" rx="20" fill="#B58BE8"/><path d="M160 164 172 188 136 164Z" fill="#B58BE8"/><text x="132" y="140" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="34" fill="#fff">Hi!</text></svg>`
+};
+function inicio() {
+  marcarTela('inicio'); pararFala(); pararJogo();
+  const n = P.penas.length;
+  app.innerHTML = `
+  <section class="boas">
+    <img class="avatar" src="img/samarina-rosto.jpg" alt="Samarina">
+    <div class="boas-meio">
+      <div class="linha-pav">${pavHTML()}<p class="balao" id="balao">${esc(F.oi)}</p></div>
+    </div>
+  </section>
+  <section class="topo-acoes so-missao">
+    <button class="missao" id="bt-missao">${FIG.foguete().replace('class="fig"', '')}<span class="m-txt"><span>${dia().missao ? 'Brincar de novo' : dia().passo ? 'Continuar a missão' : 'Missão de hoje'}</span>${!dia().missao && dia().passo ? `<span class="m-prog"><i><b style="width:${Math.round(dia().passo / 9 * 100)}%"></b></i>${dia().passo} de 9</span>` : ''}</span></button>
+  </section>
+  <button class="exped-card" id="bt-exped"><span class="ec-txt"><b>Expedição espacial</b><small>Vire astronauta com o Pavãonildo e visite os planetas</small></span><span class="ec-fig" aria-hidden="true"><img src="img/astros/saturno.png" alt="" class="ec-sat"><img src="img/astros/terra.png" alt="" class="ec-ter"><span class="ec-nave"><img src="img/samarina-rosto.jpg" alt=""></span></span></button>
+  <h2 class="secao-titulo">Jogos</h2>
+  <section class="jogos">
+    <button class="jg f" id="bt-mjogo"><img src="img/nave-capacete.webp" alt="" style="width:130px;height:auto"><span>Missão espacial</span></button>
+    <button class="jg f" data-jogo="astro">${FOGUETE}<span>Foguete espacial</span></button>
+    <button class="jg f" id="bt-viagem"><span class="viagem-ico" aria-hidden="true"><svg viewBox="0 0 110 96"><path d="M10 82 C40 70 55 40 100 18" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/></svg><img src="img/astros/sol.png" alt="" style="left:-6px;bottom:0;height:44px"><img src="img/astros/terra.png" alt="" style="left:40px;top:40px;height:26px"><img src="img/astros/marte.png" alt="" style="left:62px;top:22px;height:20px"><img src="img/astros/netuno.png" alt="" style="right:0;top:2px;height:26px"></span><span>Viagem pelos planetas</span></button>
+    <button class="jg b" data-jogo="idio"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="4"/><circle cx="36" cy="34" r="8" fill="#fff"/></svg><span>Bolhas mágicas</span></button>
+  </section>
+  <h2 class="secao-titulo">Lugares para aprender</h2>
+  <section class="ambientes">
+    ${Object.entries(AMB).map(([k, a]) => `<button class="amb" data-amb="${k}">${ICONE_AMB[k]()}<span>${a.nome}</span><small>Nível ${P.areas[k].nivel} de 4</small></button>`).join('')}
+    ${ia ? `<button class="amb" data-conversa><svg class="fig" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#F1E8FD"/><path d="M50 70h100a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14H96l-30 22v-22H50a14 14 0 0 1-14-14V84a14 14 0 0 1 14-14z" fill="#8652C7"/><circle cx="76" cy="104" r="8" fill="#fff"/><circle cx="100" cy="104" r="8" fill="#fff"/><circle cx="124" cy="104" r="8" fill="#fff"/></svg><span>Conversar com o Pavãonildo</span><small>Perguntas e respostas</small></button>` : ''}
+  </section>`;
+  document.getElementById('bt-missao').onclick = () => comecar('missao');
+  app.querySelectorAll('[data-amb]').forEach(b => b.onclick = () => comecar(b.dataset.amb));
+  app.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => comecar('jogo-' + b.dataset.jogo));
+  document.getElementById('bt-viagem').onclick = () => comecar('viagem');
+  document.getElementById('bt-exped').onclick = abrirExpedicao;
+  document.getElementById('bt-mjogo').onclick = () => abrirMissaoEspacial();
+  app.querySelector('[data-conversa]')?.addEventListener('click', conversa);
+  document.querySelector('.pav').onclick = () => { trocarDanca(); diz(F.oi); };
+}
+
+const carregarScript = src => new Promise((ok, erro) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc); });
+async function abrirExpedicao() {
+  pararFala(); marcarTela('expedicao');
+  const bt = document.getElementById('bt-exped'); if (bt) bt.classList.add('carregando');
+  try { await carregarScript('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'); await carregarScript('js/expedicao.js'); }
+  catch (e) { if (bt) bt.classList.remove('carregando'); return; }
+  window.Expedicao.abrir(apiEspaco());
+}
+const apiEspaco = () => ({C, P: () => P, salvar, falar, pararFala, sfx, confete, inicio, ganharPena, abrirMissao: abrirMissaoEspacial,
+  ICON_SOM: ICON.som, ICON_CASA: document.querySelector('#bt-casa svg').outerHTML});
+async function abrirMissaoEspacial(aoSair) {
+  pararFala(); marcarTela('missao-espacial');
+  try { await carregarScript('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'); await carregarScript('js/missao.js'); }
+  catch (e) { return; }
+  window.MissaoEspacial.abrir(apiEspaco(), {aoSair: typeof aoSair === 'function' ? aoSair : null});
+}
+
+/* ---------------- sessão: perguntas e jogos ---------------- */
+let rodada = null;
+function comecar(modo) {
+  let fila;
+  if (modo === 'missao') fila = [['astro','q'],['astro','jogo'],['mat','q'],['mat','q'],['idio','q'],['idio','jogo'],['astro','q'],['mat','q'],['idio','q']];
+  else if (modo === 'viagem') fila = [['astro', 'viagem']];
+  else if (modo.startsWith('jogo-')) fila = [[modo.slice(5), 'jogo']];
+  else fila = [[modo,'q'],[modo,'q'],[modo, modo === 'mat' ? 'q' : 'jogo'],[modo,'q'],[modo,'q']];
+  const retoma = modo === 'missao' && !dia().missao && dia().passo > 0 && dia().passo < fila.length ? dia().passo : 0;
+  rodada = {modo, fila, i: retoma, acertos: 0, rodadasJogo: modo.startsWith('jogo-') ? 5 : 3, estrelas: 0};
+  marcarTela('atividade');
+  const ola = modo === 'missao' ? (retoma ? F.continua : F.missao) : (modo.startsWith('jogo-') || modo === 'viagem') ? null : AMB[modo].ola;
+  proxima(ola);
+}
+function proxima(abertura) {
+  if (rodada.i >= rodada.fila.length) return fimRodada();
+  const [area, tipo] = rodada.fila[rodada.i];
+  if (tipo === 'viagem') return jogoViagem(abertura);
+  if (tipo === 'jogo') return ({astro: jogoFoguete, idio: jogoBolhas})[area](abertura);
+  const q = GERA[area](P.areas[area].nivel); q.area = area;
+  if (q.livro && !P.vistos[q.livro]) return livroMagico(q, abertura);
+  pergunta(q, abertura);
+}
+function titulo(area) { return rodada.modo === 'viagem' ? 'Viagem pelos planetas' : rodada.modo === 'missao' ? 'Missão de hoje' : rodada.modo.startsWith('jogo-') ? JOGO[area].nome : AMB[area].nome; }
+function cabecalho(area) {
+  return `<div class="barra"><h2>${titulo(area)}</h2>${rodada.fila.length > 1 ? `<div class="pontos" aria-label="Etapa ${rodada.i + 1} de ${rodada.fila.length}">${rodada.fila.map((_, k) => `<i class="${k < rodada.i ? 'ok' : k === rodada.i ? 'agora' : ''}"></i>`).join('')}</div>` : ''}</div>`;
+}
+function registrar(area, primeira) {
+  const A = P.areas[area]; A.tent++; dia().tent++;
+  if (primeira) { A.acertos++; dia().acertos++; rodada.acertos++; A.seq++; A.err = 0; if (A.seq >= 3 && A.nivel < 4) { A.nivel++; A.seq = 0; rodada.subiu = area; } }
+  else { A.seq = 0; A.err++; if (A.err >= 2 && A.nivel > 1) { A.nivel--; A.err = 0; } }
+  salvar();
+}
+function avancar() { rodada.i++; if (rodada.modo === 'missao' && !dia().missao) { dia().passo = rodada.i; salvar(); } setTimeout(() => proxima(), 500); }
+
+async function livroMagico(q, abertura) {
+  const c = CEU[q.livro] || LICOES[q.livro];
+  app.innerHTML = `<section class="tela">${cabecalho(q.area)}
+    <div class="livro"><div class="ceu">${FIG[FIG_LICAO[q.livro] || q.livro]()}</div><div style="display:flex;flex-direction:column;gap:16px"><span class="rot">Livro Mágico</span><p id="balao">${esc(c.livro)}</p><button class="grande" id="bt-entendi">${ICON.play}<span>Entendi!</span></button></div></div>  ${acoes()}
+  </section>`;
+  document.getElementById('bt-repete').onclick = () => { pararFala(); falar(c.livro); };
+  document.getElementById('bt-entendi').onclick = () => { pararFala(); P.vistos[q.livro] = 1; salvar(); pergunta(q); };
+  if (abertura) await falar(abertura);
+  await falar(F.livro); falar(c.livro);
+}
+
+async function pergunta(q, abertura) {
+  const area = q.area;
+  app.innerHTML = `<section class="tela">${cabecalho(area)}
+    <div class="palco">${pavHTML()}<div class="balao" id="balao"></div></div>
+    ${q.mostra ? `<div class="mostra">${q.mostra}</div>` : ''}
+    <div class="opcoes">${q.opcoes.map((o, k) => `<button class="op" data-k="${k}" aria-label="Opção ${k + 1}">${o.html}</button>`).join('')}</div>
+    <div id="extra"></div>
+    ${acoes(`<span class="mao">${MAO}Arraste o Pavãonildo até a resposta</span>`)}
+  </section>`;
+  const ops = [...app.querySelectorAll('.op')];
+  let erros = 0, fim = false, travado = false;
+  const fazerPergunta = async () => {
+    pararFala(); balao(texto(q.pergunta)); await falarSeq(q.pergunta);
+    if (q.lerOpcoes) { travado = true; for (let k = 0; k < q.opcoes.length; k++) { ops[k].classList.add('dica'); await falar(q.opcoes[k].fala, q.opcoes[k].lang); ops[k].classList.remove('dica'); } travado = false; }
+  };
+  document.getElementById('bt-repete').onclick = fazerPergunta;
+  const pavEl = document.querySelector('.palco .pav');
+  pavEl.onclick = () => { if (!pavEl.dataset.arrastou) fazerPergunta(); };
+  pavEl.draggable = false;
+  arrastavel(pavEl, {alvos: '.opcoes .op', aoSoltar: a => tocou(Number(a.dataset.k))});
+  const acertou = async k => {
+    fim = true; ops[k].classList.add('certo'); confete(ops[k]); sfx('acerto'); pavPula();
+    registrar(area, erros === 0);
+    balao(texto(q.certo)); await falarSeq(q.certo);
+    avancar();
+  };
+  const tocou = async k => {
+    if (fim || travado) return;
+    pararFala();
+    const o = q.opcoes[k];
+    if (k === q.certa) { if (o.fala && o.lang === EN) await falar(o.fala, o.lang); return acertou(k); }
+    erros++; ops[k].classList.add('errado'); sfx('erro');
+    if (o.fala) await falar(o.fala, o.lang || PT);
+    const t = erros >= 2 ? F.dica : F.tenta;
+    if (erros >= 2) ops[q.certa].classList.add('dica');
+    balao(t); falar(t);
+  };
+  ops.forEach((b, k) => b.onclick = () => tocou(k));
+  if (abertura) { balao(abertura); await falar(abertura); }
+  await dicaUmaVez('pergunta', F.arrastaPav);
+  if (q.opcoes.length > 1 && !q.lerOpcoes && Math.random() < 0.3) {
+    travado = true;
+    const chute = sorte(q.opcoes.map((_, k) => k).filter(k => k !== q.certa));
+    await fazerPergunta(); travado = true;
+    ops[chute].classList.add('chute');
+    ops[chute].insertAdjacentHTML('beforeend', `<img class="marca" src="img/pavaonildo.png" alt="">`);
+    balao(F.chute);
+    document.getElementById('extra').innerHTML = `<div class="sn"><button id="bt-sim" aria-label="Sim, acertou">${FIG.sim()}</button><button id="bt-nao" aria-label="Não, errou">${FIG.nao()}</button></div>`;
+    falar(F.chute);
+    const limpar = () => { document.getElementById('extra').innerHTML = ''; ops[chute].classList.remove('chute'); ops[chute].querySelector('.marca')?.remove(); travado = false; };
+    document.getElementById('bt-nao').onclick = async () => { pararFala(); limpar(); ops[chute].classList.add('errado'); sfx('pop'); balao(F.errei); await falar(F.errei); };
+    document.getElementById('bt-sim').onclick = async () => { pararFala(); limpar(); erros = 2; ops[q.certa].classList.add('dica'); balao(F.calma); await falar(F.calma); };
+    return;
+  }
+  fazerPergunta();
+}
+
+/* barra de ações padrão: o que está acontecendo à esquerda, Repetir sempre à direita */
+const acoes = (esq = '') => `<div class="acoes"><div class="acoes-esq">${esq}</div><button class="ouvir" id="bt-repete" aria-label="Repetir o que o Pavãonildo falou">${ICON.som}<span>Repetir</span></button></div>`;
+
+/* ---------------- mini-jogos ---------------- */
+let jogoTimers = [];
+function pararJogo() { jogoTimers.forEach(t => clearInterval(t)); jogoTimers = []; }
+function telaJogo(area, classe, extra = '') {
+  app.innerHTML = `<section class="tela">${cabecalho(area)}
+    <div class="palco">${pavHTML()}<div class="balao" id="balao"></div></div>
+    <div class="palco-jogo ${classe}" id="pj">${extra}</div>
+    ${acoes(`<div class="rodadas" id="rodadas" aria-label="Rodadas do jogo">${Array.from({length: rodada.rodadasJogo}, () => '<i></i>').join('')}</div>`)}
+  </section>`;
+  return document.getElementById('pj');
+}
+const marcaRodada = r => { const i = document.querySelectorAll('#rodadas i')[r]; if (i) i.classList.add('ok'); };
+async function introJogo(area, abertura) { if (abertura) { balao(abertura); await falar(abertura); } balao(JOGO[area].intro); await falar(JOGO[area].intro); }
+async function fimJogo(area) { pararJogo(); balao(F.jogoFim); pavPula(); sfx('festa'); await falar(F.jogoFim); avancar(); }
+
+/* Foguete espacial: arrastar ou tocar, rastro, estrelinhas, órbita e curiosidade */
+function montarVoo(pj, aoChegar) {
+  const fog = document.getElementById('fog');
+  let estrelas = 0, voando = false;
+  const pegaEstrelas = () => {
+    const fr = fog.getBoundingClientRect(), cx = fr.left + fr.width / 2, cy = fr.top + fr.height / 2;
+    pj.querySelectorAll('.estrela-pega:not(.pegou)').forEach(e => {
+      const r = e.getBoundingClientRect();
+      if (Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy) < fr.width * 0.6) {
+        e.classList.add('pegou'); estrelas++; sfx('ding', estrelas); const pl = document.getElementById('placar-n'); if (pl) pl.textContent = String(Number(pl.textContent) + 1);
+        setTimeout(() => e.remove(), 650);
+      }
+    });
+  };
+  const rastro = () => {
+    const pr = pj.getBoundingClientRect(), fr = fog.getBoundingClientRect();
+    const d = document.createElement('i'); d.className = 'rastro';
+    d.style.left = (fr.left - pr.left + fr.width * 0.35 + Math.random() * 10) + 'px'; d.style.top = (fr.top - pr.top + fr.height * 0.75) + 'px';
+    pj.appendChild(d); setTimeout(() => d.remove(), 800);
+  };
+  const alvoEm = (x, y) => [...pj.querySelectorAll('.alvo-astro')].find(b => { const r = b.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y) < r.width * 0.65; });
+  const posBase = () => { const t = fog.style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\)/); return t ? [Number(t[1]), Number(t[2])] : [0, 0]; };
+  async function voar(b) {
+    if (voando) return; voando = true; pararFala();
+    const fr = fog.getBoundingClientRect(), br = b.getBoundingClientRect(); const [bx, by] = posBase();
+    const dx = bx + (br.left + br.width / 2) - (fr.left + fr.width / 2), dy = by + (br.top + br.height / 2) - (fr.top + fr.height / 2);
+    sfx('whoosh'); fog.style.transform = `translate(${dx}px, ${dy}px) scale(.8)`;
+    const t = setInterval(() => { rastro(); pegaEstrelas(); }, 45);
+    await espera(1150); clearInterval(t);
+    const volta = await aoChegar(b);
+    if (volta) { fog.style.transform = ''; await espera(800); }
+    voando = false;
+  }
+  pj.querySelectorAll('.alvo-astro').forEach(b => b.onclick = () => voar(b));
+  /* arrastar o foguete com o dedo */
+  let arr = null;
+  fog.addEventListener('pointerdown', e => { if (voando) return; e.preventDefault(); fog.setPointerCapture(e.pointerId); const [bx, by] = posBase(); arr = {x: e.clientX, y: e.clientY, bx, by, n: 0}; fog.classList.add('arrastando'); });
+  fog.addEventListener('pointermove', e => { if (!arr) return; fog.style.transform = `translate(${arr.bx + e.clientX - arr.x}px, ${arr.by + e.clientY - arr.y}px)`; if (++arr.n % 3 === 0) rastro(); pegaEstrelas(); });
+  const solta = async e => {
+    if (!arr) return; fog.classList.remove('arrastando'); const movido = Math.hypot(e.clientX - arr.x, e.clientY - arr.y); arr = null;
+    const b = alvoEm(e.clientX, e.clientY);
+    if (b && !voando) { voando = true; const volta = await aoChegar(b); if (volta) { fog.style.transform = ''; await espera(800); } voando = false; }
+    else if (movido > 8) { fog.style.transform = ''; }
+  };
+  fog.addEventListener('pointerup', solta); fog.addEventListener('pointercancel', solta);
+}
+function espalharEstrelas(pj, n, livres) {
+  for (let k = 0; k < n; k++) {
+    const [x, y] = livres[k % livres.length];
+    pj.insertAdjacentHTML('beforeend', `<i class="estrela-pega" style="left:${x + Math.random() * 6 - 3}%;top:${y + Math.random() * 6 - 3}%;animation-delay:-${Math.random()}s">${estrelinha}</i>`);
+  }
+}
+async function jogoFoguete(abertura) {
+  const area = 'astro', N = P.areas[area].nivel;
+  const pj = telaJogo(area, 'espaco');
+  await introJogo(area, abertura);
+  const spots = [[22, 28], [52, 20], [80, 32], [64, 64], [36, 62]];
+  let dicaArrastar = false;
+  for (let r = 0; r < rodada.rodadasJogo; r++) {
+    if (!pj.isConnected) return;
+    const R = JOGO.astro.rodada(N);
+    const pos = mistura(spots).slice(0, R.ops.length);
+    const livres = spots.filter(s => !pos.includes(s)).concat([[40, 42], [70, 48], [18, 80]]);
+    pj.innerHTML = `<div class="placar" aria-label="Estrelinhas pegas">${estrelinha}<span id="placar-n">${rodada.estrelas || 0}</span></div>` + R.ops.map((id, k) => `<button class="alvo-astro" data-id="${id}" style="left:${pos[k][0]}%;top:${pos[k][1]}%" aria-label="${CEU[id].so}">${FIG[id]()}</button>`).join('') + `<div class="foguete" id="fog" role="img" aria-label="Foguete com o Pavãonildo">${FOGUETE}</div>`;
+    espalharEstrelas(pj, 3, livres);
+    const pedir = async () => { balao(texto(R.pedido)); await falarSeq(R.pedido); };
+    document.getElementById('bt-repete').onclick = () => { pararFala(); pedir(); };
+    await pedir();
+    if (!dicaArrastar) { dicaArrastar = true; balao(F.arrasta); falar(F.arrasta); }
+    let errosR = 0;
+    await new Promise(fim => {
+      montarVoo(pj, async b => {
+        const id = b.dataset.id;
+        if (id === R.alvo) {
+          const fog = document.getElementById('fog'); fog.classList.add('orbita'); b.classList.add('chegou');
+          confete(b); sfx('acerto'); pavPula(); marcaRodada(r); registrar(area, errosR === 0);
+          rodada.estrelas = Number(document.getElementById('placar-n').textContent);
+          balao(texto(R.certo)); await falarSeq(R.certo);
+          if (!rodada.curiosidade?.[id]) { (rodada.curiosidade ||= {})[id] = 1; balao(CEU[id].livro); await falar(CEU[id].livro); }
+          fim(); return false;
+        }
+        errosR++; b.classList.add('errou'); sfx('erro');
+        const t1 = `${F.ops} ${CEU[id].so}.`, t2 = `${F.vamos} ${CEU[R.alvo].nome}?`;
+        balao(t1 + ' ' + t2); await falar(t1); await falar(t2);
+        b.classList.remove('errou');
+        if (errosR >= 2) pj.querySelector(`[data-id="${R.alvo}"]`).classList.add('dica');
+        return true;
+      });
+    });
+  }
+  fimJogo(area);
+}
+
+/* Viagem pelos planetas: o sistema solar em ordem, saindo do Sol */
+async function jogoViagem(abertura) {
+  const area = 'astro';
+  const ORDEM = ['mercurio','venus','terra','marte','jupiter','saturno','urano','netuno'];
+  const pj = telaJogo(area, 'espaco viagem');
+  document.getElementById('rodadas').innerHTML = ORDEM.map(() => '<i></i>').join('');
+  if (abertura) { balao(abertura); await falar(abertura); }
+  balao(F.viagemIntro); await falar(F.viagemIntro);
+  const X = [20, 30, 40, 50, 61, 72, 83, 93], Y = [62, 38, 66, 36, 64, 34, 62, 40];
+  pj.innerHTML = `<div class="placar">${estrelinha}<span id="placar-n">0</span></div><button class="alvo-astro sol" data-id="sol" style="left:2%;top:50%" aria-label="Sol" disabled>${FIG.sol()}</button>` +
+    ORDEM.map((id, k) => `<button class="alvo-astro" data-id="${id}" style="left:${X[k]}%;top:${Y[k]}%" aria-label="${CEU[id].so}">${FIG[id]()}<span class="rot">${CEU[id].so}</span></button>`).join('') +
+    `<div class="foguete" id="fog" style="left:4%;bottom:8%" role="img" aria-label="Foguete com o Pavãonildo">${FOGUETE}</div>`;
+  espalharEstrelas(pj, 7, [[25, 50], [35, 52], [45, 51], [56, 50], [66, 49], [77, 49], [86, 18]]);
+  let passo = 0, errosR = 0;
+  const pedir = async () => { const t = `Leva o foguete até ${CEU[ORDEM[passo]].nome}!`; balao(t); await falar(t); };
+  document.getElementById('bt-repete').onclick = () => { pararFala(); pedir(); };
+  await pedir();
+  await new Promise(fim => {
+    montarVoo(pj, async b => {
+      const id = b.dataset.id, alvo = ORDEM[passo];
+      if (id === alvo) {
+        b.classList.add('chegou', 'visitado'); confete(b); sfx('acerto'); pavPula(); marcaRodada(passo); registrar(area, errosR === 0); errosR = 0;
+        const t = C.chegamos(id); balao(t); await falar(t);
+        balao(CEU[id].livro); await falar(CEU[id].livro);
+        passo++;
+        if (passo >= ORDEM.length) { fim(); return false; }
+        await pedir(); return false;
+      }
+      errosR++; b.classList.add('errou'); sfx('erro');
+      const t1 = `${F.ops} ${CEU[id].so}.`, t2 = `${F.vamos} ${CEU[alvo].nome}?`;
+      balao(t1 + ' ' + t2); await falar(t1); await falar(t2); b.classList.remove('errou');
+      if (errosR >= 2) pj.querySelector(`[data-id="${alvo}"]`).classList.add('dica');
+      return false;
+    });
+  });
+  pararJogo(); balao(F.viagemFim); pavPula(); sfx('festa'); confete(pj); await falar(F.viagemFim); avancar();
+}
+
+async function jogoBolhas(abertura) {
+  const area = 'idio', N = P.areas[area].nivel;
+  const pj = telaJogo(area, 'lilas');
+  await introJogo(area, abertura);
+  for (let r = 0; r < rodada.rodadasJogo; r++) {
+    if (!pj.isConnected) return;
+    const R = JOGO.idio.rodada(N);
+    pj.innerHTML = R.ops.map((o, k) => {
+      const html = R.cor ? cor(o.hex) : FIG[o.id]();
+      const fala = R.cor ? o.en : (N === 1 ? o.pt : o.en);
+      const pos = [[22, 32], [70, 28], [32, 72], [78, 70]][k] || [50, 50];
+      return `<button class="bolha" data-k="${k}" style="left:${pos[0] + (Math.random() * 8 - 4)}%;top:${pos[1] + (Math.random() * 8 - 4)}%;animation-duration:${2.4 + Math.random() * 1.4}s;animation-delay:-${(Math.random() * 2).toFixed(1)}s" aria-label="${esc(fala)}" data-fala="${esc(fala)}">${html}</button>`;
+    }).join('');
+    const pedir = async () => { balao(texto(R.pedido)); await falarSeq(R.pedido); };
+    document.getElementById('bt-repete').onclick = () => { pararFala(); pedir(); };
+    pedir();
+    let errosR = 0;
+    await dicaUmaVez('bolha', F.arrastaBolha);
+    await new Promise(fim => {
+      let acabou = false;
+      const pavB = document.querySelector('.palco .pav');
+      if (!pavB.classList.contains('arrastavel')) { pavB.draggable = false; arrastavel(pavB, {alvos: '#pj .bolha:not(.estoura)', aoSoltar: a => a.click()}); }
+      pj.querySelectorAll('.bolha').forEach(b => b.onclick = async () => {
+        if (acabou) return;
+        const o = R.ops[Number(b.dataset.k)];
+        pararFala();
+        if (o === R.alvo) {
+          acabou = true; sfx('pop'); confete(b); b.classList.add('estoura'); sfx('acerto'); pavPula(); marcaRodada(r); registrar(area, errosR === 0);
+          balao(texto(R.certo)); await falarSeq(R.certo); fim();
+        } else {
+          errosR++; sfx('erro'); b.classList.add('errou'); setTimeout(() => b.classList.remove('errou'), 900);
+          await falar(b.dataset.fala, R.cor || N > 1 ? EN : PT);
+        }
+      });
+    });
+  }
+  fimJogo(area);
+}
+
+/* ---------------- fim da sessão ---------------- */
+function ganharPena(area, motivo) { P.penas.push({area, motivo, data: hoje()}); salvar(); return P.penas.length - 1; }
+async function fimRodada() {
+  pararJogo();
+  const novas = [];
+  const nomeLugar = a => rodada.modo === 'viagem' ? 'Viagem pelos planetas' : rodada.modo.startsWith('jogo-') ? JOGO[a].nome : AMB[a].nome;
+  if (rodada.modo === 'missao' && !dia().missao) { dia().missao = true; dia().passo = 0; novas.push(ganharPena('missao', 'Missão do dia')); }
+  if (rodada.subiu) novas.push(ganharPena(rodada.subiu, 'Subiu de nível em ' + nomeLugar(rodada.subiu)));
+  const areaModo = rodada.modo === 'viagem' ? 'astro' : rodada.modo.replace('jogo-', '');
+  if (rodada.modo !== 'missao' && rodada.acertos >= 4 && !novas.length) novas.push(ganharPena(areaModo, nomeLugar(areaModo)));
+  const txt = novas.length > 1 ? F.festaPenas : novas.length ? F.festaPena : F.festa;
+  const div = document.createElement('div');
+  div.className = 'festa';
+  div.innerHTML = `<div class="caixa"><h2>Muito bem!</h2>${leque(P.penas, novas.length ? novas[novas.length - 1] : -1)}<p class="balao" style="margin:0">${esc(txt)}</p><button class="grande" id="bt-fim">${ICON.play}<span>Voltar ao jardim</span></button></div>`;
+  document.body.appendChild(div);
+  div.querySelector('#bt-fim').onclick = () => { div.remove(); inicio(); };
+  sfx('festa'); confete(div.querySelector('.leque')); falar(txt);
+}
+
+/* ---------------- conversa com IA ---------------- */
+const REGRAS = `Você é o Pavãonildo, um pavão azul de desenho animado, amigo carinhoso de uma menina de 4 anos chamada Samarina. Ela é bilíngue (português do Brasil e inglês americano), ama pavões, a cor lilás, a Lua, as estrelas e os planetas, e adora ensinar o que aprendeu.
+Regras:
+- Responda em no máximo 2 frases curtas (até 30 palavras), com palavras simples para uma criança de 4 anos.
+- Responda no idioma em que ela falou (português ou inglês).
+- Seja curioso e às vezes peça para ela te ensinar algo ("Você me ensina...?").
+- Fale só de assuntos adequados a crianças pequenas. Se aparecer algo assustador, violento, adulto ou perigoso, não fale sobre isso: diga com carinho que é um assunto para conversar com o papai ou a mamãe e proponha falar de planetas, animais ou cores.
+- Nunca peça nome completo, endereço, escola, fotos ou qualquer informação pessoal. Nunca combine segredos.
+- Se ela disser que está triste, machucada ou com medo, diga para chamar o papai ou a mamãe agora.
+- Incentive brincar fora da tela e mostrar à família o que aprendeu.
+- Chame ela de Samarina, nunca de professora.
+- Não use emojis nem listas. Só o texto que o Pavãonildo fala.`;
+let historia = [];
+function conversa() {
+  marcarTela('conversa');
+  app.innerHTML = `<section class="tela"><div class="barra"><h2>Conversar com o Pavãonildo</h2></div>
+    <div class="palco">${pavHTML()}<div class="balao" id="balao">${esc(F.conversaOi)}</div></div>
+    <div class="conversa" id="msgs"></div>
+    ${ditado ? `<button class="mic" id="bt-mic" aria-label="Falar com o Pavãonildo">${ICON.mic}</button><p class="nota" style="text-align:center">Toque no microfone, fale, e toque de novo para enviar.</p>` : ''}
+    <form class="escrever" id="f-escrever"><input id="in-txt" autocomplete="off" placeholder="${ditado ? 'Ou um adulto escreve aqui' : 'Um adulto escreve aqui o que a Samarina disse'}" aria-label="Mensagem para o Pavãonildo"><button class="grande" style="min-height:56px;padding:0 22px">${ICON.play}</button></form>
+    <p class="nota">As respostas vêm da inteligência artificial do Claude, com regras para crianças. Um adulto deve acompanhar a conversa.</p></section>`;
+  falar(F.conversaOi);
+  const msgs = document.getElementById('msgs');
+  const add = (quem, t) => { const d = document.createElement('div'); d.className = 'msg ' + quem; d.textContent = t; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
+  historia.forEach(m => add(m.role === 'user' ? 'ela' : 'ele', m.content));
+  let ocupado = false;
+  async function enviarMsg(t) {
+    t = t.trim(); if (!t || ocupado) return;
+    ocupado = true; pararFala(); add('ela', t); historia.push({role: 'user', content: t});
+    const d = add('ele', '…');
+    try {
+      const r = await ia([{role: 'user', content: REGRAS + '\n\nA conversa começa agora. Responda só como o Pavãonildo.'}, {role: 'assistant', content: 'Combinado! Eu sou o Pavãonildo.'}, ...historia.slice(-10)], {cache: false, modelTier: 'quick', onText: ({text}) => { d.textContent = text; }});
+      const resp = (r.text || '').trim() || 'Hmm, fiquei sem palavras! Me pergunta de novo?';
+      d.textContent = resp; balao(resp); historia.push({role: 'assistant', content: resp});
+      const en = /\b(the|you|is|are|what|how|i'm|hello|hi)\b/i.test(resp) && !/[ãõçáéíóúâêô]/i.test(resp);
+      await falar(resp, en ? EN : PT);
+    } catch (e) { historia.pop(); d.textContent = e?.code === 'rate_limited' ? F.ufa : F.semPensar; falar(d.textContent); }
+    ocupado = false;
+  }
+  document.getElementById('f-escrever').onsubmit = e => { e.preventDefault(); const i = document.getElementById('in-txt'); enviarMsg(i.value); i.value = ''; };
+  const mic = document.getElementById('bt-mic');
+  if (mic) {
+    let ouvindo = false, txt = '';
+    ditado.onFinal(({text}) => { txt += ' ' + text; });
+    ditado.onPartial(({text}) => { balao(text); });
+    ditado.onState(({state}) => { ouvindo = state === 'listening'; mic.classList.toggle('ouvindo', ouvindo); });
+    mic.onclick = () => {
+      if (ouvindo) { ditado.stop().then(() => { enviarMsg(txt); txt = ''; }).catch(() => {}); return; }
+      pararFala(); txt = '';
+      ditado.start().catch(e => { if (e?.code === 'not_granted') mic.remove(); });
+    };
+  }
+}
+
+/* ---------------- área dos pais ---------------- */
+function portao(depois) {
+  marcarTela('pais'); pararFala(); pararJogo();
+  const a = 6 + Math.floor(Math.random() * 4), b = 4 + Math.floor(Math.random() * 5);
+  app.innerHTML = `<section class="portao cartao"><h3>Área dos pais</h3><p>Para entrar, responda: quanto é <b>${a} × ${b}</b>?</p><form id="f-portao" class="escrever"><input id="in-portao" inputmode="numeric" autocomplete="off" aria-label="Resposta"><button class="grande" style="min-height:56px;padding:0 22px">${ICON.play}</button></form><p class="nota" id="aviso-portao"></p><button class="btn2" id="bt-sair">Voltar</button></section>`;
+  document.getElementById('bt-sair').onclick = inicio;
+  document.getElementById('f-portao').onsubmit = e => { e.preventDefault(); if (Number(document.getElementById('in-portao').value) === a * b) depois(); else document.getElementById('aviso-portao').textContent = 'Resposta errada. Tente de novo.'; };
+}
+function pais() {
+  marcarTela('pais');
+  const NV = ['Fundamental','Intermediário','Avançado','Explorador'];
+  const ult = Array.from({length: 7}, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); const id = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; return {rot: d.toLocaleDateString('pt-BR', {weekday: 'short'}).replace('.', ''), min: P.dias[id]?.min || 0}; });
+  const maxMin = Math.max(5, ...ult.map(d => d.min));
+  const tot = Object.values(P.areas).reduce((s, a) => s + a.tent, 0), ac = Object.values(P.areas).reduce((s, a) => s + a.acertos, 0);
+  const VOZES = [['pavao','Pavãonildo (voz de personagem gravada)'],['claude-airy','Claude: leve'],['claude-glassy','Claude: clara'],['claude-buttery','Claude: suave'],['claude-rounded','Claude: redonda'],['aparelho','Voz do aparelho']];
+  app.innerHTML = `<section class="pais">
+    <div class="barra"><h2>Área dos pais</h2><button class="btn2" id="bt-sair">Sair</button></div>
+    <div class="metas">
+      <div class="cartao meta"><b>${Math.round(dia().min)} min</b><span>usados hoje</span></div>
+      <div class="cartao meta"><b>${P.penas.length}</b><span>penas na cauda</span></div>
+      <div class="cartao meta"><b>${tot ? Math.round(ac / tot * 100) : 0}%</b><span>de acertos de primeira (${ac} de ${tot})</span></div>
+      <div class="cartao meta"><b>${Object.values(P.dias).filter(d => d.missao).length}</b><span>missões do dia completas</span></div>
+    </div>
+    <div class="cartao"><h3>Evolução por área</h3>${Object.entries(AMB).map(([k, a]) => { const A = P.areas[k]; return `<div style="margin:12px 0"><b>${a.nome}</b> · Nível ${A.nivel} — ${NV[A.nivel - 1]} <span class="nota">(${A.acertos} acertos de primeira em ${A.tent} tentativas)</span><div class="barra-nivel"><i style="width:${A.nivel * 25}%"></i></div></div>`; }).join('')}
+      <p class="nota">Perguntas e jogos contam juntos. O nível sobe depois de 3 acertos seguidos de primeira e desce depois de 2 erros seguidos, sem punição: a criança só vê o pavão aprendendo.</p></div>
+    <div class="cartao"><h3>Últimos 7 dias</h3><div class="dias">${ult.map(d => `<div><span>${Math.round(d.min)}</span><i style="height:${Math.max(4, d.min / maxMin * 80)}px"></i><span>${esc(d.rot)}</span></div>`).join('')}</div><p class="nota">Minutos com o app aberto em alguma atividade.</p></div>
+    <div class="cartao"><h3>Ajustes</h3>
+      <div class="campo"><label for="s-voz">Voz do Pavãonildo</label><select id="s-voz">${VOZES.map(([v, t]) => `<option value="${v}" ${P.cfg.voz === v ? 'selected' : ''} ${v.startsWith('claude-') && !tts ? 'disabled' : ''}>${t}${v.startsWith('claude-') && !tts ? ' (indisponível aqui)' : ''}</option>`).join('')}</select></div>
+      <div class="campo"><label for="s-vel">Velocidade da fala</label><select id="s-vel">${[[0.9,'Mais devagar'],[1,'Normal'],[1.1,'Um pouco mais rápida']].map(([v, t]) => `<option value="${v}" ${P.cfg.vel === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button class="btn2" id="bt-teste">Testar voz</button></div>
+      <p class="nota">A conversa com a inteligência artificial usa a voz do Claude, porque as respostas são novas a cada vez e não têm áudio gravado.</p>
+    </div>
+    <div class="cartao"><h3>Dados e privacidade</h3><p class="nota">${nuvem ? 'O progresso fica guardado na sua conta do Claude, numa área privada, e aparece em qualquer aparelho em que você abrir esta página.' : 'O progresso está salvo só neste aparelho.'} Não há anúncios, compras nem contato com desconhecidos. Nada de voz é gravado pelo app. Últimas penas: ${P.penas.map(p => esc(p.motivo)).slice(-5).join(', ') || 'nenhuma ainda'}.</p>
+      <div id="apagar"><button class="btn2 perigo" id="bt-apagar">Apagar todo o progresso</button></div></div>
+  </section>`;
+  document.getElementById('bt-sair').onclick = inicio;
+  document.getElementById('s-voz').onchange = e => { P.cfg.voz = e.target.value; salvar(); pararFala(); falar(F.teste); };
+  document.getElementById('s-vel').onchange = e => { P.cfg.vel = Number(e.target.value); salvar(); };
+  document.getElementById('bt-teste').onclick = () => { pararFala(); falar(F.teste); };
+  document.getElementById('bt-apagar').onclick = () => {
+    document.getElementById('apagar').innerHTML = `<p><b>Tem certeza?</b> As penas, níveis e histórico serão apagados em todos os aparelhos.</p><div style="display:flex;gap:10px"><button class="btn2 perigo" id="bt-sim-apagar">Sim, apagar</button><button class="btn2" id="bt-nao-apagar">Cancelar</button></div>`;
+    document.getElementById('bt-nao-apagar').onclick = pais;
+    document.getElementById('bt-sim-apagar').onclick = () => { const cfg = P.cfg; P = padrao(); P.cfg = cfg; salvar(); pais(); };
+  };
+}
+
+document.getElementById('bt-casa').onclick = () => { document.querySelector('.festa')?.remove(); inicio(); };
+document.getElementById('bt-pais').onclick = () => portao(pais);
+inicio();
+ligarNuvem();
+if (window.claude?.use) {
+  claude.use('tts').then(t => { tts = t; }).catch(() => {});
+  claude.use('dictation').then(d => { ditado = d; if (tela === 'conversa') conversa(); }).catch(() => {});
+  claude.use('sample').then(s => { ia = s; if (tela === 'inicio') inicio(); }).catch(() => {});
+}
+}
+</script>
+</body>
+</html>
