@@ -80,6 +80,10 @@
     modo = 'mapa'; foco = null; piloto = null; pilotoEl = null;
     if (!semInicio) api.inicio();
   }
+  function reiniciar() {
+    const a = api; encerrarCena(); try { sairVoo(); } catch (e) {}
+    fechar(true); window.Expedicao.abrir(a);
+  }
   function semWebGL(e) {
     $('#xp-baixo').innerHTML = `<div class="xp-painel"><p class="xp-nome" style="font-size:22px">Este aparelho não conseguiu abrir o espaço em 3D.</p><p style="color:#cfc6ee;font:600 13px Nunito,sans-serif;margin:6px 0 0">Detalhe para o papai: ${String((e && e.message) || e || '').replace(/[<>&]/g, '').slice(0, 160)} · ${navigator.userAgent.replace(/[<>&]/g, '').slice(0, 140)}</p></div>`;
   }
@@ -102,7 +106,13 @@
     /* iPads mais antigos às vezes recusam o 3D com antialias: tenta de novo com o modo mais simples */
     try { renderer = new T.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'}); }
     catch (e) { renderer = new T.WebGLRenderer({canvas: cv, antialias: false, powerPreference: 'default', failIfMajorPerformanceCaveat: false}); }
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    const fraco = (navigator.deviceMemory && navigator.deviceMemory <= 2) || /iPad|iPhone/.test(navigator.userAgent) && Math.max(screen.width, screen.height) <= 1112;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, fraco ? 1.25 : 1.75));
+    /* se o iPad ficar sem memória de vídeo, o 3D é refeito sozinho (antes a tela ficava branca) */
+    cv.addEventListener('webglcontextlost', ev => {
+      ev.preventDefault(); console.warn('3D perdido; refazendo');
+      clearTimeout(cv._refaz); cv._refaz = setTimeout(() => { if (raiz && renderer && renderer.getContext().isContextLost()) reiniciar(); }, 1200);
+    });
     scene = new T.Scene();
     camera = new T.PerspectiveCamera(45, 1, 0.05, 3000);
     clock = new T.Clock();
@@ -255,6 +265,48 @@
   }
   const dist2 = () => { const [a, b] = [...ptrs.values()]; return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 1; };
   const limitarDist = d => { const r = objs[foco].d.r; const min = foco === 'saturno' ? r * 3 : r * 1.7, max = r * 12; return Math.min(max, Math.max(min, d)); };
+  /* no foco, a criança pode levar a nave com o dedo até o planeta (ou só tocar na nave) */
+  function sobrePlaneta(x, y) {
+    if (!foco || !objs[foco]) return false;
+    const r0 = cv.getBoundingClientRect(), ray = new T.Raycaster();
+    ray.setFromCamera(new T.Vector2((x - r0.left) / r0.width * 2 - 1, -(y - r0.top) / r0.height * 2 + 1), camera);
+    if (ray.intersectObject(objs[foco].grupo, true).length) return true;
+    const t = telaDe(foco); return Math.hypot(t.x - x, t.y - y) < t.r + 24;
+  }
+  function descerNoPlaneta(nv, x, y) {
+    const b = nv.getBoundingClientRect(), [tx, ty] = nv._pos || [0, 0];
+    nv.style.animation = 'none'; nv.style.transition = 'transform .7s cubic-bezier(.5,0,.8,.4), opacity .7s';
+    nv.style.transform = `translate(${tx + x - b.left - b.width / 2}px,${ty + y - b.top - b.height / 2}px) scale(.25)`; nv.style.opacity = '0';
+    api.sfx('whoosh'); modo = 'descendo'; setTimeout(() => { modo = 'foco'; visitar(); }, 700);
+  }
+  function arrastarParada(nv) {
+    if (!nv) return;
+    const DX = 40, DY = -70; let arr = null;
+    nv.addEventListener('pointerdown', e => {
+      if (modo !== 'foco' || camAnim) return;
+      e.preventDefault(); e.stopPropagation(); try { nv.setPointerCapture(e.pointerId); } catch (_) {}
+      const b = nv.getBoundingClientRect();
+      arr = {x0: e.clientX, y0: e.clientY, cx: b.left + b.width / 2, cy: b.top + b.height / 2, movido: false};
+      nv.style.animation = 'none'; nv.style.transition = 'transform .12s ease-out';
+    });
+    nv.addEventListener('pointermove', e => {
+      if (!arr) return;
+      if (!arr.movido && Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 10) return;
+      if (!arr.movido) { arr.movido = true; api.sfx('pop'); setTimeout(() => { nv.style.transition = 'none'; }, 120); }
+      const tx = e.clientX + DX - arr.cx, ty = e.clientY + DY - arr.cy; nv._pos = [tx, ty];
+      nv.style.transform = `translate(${tx}px,${ty}px)`;
+      nv.classList.toggle('sobre', sobrePlaneta(e.clientX + DX, e.clientY + DY));
+    });
+    const solta = e => {
+      if (!arr) return; const a = arr; arr = null; nv.classList.remove('sobre');
+      if (!a.movido) { visitar(); return; }
+      const [tx, ty] = nv._pos || [0, 0], x = a.cx + tx, y = a.cy + ty;
+      if (sobrePlaneta(x, y)) { descerNoPlaneta(nv, x, y); return; }
+      nv.style.transition = 'transform .5s cubic-bezier(.3,1.4,.5,1)'; nv.style.transform = ''; nv._pos = null;
+      setTimeout(() => { nv.style.animation = ''; nv.style.transition = ''; }, 520);
+    };
+    nv.addEventListener('pointerup', solta); nv.addEventListener('pointercancel', solta);
+  }
   function tocar(e) {
     if (camAnim) return;
     if (modo === 'foco' && foco) {
@@ -352,7 +404,7 @@
         <button class="xp-bt xp-pousar" id="xp-pousar">${naveMini()}<span>${id === 'sol' ? 'Chegar perto' : 'Visitar'}</span></button>
       </div></div>`;
     raiz.insertAdjacentHTML('beforeend', naveHTML('parada'));
-    raiz.querySelector('.nave.parada').onclick = visitar;
+    arrastarParada(raiz.querySelector('.nave.parada'));
     $('#xp-ant').onclick = () => trocar(-1); $('#xp-prox').onclick = () => trocar(1);
     $('#xp-tudo').onclick = verTudo; $('#xp-rep').onclick = () => falar(C.CEU[id].livro);
     $('#xp-mais').onclick = () => { focoDist = limitarDist(focoDist * 0.78); }; $('#xp-menos').onclick = () => { focoDist = limitarDist(focoDist * 1.28); };
@@ -757,7 +809,7 @@
     g.drawImage(img, o.tipo === 'meteoro' ? -o.s * k * 0.45 : -w / 2, -h / 2, w, h);
     g.restore();
   }
-  function sairVoo() { const pzq = $('#xp-pouso'); pzq && pzq.style.removeProperty('--q'); pararDesvio(); pararParticulas(); if (voo) { voo.cena.traverse(o => { o.geometry && o.geometry.dispose(); }); voo = null; } }
+  function sairVoo() { const pzq = $('#xp-pouso'); pzq && pzq.style.removeProperty('--q'); pararDesvio(); pararParticulas(); if (voo) { voo.cena.traverse(o => { o.geometry && o.geometry.dispose(); const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => { for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } m.dispose(); }); }); if (voo.cena.background && voo.cena.background.isTexture) voo.cena.background.dispose(); voo = null; try { renderer.renderLists.dispose(); } catch (e) {} } }
   /* a nave do voo: menor, segue o dedo em qualquer lugar da tela (arrasto relativo) e anda suave */
   let naveVoo = null;
   function arrastarNaveVoo(el) {
