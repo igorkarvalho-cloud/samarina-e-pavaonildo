@@ -807,6 +807,26 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .fa-nome{font:800 clamp(34px,7vmin,58px)/1 'Baloo 2',sans-serif;color:#fff;letter-spacing:.5px;text-shadow:0 3px 0 #6b45c9,0 8px 18px rgba(0,0,0,.4);animation:faNome 1s ease-in-out infinite alternate}
 @keyframes faNome{to{transform:scale(1.08)}}
 </style>
+<style>
+/* convite para instalar na tela de início */
+.banner-instalar{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:20px;padding:12px 14px;margin:10px 0 4px;box-shadow:0 6px 18px rgba(80,40,140,.12);border:2px solid #e6dbff}
+.banner-instalar>img{width:54px;height:54px;border-radius:14px;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.bi-texto{display:flex;flex-direction:column;gap:3px;flex:1;text-align:left}
+.bi-texto b{font:800 17px 'Nunito',sans-serif;color:#4b2a80}
+.bi-texto small{font:600 14px 'Nunito',sans-serif;color:#6b5a80}
+.bi-botoes{display:flex;gap:8px;margin-top:6px}
+.bi-como{flex:1;min-height:44px;border:0;border-radius:12px;background:linear-gradient(180deg,#9b6ee0,#7b4bd1);color:#fff;font:800 16px 'Nunito',sans-serif;box-shadow:0 4px 0 #5a33a8;cursor:pointer}
+.bi-fechar{width:44px;min-height:44px;border:0;border-radius:12px;background:#f1ebff;color:#6b5a80;font-size:18px;cursor:pointer}
+.folha-inst{position:fixed;inset:0;z-index:9999;background:rgba(30,16,60,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.folha-caixa{background:#fff;border-radius:24px;max-width:520px;width:100%;padding:22px 22px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:faEntra .35s cubic-bezier(.3,1.3,.5,1)}
+@media (min-width:700px){.folha-inst{align-items:center}}
+.folha-caixa>img{width:72px;height:72px;border-radius:18px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.folha-caixa h2{font:800 24px 'Baloo 2',sans-serif;color:#4b2a80;margin:8px 0 4px}
+.folha-caixa ol{text-align:left;font:600 17px/1.45 'Nunito',sans-serif;color:#3a2a55;padding-left:24px;margin:10px 0}
+.folha-caixa li{margin:8px 0}
+.folha-caixa .grande{width:100%;margin-top:6px}
+.ic-compartilhar{display:inline-block;width:18px;height:20px;vertical-align:-3px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28' fill='none' stroke='%232b6fd6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v15M7 7l5-5 5 5'/%3E%3Cpath d='M5 11H3v15h18V11h-2'/%3E%3C/svg%3E")}
+</style>
 <main id="app" aria-live="polite"></main>
 
 <style>
@@ -1219,6 +1239,49 @@ const ICONE_AMB = {
   mat: () => `<svg viewBox="0 0 200 200" class="fig"><circle cx="100" cy="100" r="80" fill="#DDF6F5"/><text x="100" y="128" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="88" fill="#40C9C6">123</text></svg>`,
   idio: () => `<svg viewBox="0 0 200 200" class="fig"><rect x="18" y="40" width="104" height="72" rx="20" fill="#219B78"/><path d="M42 112 30 136 66 112Z" fill="#219B78"/><text x="70" y="88" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="34" fill="#fff">Olá</text><rect x="80" y="92" width="104" height="72" rx="20" fill="#B58BE8"/><path d="M160 164 172 188 136 164Z" fill="#B58BE8"/><text x="132" y="140" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="34" fill="#fff">Hi!</text></svg>`
 };
+
+/* ---------- instalar na tela de início (igual ao app Ponte) ---------- */
+/* Android/Chrome: o próprio navegador abre a janela "Instalar". iPhone/iPad: a Apple não deixa o site se instalar sozinho,
+   então mostramos o passo a passo (Compartilhar → Adicionar à Tela de Início). */
+const CHAVE_INST = 'samarina:instalar-fechado';
+let pedidoInst = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInst = e; });
+addEventListener('appinstalled', () => { pedidoInst = null; document.querySelectorAll('[data-instalar-banner]').forEach(b => b.remove()); });
+const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ehIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const navegadorDeApp = () => /Instagram|FBAN|FBAV|Line\/|TikTok|Snapchat/i.test(navigator.userAgent);
+const fechouRecente = () => { try { return Date.now() - Number(localStorage.getItem(CHAVE_INST) || 0) < 3 * 864e5; } catch (e) { return false; } };
+function bannerInstalar() {
+  if (instalado() || fechouRecente()) return '';
+  return `<aside class="banner-instalar" data-instalar-banner><img src="icone-180.png" alt="" aria-hidden="true"><div class="bi-texto"><b>📲 Coloque o jogo na tela de início</b><small>Fica com o ícone da Samarina e do Pavãonildo, igual a um app da loja.</small><div class="bi-botoes"><button type="button" class="bi-como" data-instalar>${ehIOS() || !pedidoInst ? 'Como instalar' : 'Instalar'}</button><button type="button" class="bi-fechar" data-fechar-banner aria-label="Agora não">✕</button></div></div></aside>`;
+}
+function ligarBannerInstalar(raiz) {
+  const b = raiz.querySelector('[data-instalar-banner]'); if (!b) return;
+  b.querySelector('[data-fechar-banner]').onclick = () => { try { localStorage.setItem(CHAVE_INST, String(Date.now())); } catch (e) {} b.remove(); };
+  b.querySelector('[data-instalar]').onclick = async () => { if (await abrirInstalacao()) b.remove(); };
+}
+async function abrirInstalacao() {
+  if (pedidoInst) { pedidoInst.prompt(); const {outcome} = await pedidoInst.userChoice; pedidoInst = null; return outcome === 'accepted'; }
+  const ios = ehIOS();
+  const passos = ios ? [
+    'Abra este jogo no <b>Safari</b>.',
+    'Toque em <b>Compartilhar</b> <span class="ic-compartilhar" aria-hidden="true"></span> (no iPadOS mais novo, ele pode estar dentro do botão <b>⋯</b>).',
+    'Role a lista e toque em <b>Adicionar à Tela de Início</b>.',
+    'Confira se aparece a foto da Samarina com o Pavãonildo e toque em <b>Adicionar</b>. Pronto! 🎉'
+  ] : [
+    'Abra este jogo no <b>Chrome</b>.',
+    'Toque nos <b>⋮</b> (três pontinhos) no canto de cima.',
+    'Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.',
+    'Confirme. Pronto: o ícone aparece junto dos outros apps. 🎉'
+  ];
+  const cx = document.createElement('div'); cx.className = 'folha-inst';
+  cx.innerHTML = `<div class="folha-caixa" role="dialog" aria-modal="true" aria-labelledby="t-inst"><img src="icone-180.png" alt="" aria-hidden="true"><h2 id="t-inst">${ios ? 'Instalar no iPad ou iPhone' : 'Instalar no Android'}</h2>${navegadorDeApp() ? '<p class="nota">Você abriu o link dentro de outro app. Toque nos <b>⋯</b> e escolha <b>Abrir no navegador</b> para conseguir instalar.</p>' : ''}<ol>${passos.map(x => `<li>${x}</li>`).join('')}</ol><p class="nota">Depois, abra sempre pelo ícone: as novidades do jogo chegam sozinhas.</p><button type="button" class="grande" data-ok>Entendi</button></div>`;
+  const fechar = () => cx.remove();
+  cx.onclick = e => { if (e.target === cx) fechar(); };
+  cx.querySelector('[data-ok]').onclick = fechar;
+  document.body.append(cx); cx.querySelector('[data-ok]').focus();
+  return false;
+}
 function inicio() {
   marcarTela('inicio'); pararFala(); pararJogo();
   const n = P.penas.length;
@@ -1229,6 +1292,7 @@ function inicio() {
       <div class="linha-pav">${pavHTML()}<p class="balao" id="balao">${esc(F.oi)}</p></div>
     </div>
   </section>
+  ${bannerInstalar()}
   <section class="topo-acoes so-missao">
     <button class="missao" id="bt-missao">${FIG.foguete().replace('class="fig"', '')}<span class="m-txt"><span>${dia().missao ? 'Brincar de novo' : dia().passo ? 'Continuar a missão' : 'Missão de hoje'}</span>${!dia().missao && dia().passo ? `<span class="m-prog"><i><b style="width:${Math.round(dia().passo / 9 * 100)}%"></b></i>${dia().passo} de 9</span>` : ''}</span></button>
   </section>
@@ -1246,6 +1310,7 @@ function inicio() {
     ${ia ? `<button class="amb" data-conversa><svg class="fig" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#F1E8FD"/><path d="M50 70h100a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14H96l-30 22v-22H50a14 14 0 0 1-14-14V84a14 14 0 0 1 14-14z" fill="#8652C7"/><circle cx="76" cy="104" r="8" fill="#fff"/><circle cx="100" cy="104" r="8" fill="#fff"/><circle cx="124" cy="104" r="8" fill="#fff"/></svg><span>Conversar com o Pavãonildo</span><small>Perguntas e respostas</small></button>` : ''}
   </section>`;
   document.getElementById('bt-missao').onclick = () => comecar('missao');
+  ligarBannerInstalar(app);
   app.querySelectorAll('[data-amb]').forEach(b => b.onclick = () => comecar(b.dataset.amb));
   app.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => comecar('jogo-' + b.dataset.jogo));
   document.getElementById('bt-viagem').onclick = () => comecar('viagem');
@@ -1709,6 +1774,7 @@ function pais() {
     <div class="cartao"><h3>Evolução por área</h3>${Object.entries(AMB).map(([k, a]) => { const A = P.areas[k]; return `<div style="margin:12px 0"><b>${a.nome}</b> · Nível ${A.nivel} — ${NV[A.nivel - 1]} <span class="nota">(${A.acertos} acertos de primeira em ${A.tent} tentativas)</span><div class="barra-nivel"><i style="width:${A.nivel * 25}%"></i></div></div>`; }).join('')}
       <p class="nota">Perguntas e jogos contam juntos. O nível sobe depois de 3 acertos seguidos de primeira e desce depois de 2 erros seguidos, sem punição: a criança só vê o pavão aprendendo.</p></div>
     <div class="cartao"><h3>Últimos 7 dias</h3><div class="dias">${ult.map(d => `<div><span>${Math.round(d.min)}</span><i style="height:${Math.max(4, d.min / maxMin * 80)}px"></i><span>${esc(d.rot)}</span></div>`).join('')}</div><p class="nota">Minutos com o app aberto em alguma atividade.</p></div>
+    <div class="cartao"><h3>📲 Tela de início</h3><p class="nota">${instalado() ? 'O jogo já está instalado na tela de início deste aparelho.' : 'Coloque o jogo na tela de início do iPad ou do celular, igual a um app.'}</p><button class="btn2" id="bt-instalar">Como instalar</button></div>
     <div class="cartao"><h3>Ajustes</h3>
       <div class="campo"><label for="s-voz">Voz do Pavãonildo</label><select id="s-voz">${VOZES.map(([v, t]) => `<option value="${v}" ${P.cfg.voz === v ? 'selected' : ''} ${v.startsWith('claude-') && !tts ? 'disabled' : ''}>${t}${v.startsWith('claude-') && !tts ? ' (indisponível aqui)' : ''}</option>`).join('')}</select></div>
       <div class="campo"><label for="s-vel">Velocidade da fala</label><select id="s-vel">${[[0.9,'Mais devagar'],[1,'Normal'],[1.1,'Um pouco mais rápida']].map(([v, t]) => `<option value="${v}" ${P.cfg.vel === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
@@ -1719,6 +1785,7 @@ function pais() {
       <div id="apagar"><button class="btn2 perigo" id="bt-apagar">Apagar todo o progresso</button></div></div>
   </section>`;
   document.getElementById('bt-sair').onclick = inicio;
+  { const bi = document.getElementById('bt-instalar'); if (bi) bi.onclick = () => abrirInstalacao(); }
   document.getElementById('s-voz').onchange = e => { P.cfg.voz = e.target.value; salvar(); pararFala(); falar(F.teste); };
   document.getElementById('s-vel').onchange = e => { P.cfg.vel = Number(e.target.value); salvar(); };
   document.getElementById('bt-teste').onclick = () => { pararFala(); falar(F.teste); };
