@@ -578,12 +578,12 @@
     const pousa = info.pousa;
     $('#xp-baixo').innerHTML = `<div class="xp-painel xp-foco"><div class="xp-acoes">
       <button class="xp-bt" id="xp-rep2">${api.ICON_SOM}<span>Repetir</span></button>
-      ${pousa ? `<button class="xp-bt" id="xp-descer">${naveMini()}<span>Pousar</span></button>` : ''}
+      ${id !== 'sol' ? `<button class="xp-bt xp-descer" id="xp-descer">${naveMini()}<span>${pousa ? 'Pousar' : 'Flutuar nas nuvens'}</span></button>` : ''}
       <button class="xp-bt xp-pousar" id="xp-decolar">${naveMini()}<span>${VOO[id].semAr ? 'Voltar pro espaço' : 'Sair da atmosfera'}</span></button></div></div>`;
     const fala = pousa ? info.extra : info.pouso;
     $('#xp-rep2').onclick = () => falar(fala);
     $('#xp-decolar').onclick = () => { const quente = $('#xp-pouso').classList.contains('quente'); pararDesvio(); decolar(); if (quente) setTimeout(() => falar(C.EXPED.alivio), 1300); };
-    if (pousa) $('#xp-descer').onclick = () => { sairVoo(); pousar(); };
+    if (id !== 'sol') $('#xp-descer').onclick = () => { pararDesvio(); sairVoo(); pousar(); };
     arrastarNaveVoo(pz.querySelector('.voo-nave'));
     const parts = {brasas: {tipo: 'sol'}, poeira: {vento: 'rgba(210,130,90,.55)'}, neve: {neve: true}, vento: {vento: 'rgba(210,230,255,.75)', neve: true}};
     iniciarParticulas(pz, {...(parts[voo.V.part] || {}), raios: voo.V.raios, tipo: voo.V.part === 'brasas' ? 'sol' : 'voo'});
@@ -677,7 +677,7 @@
     api.sfx('festa'); api.confete();
     await falar(VOO[D.id] && VOO[D.id].semAr ? C.EXPED.chegouChao : C.EXPED.atravessou);
     if (modo !== 'voo' || !desvio || desvio !== D) return;
-    if (C.EXPED.astros[D.id].pousa) { pararDesvio(); sairVoo(); pousar(); }
+    if (D.id !== 'sol') { pararDesvio(); sairVoo(); pousar(); }
   }
   function naveVooMover(dx, dy) { const el = $('#xp-pouso .voo-nave'); if (el && el._mover) el._mover(dx, dy); }
   /* obstáculos desenhados uma vez em alta definição (com sombra, brilho e textura) e reaproveitados */
