@@ -546,7 +546,7 @@
   function calorDoSol() {
     const pz = $('#xp-pouso'); if (!pz || modo !== 'voo') return;
     pz.classList.add('quente');
-    pz.insertAdjacentHTML('beforeend', `<div class="sam-calor" aria-hidden="true"><img src="img/sam-astronauta.webp" alt=""><i class="rubor"></i><i class="gota g1"></i><i class="gota g3"></i></div><div class="pav-calor" aria-hidden="true"><img src="img/pav-astronauta.webp" alt=""><i class="rubor"></i><i class="gota g1"></i><i class="gota g2"></i><i class="gota g3"></i><i class="gota g4"></i><span class="calor-onda"></span></div>`);
+    pz.insertAdjacentHTML('beforeend', `<div class="sam-calor" aria-hidden="true"><div class="retrato"><img src="img/sam-astronauta.webp" alt=""><i class="rubor"></i></div><i class="gota g1"></i><i class="gota g3"></i></div><div class="pav-calor" aria-hidden="true"><div class="retrato"><div class="vira"><img src="img/pav-astronauta.webp" alt=""><i class="boca-escura"></i><img class="mandibula" src="img/pav-astronauta.webp" alt=""></div><i class="rubor"></i></div><i class="gota g1"></i><i class="gota g2"></i><i class="gota g3"></i><i class="gota g4"></i><span class="calor-onda"></span></div>`);
     /* vão esquentando e ficando vermelhos aos pouquinhos (uns 12 segundos até o máximo) */
     const sac = pz.querySelector('.vn-sacode');
     if (sac && !sac.querySelector('.rubor')) { pz.querySelector('.vn-sam')?.insertAdjacentHTML('afterend', '<i class="rubor rubor-sam"></i>'); pz.querySelector('.vn-pav')?.insertAdjacentHTML('afterend', '<i class="rubor rubor-pav"></i>'); }

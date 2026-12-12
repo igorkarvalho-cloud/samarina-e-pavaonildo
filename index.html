@@ -591,6 +591,23 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .xp-pouso.dissolve{animation:dissolve 1.1s ease forwards}
 @keyframes dissolve{to{opacity:0;filter:blur(14px)}}
 </style>
+<style>
+/* retratos do diálogo: o Pavãonildo olha para a Samarina, os dois mexem a cabeça em ângulos diferentes e o bico mexe quando ele fala */
+.retrato{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 5px #fff,0 0 30px 10px rgba(255,90,40,.7);transform-style:preserve-3d}
+.pav-calor .retrato,.sam-calor .retrato{animation:viraCabeca 5.2s ease-in-out infinite}
+.sam-calor .retrato{animation-duration:6.4s;animation-delay:-2s}
+.pav-calor .retrato .vira{position:absolute;inset:0;transform:scaleX(-1)}
+.retrato img{position:absolute;inset:0;width:100%;height:100%;border-radius:0!important;box-shadow:none!important}
+.retrato .boca-escura{position:absolute;left:61%;top:47%;width:17%;height:12%;border-radius:40% 40% 50% 50%;background:radial-gradient(circle at 50% 40%,#7a1530,#3a0612);opacity:0}
+.retrato img.mandibula{clip-path:polygon(57.3% 46.3%,78.1% 44.2%,80.2% 50%,75% 59.4%,64.6% 61.5%,58.3% 55.2%);transform-origin:57% 46%}
+.pav-calor.fala .mandibula{animation:falaBico .26s ease-in-out infinite alternate}
+.pav-calor.fala .boca-escura{opacity:1}
+.pav-calor.fala .retrato{animation:viraCabeca 5.2s ease-in-out infinite,acenaFala .52s ease-in-out infinite}
+@keyframes falaBico{from{transform:rotate(-6deg)}to{transform:rotate(9deg) translateY(2%)}}
+@keyframes acenaFala{50%{translate:0 -3%}}
+@keyframes viraCabeca{0%,100%{transform:perspective(500px) rotateY(0) rotate(0)}22%{transform:perspective(500px) rotateY(16deg) rotate(-5deg)}48%{transform:perspective(500px) rotateY(-12deg) rotate(4deg) scale(1.03)}74%{transform:perspective(500px) rotateY(10deg) rotate(-2deg)}}
+.retrato .rubor{position:absolute}
+</style>
 <main id="app" aria-live="polite"></main>
 
 <style>
@@ -907,7 +924,7 @@ const chaveAudio = (t, lang) => (lang === EN ? 'en' : 'pt') + '|' + String(t).tr
 async function falar(txt, lang = PT) {
   if (!txt) return;
   const id = ++falaId;
-  document.querySelectorAll('.pav').forEach(p => p.classList.add('fala'));
+  document.querySelectorAll('.pav, .pav-calor').forEach(p => p.classList.add('fala'));
   const v = P.cfg.voz || 'pavao';
   const arq = AUDIOS[chaveAudio(txt, lang)];
   let ok = false;
@@ -918,7 +935,7 @@ async function falar(txt, lang = PT) {
       else await falarNavegador(txt, lang);
     } catch (e) { if (e?.code !== 'viewer_stopped' && e?.code !== 'busy') await falarNavegador(txt, lang); }
   }
-  if (id === falaId) document.querySelectorAll('.pav').forEach(p => p.classList.remove('fala'));
+  if (id === falaId) document.querySelectorAll('.pav, .pav-calor').forEach(p => p.classList.remove('fala'));
 }
 async function falarSeq(segs) { const id = falaId + 1; for (const [t, l] of segs) { await falar(t, l); if (falaId > id + segs.length) return; } }
 function pararFala() { falaId++; try { player.pause(); } catch (e) {} try { tts?.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
