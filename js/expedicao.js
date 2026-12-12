@@ -10,7 +10,7 @@
     mercurio: {r: 1.3, d: 13, per: 0.24, tex: 'mercurio.jpg', a0: 0.6},
     venus: {r: 2.0, d: 18, per: 0.62, tex: 'venus.jpg', atm: '#ffd9a0', a0: 2.4},
     terra: {r: 2.2, d: 24.5, per: 1, tex: 'terra.jpg', atm: '#7fb8ff', a0: 4.1},
-    lua: {r: 0.6, d: 3.9, per: 0.08, tex: 'lua.jpg', pai: 'terra', a0: 1},
+    lua: {r: 0.6, d: 5.4, per: 3, tex: 'lua.jpg', pai: 'terra', a0: 1},
     marte: {r: 1.7, d: 31, per: 1.88, tex: 'marte.jpg', atm: '#ffaa80', a0: 5.3},
     jupiter: {r: 4.6, d: 42, per: 11.9, tex: 'jupiter.jpg', a0: 1.2},
     saturno: {r: 3.6, d: 55, per: 29.4, tex: 'saturno.jpg', aneis: true, a0: 3.3},
@@ -198,7 +198,7 @@
     if (modo === 'mapa') { tempo += dt; posicionar(tempo); }
     for (const id of ORDEM) { const o = objs[id]; if (!(modo === 'foco' && foco === id)) o.malha.rotation.y += dt * (id === 'sol' ? 0.05 : 0.18); }
     if (objs.nuvens) objs.nuvens.rotation.y += dt * 0.02;
-    for (const id of ORDEM) { const o = objs[id]; const alvo = (modo === 'mapa' || (modo === 'voando' && !foco)) ? (id === 'sol' ? 1.25 : id === 'lua' ? 1 : 1.9) : 1; const sc = o.grupo.scale.x + (alvo - o.grupo.scale.x) * Math.min(1, dt * 4); o.grupo.scale.setScalar(sc); }
+    for (const id of ORDEM) { const o = objs[id]; const alvo = (modo === 'mapa' || (modo === 'voando' && !foco)) ? (id === 'sol' ? 1.25 : id === 'lua' ? 1.5 : 1.9) : 1; const sc = o.grupo.scale.x + (alvo - o.grupo.scale.x) * Math.min(1, dt * 4); o.grupo.scale.setScalar(sc); }
     if (camAnim) {
       camAnim.t += dtReal / camAnim.dur; const k = suave(Math.min(camAnim.t, 1));
       camera.position.lerpVectors(camAnim.de, camAnim.para.pos, k);
@@ -214,8 +214,8 @@
     }
     const mostrar = modo === 'mapa' && !camAnim;
     for (const id of ORDEM) {
-      const r = rotulos[id]; if (!mostrar || id === 'lua') { r.style.opacity = 0; continue; }
-      const v = mundoPos(id); v.y -= objs[id].d.r * 1.25 * objs[id].grupo.scale.x; v.project(camera);
+      const r = rotulos[id]; if (!mostrar) { r.style.opacity = 0; continue; }
+      const v = mundoPos(id); v.y -= objs[id].d.r * 1.25 * escalaMundo(id); v.project(camera);
       r.style.opacity = 1; r.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px,${(-v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,0)`;
     }
     if (modo === 'voo' && voo) { atualizarVoo(dtReal); renderer.render(voo.cena, voo.cam); }
@@ -297,19 +297,25 @@
     if (!pilotoEl) return;
     pilotoEl.style.transform = `translate(${piloto.x}px,${piloto.y}px) translate(-50%,-50%) scaleX(${piloto.lado}) rotate(${piloto.tilt}rad)`;
   }
+  let _esc = null;
+  function escalaMundo(id) { _esc = _esc || new T.Vector3(); return objs[id].grupo.getWorldScale(_esc).x; }
   function telaDe(id) {
     const c = mundoPos(id), v = c.clone().project(camera);
-    const dir = new T.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).multiplyScalar(objs[id].d.r * objs[id].grupo.scale.x);
+    const dir = new T.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).multiplyScalar(objs[id].d.r * escalaMundo(id));
     const b = c.clone().add(dir).project(camera);
     const x = (v.x * 0.5 + 0.5) * innerWidth, y = (-v.y * 0.5 + 0.5) * innerHeight;
     return {x, y, r: Math.hypot((b.x - v.x) * 0.5 * innerWidth, (b.y - v.y) * 0.5 * innerHeight)};
   }
   function checarChegada() {
+    /* escolhe o astro mais perto da nave (assim a Lua não fica "escondida" atrás da Terra) */
+    let melhor = null, menor = Infinity;
     for (const id of ORDEM) {
       const t = telaDe(id), d = Math.hypot(t.x - piloto.x, t.y - piloto.y);
       if (id === ultimoVisitado) { if (d > t.r + 90) ultimoVisitado = null; continue; }
-      if (d < Math.max(t.r, 16) + 26) { ultimoVisitado = id; api.sfx('acerto'); focar(id, true); return; }
+      const lim = Math.max(t.r, id === 'lua' ? 22 : 16) + (id === 'lua' ? 30 : 26);
+      if (d < lim && d - t.r < menor) { menor = d - t.r; melhor = id; }
     }
+    if (melhor) { ultimoVisitado = melhor; api.sfx('acerto'); focar(melhor, true); }
   }
   function painelMapa() {
     montarPiloto();
@@ -366,10 +372,10 @@
   /* ---------- voo pela atmosfera de cada astro (3D): o chão ou o mar de nuvens passa embaixo da nave ---------- */
   const VOO = {
     sol: {ceu: ['#c2410c', '#ff8a2a', '#ffd27a'], chao: 'sol.jpg', rep: [3, 3], brilhaChao: true, nevoa: '#ff9d3c', dens: 0.0022, nuvem: {cor: '#ffd27a', n: 26, op: 0.55, alt: [4, 60]}, part: 'brasas', labaredas: true, solCeu: null},
-    mercurio: {ceu: ['#000000', '#040407', '#15110c'], chao: 'mercurio.jpg', rep: [5, 5], nevoa: '#15110c', dens: 0.0009, nuvem: null, estrelas: true, solCeu: {tam: 520, cor: '#fff7da'}},
+    mercurio: {ceu: ['#000000', '#040407', '#15110c'], chao: 'mercurio.jpg', rep: [5, 5], nevoa: '#15110c', dens: 0.0009, nuvem: null, estrelas: true, solCeu: {tam: 520, cor: '#fff7da'}, crateras3d: true, semAr: true, tomCratera: 0xd8cfc2, tomPedra: 0x8f8273},
     venus: {ceu: ['#6b3a10', '#c98a3a', '#f2c779'], chao: 'marte.jpg', tom: 0xd89048, rep: [4, 4], nevoa: '#e3ab5e', dens: 0.0075, nuvem: {cor: '#f3cf7d', n: 46, op: 0.75, alt: [10, 120]}, raios: true, vulcoes: '#6e3a1a', solCeu: {tam: 220, cor: '#ffe9b0', fraco: true}},
     terra: {ceu: ['#1f5fc8', '#6fa8ee', '#d4e9ff'], chao: 'terra.jpg', rep: [3, 0.32], ofY: 0.36, nevoa: '#c4ddf6', dens: 0.0009, nuvem: {cor: '#ffffff', n: 40, op: 0.9, alt: [20, 110]}, solCeu: {tam: 140, cor: '#fffbe8'}},
-    lua: {ceu: ['#000000', '#020205', '#0b0c12'], chao: 'lua.jpg', rep: [4, 1.2], ofY: 0.3, nevoa: '#0b0c12', dens: 0.0007, nuvem: null, estrelas: true, terraCeu: true, solCeu: {tam: 110, cor: '#ffffff'}},
+    lua: {ceu: ['#000000', '#020205', '#0b0c12'], chao: 'lua.jpg', rep: [4, 1.2], ofY: 0.3, nevoa: '#0b0c12', dens: 0.0007, nuvem: null, estrelas: true, terraCeu: true, solCeu: {tam: 110, cor: '#ffffff'}, crateras3d: true, semAr: true},
     marte: {ceu: ['#8d5a40', '#c98c6c', '#e8b48e'], chao: 'marte.jpg', rep: [4, 1.2], ofY: 0.3, nevoa: '#dca07c', dens: 0.004, nuvem: {cor: '#e8b090', n: 18, op: 0.35, alt: [10, 80]}, part: 'poeira', vulcoes: '#8a4a32', solCeu: {tam: 70, cor: '#e6f0ff', azul: true}},
     jupiter: {ceu: ['#2b1d14', '#8a6646', '#dcc29a'], chao: 'jupiter.jpg', rep: [1.6, 1], nevoa: '#cfae84', dens: 0.0045, nuvem: {cor: '#f3e3c6', n: 50, op: 0.8, alt: [-20, 120]}, raios: true, luas: true, solCeu: {tam: 50, cor: '#fff3d0'}},
     saturno: {ceu: ['#2c2416', '#a08858', '#ead7a8'], chao: 'saturno.jpg', rep: [1.6, 1], nevoa: '#dcc694', dens: 0.0042, nuvem: {cor: '#f6e8c4', n: 44, op: 0.75, alt: [-20, 110]}, aneisCeu: true, solCeu: {tam: 40, cor: '#fff3d0'}},
@@ -444,6 +450,24 @@
       const s = 1 + Math.random(); const vu = new T.Mesh(new T.ConeGeometry(170 * s, 120 * s, 40, 1, true), new T.MeshStandardMaterial({map: tex(V.chao, [1, 1]), color: new T.Color(V.vulcoes), roughness: 1}));
       vu.position.set(-1600 + i * 1300, 55 * s, -900 - i * 250); add(vu, 1);
     }
+    /* chão sem ar (Lua e Mercúrio): crateras com borda iluminada e pedregulhos espalhados */
+    if (V.crateras3d) {
+      const tcr = texCratera();
+      for (let i = 0; i < 34; i++) {
+        const z = -30 - Math.pow(Math.random(), 0.8) * 1300, s = 40 + Math.random() * 180 + (-z) * 0.05;
+        const cr = new T.Mesh(new T.PlaneGeometry(s, s), new T.MeshBasicMaterial({map: tcr, transparent: true, depthWrite: false, color: new T.Color(V.tomCratera || 0xffffff)}));
+        cr.rotation.x = -Math.PI / 2; cr.rotation.z = Math.random() * 0.3; cr.position.set((Math.random() - 0.5) * 3000, 0.4 + i * 0.01, z); add(cr, 1);
+      }
+      const matPedra = new T.MeshStandardMaterial({color: V.tomPedra || 0x9a9a9a, roughness: 1, flatShading: true});
+      for (let i = 0; i < 46; i++) {
+        const g = new T.DodecahedronGeometry(1, 1), pos = g.attributes.position;
+        for (let k = 0; k < pos.count; k++) { const f = 0.75 + Math.sin(k * 12.9898 + i * 7.1) * 0.5 * 0.5; pos.setXYZ(k, pos.getX(k) * f, pos.getY(k) * f * 0.7, pos.getZ(k) * f); }
+        g.computeVertexNormals();
+        const s = 2 + Math.random() * (Math.random() < 0.2 ? 16 : 6), pe = new T.Mesh(g, matPedra);
+        pe.scale.setScalar(s); pe.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+        pe.position.set((Math.random() - 0.5) * 3000, s * 0.35, -20 - Math.random() * 900); add(pe, 1);
+      }
+    }
     /* nuvens em várias profundidades: as de perto passam rápido, as de longe devagar */
     if (V.nuvem) {
       const tn = texNuvem();
@@ -461,6 +485,19 @@
       }
     }
     return {id, V, cena, cam, chao, tc, objsVoo, t: 0, vel: id === 'netuno' ? 130 : 80};
+  }
+  function texCratera() {
+    const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+    /* a luz vem da esquerda: a parede de dentro do lado esquerdo fica na sombra e a borda da direita brilha */
+    const fundo = g.createRadialGradient(N * 0.56, N * 0.5, N * 0.05, N / 2, N / 2, N * 0.36); fundo.addColorStop(0, 'rgba(70,70,74,.75)'); fundo.addColorStop(0.7, 'rgba(40,40,44,.75)'); fundo.addColorStop(1, 'rgba(40,40,44,0)');
+    g.fillStyle = fundo; g.beginPath(); g.arc(N / 2, N / 2, N * 0.36, 0, 7); g.fill();
+    const sombra = g.createLinearGradient(N * 0.15, 0, N * 0.6, 0); sombra.addColorStop(0, 'rgba(0,0,0,.75)'); sombra.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sombra; g.beginPath(); g.arc(N / 2, N / 2, N * 0.34, 0, 7); g.fill();
+    g.lineWidth = N * 0.07; g.strokeStyle = 'rgba(235,235,230,.85)'; g.beginPath(); g.arc(N / 2, N / 2, N * 0.37, -1.2, 1.2); g.stroke();
+    g.strokeStyle = 'rgba(20,20,22,.5)'; g.beginPath(); g.arc(N / 2, N / 2, N * 0.37, 1.9, 4.4); g.stroke();
+    const borda = g.createRadialGradient(N / 2, N / 2, N * 0.38, N / 2, N / 2, N * 0.5); borda.addColorStop(0, 'rgba(200,200,195,.35)'); borda.addColorStop(1, 'rgba(200,200,195,0)');
+    g.fillStyle = borda; g.beginPath(); g.arc(N / 2, N / 2, N * 0.5, 0, 7); g.arc(N / 2, N / 2, N * 0.38, 0, 7, true); g.fill();
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
   }
   function atualizarVoo(dt) {
     const v = voo; v.t += dt;
@@ -485,7 +522,7 @@
     $('#xp-baixo').innerHTML = `<div class="xp-painel xp-foco"><div class="xp-acoes">
       <button class="xp-bt" id="xp-rep2">${api.ICON_SOM}<span>Repetir</span></button>
       ${pousa ? `<button class="xp-bt" id="xp-descer">${naveMini()}<span>Pousar</span></button>` : ''}
-      <button class="xp-bt xp-pousar" id="xp-decolar">${naveMini()}<span>Sair da atmosfera</span></button></div></div>`;
+      <button class="xp-bt xp-pousar" id="xp-decolar">${naveMini()}<span>${VOO[id].semAr ? 'Voltar pro espaço' : 'Sair da atmosfera'}</span></button></div></div>`;
     const fala = pousa ? info.extra : info.pouso;
     $('#xp-rep2').onclick = () => falar(fala);
     $('#xp-decolar').onclick = () => { const quente = $('#xp-pouso').classList.contains('quente'); sairVoo(); decolar(); if (quente) setTimeout(() => falar(C.EXPED.alivio), 1300); };
@@ -507,7 +544,13 @@
   function calorDoSol() {
     const pz = $('#xp-pouso'); if (!pz || modo !== 'voo') return;
     pz.classList.add('quente');
-    pz.insertAdjacentHTML('beforeend', `<div class="pav-calor" aria-hidden="true"><img src="img/pav-astronauta.webp" alt=""><i class="gota g1"></i><i class="gota g2"></i><i class="gota g3"></i><i class="gota g4"></i><span class="calor-onda"></span></div>`);
+    pz.insertAdjacentHTML('beforeend', `<div class="sam-calor" aria-hidden="true"><img src="img/sam-astronauta.webp" alt=""><i class="rubor"></i><i class="gota g1"></i><i class="gota g3"></i></div><div class="pav-calor" aria-hidden="true"><img src="img/pav-astronauta.webp" alt=""><i class="rubor"></i><i class="gota g1"></i><i class="gota g2"></i><i class="gota g3"></i><i class="gota g4"></i><span class="calor-onda"></span></div>`);
+    /* vão esquentando e ficando vermelhos aos pouquinhos (uns 12 segundos até o máximo) */
+    const sac = pz.querySelector('.vn-sacode');
+    if (sac && !sac.querySelector('.rubor')) { pz.querySelector('.vn-sam')?.insertAdjacentHTML('afterend', '<i class="rubor rubor-sam"></i>'); pz.querySelector('.vn-pav')?.insertAdjacentHTML('afterend', '<i class="rubor rubor-pav"></i>'); }
+    const t0 = performance.now();
+    const sobe = () => { if (!pz.isConnected || !pz.classList.contains('quente')) return; const q = Math.min(1, (performance.now() - t0) / 12000); pz.style.setProperty('--q', (q * q * (3 - 2 * q)).toFixed(3)); if (q < 1) requestAnimationFrame(sobe); };
+    requestAnimationFrame(sobe);
     const bt = $('#xp-decolar'); bt && bt.classList.add('pisca-sair');
     falar(C.EXPED.calor);
   }
@@ -520,7 +563,7 @@
   let desvio = null;
   function iniciarDesvio(id) {
     const pz = $('#xp-pouso'); if (!pz) return;
-    pz.insertAdjacentHTML('beforeend', `<canvas class="desvio-cv"></canvas><div class="desvio-prog"><span>Atravessando a atmosfera</span><div><i id="desvio-barra"></i></div></div>`);
+    pz.insertAdjacentHTML('beforeend', `<canvas class="desvio-cv"></canvas><div class="desvio-prog"><span>${VOO[id] && VOO[id].semAr ? 'Descendo até o chão' : 'Atravessando a atmosfera'}</span><div><i id="desvio-barra"></i></div></div>`);
     const cv2 = pz.querySelector('.desvio-cv'), g = cv2.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
     const tam = () => { cv2.width = innerWidth * dpr; cv2.height = innerHeight * dpr; }; tam();
     desvio = {id, pz, cv: cv2, g, dpr, obs: [], t: 0, prox: 2.2, dur: 28, batidas: 0, desvios: 0, invul: 0, ultimo: performance.now(), raf: 0, fim: false, vel: 0.26};
@@ -575,7 +618,7 @@
     const D = desvio; D.fim = true; D.obs = []; D.g.clearRect(0, 0, D.cv.width, D.cv.height);
     D.pz.querySelector('.desvio-prog')?.classList.add('completo');
     api.sfx('festa'); api.confete();
-    await falar(C.EXPED.atravessou);
+    await falar(VOO[D.id] && VOO[D.id].semAr ? C.EXPED.chegouChao : C.EXPED.atravessou);
     if (modo !== 'voo' || !desvio || desvio !== D) return;
     if (C.EXPED.astros[D.id].pousa) { pararDesvio(); sairVoo(); pousar(); }
   }
@@ -709,7 +752,7 @@
     g.drawImage(img, o.tipo === 'meteoro' ? -o.s * k * 0.45 : -w / 2, -h / 2, w, h);
     g.restore();
   }
-  function sairVoo() { pararDesvio(); pararParticulas(); if (voo) { voo.cena.traverse(o => { o.geometry && o.geometry.dispose(); }); voo = null; } }
+  function sairVoo() { const pzq = $('#xp-pouso'); pzq && pzq.style.removeProperty('--q'); pararDesvio(); pararParticulas(); if (voo) { voo.cena.traverse(o => { o.geometry && o.geometry.dispose(); }); voo = null; } }
   /* a nave do voo: menor, segue o dedo em qualquer lugar da tela (arrasto relativo) e anda suave */
   let naveVoo = null;
   function arrastarNaveVoo(el) {
@@ -873,5 +916,5 @@
     return '';
   }
 
-  window.Expedicao = {abrir};
+  window.Expedicao = {abrir, _tela: id => telaDe(id)};
 })();

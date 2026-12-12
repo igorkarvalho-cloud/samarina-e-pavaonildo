@@ -335,6 +335,22 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 @keyframes gota{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(70px) scale(.9)}}
 .calor-onda{position:absolute;left:-12%;right:-12%;top:-22%;height:30%;background:repeating-linear-gradient(90deg,rgba(255,170,80,0) 0 10px,rgba(255,170,80,.6) 10px 14px,rgba(255,170,80,0) 14px 24px);filter:blur(2px);border-radius:50%;animation:ondaCalor 1s ease-in-out infinite}
 @keyframes ondaCalor{0%,100%{transform:translateY(0) scaleX(1);opacity:.4}50%{transform:translateY(-10px) scaleX(1.05);opacity:.9}}
+/* esquentando: os dois vão ficando vermelhos aos poucos (--q de 0 a 1) */
+.xp-pouso{--q:0}
+.xp-pouso.quente .vn-sam,.xp-pouso.quente .vn-pav,.pav-calor img,.sam-calor img{filter:sepia(calc(var(--q)*.55)) saturate(calc(1 + var(--q)*1.6)) hue-rotate(calc(var(--q)*-28deg)) brightness(calc(1 + var(--q)*.06))}
+.rubor{position:absolute;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,40,20,.95),rgba(255,70,30,.75));mix-blend-mode:multiply;opacity:calc(var(--q)*.6);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.vn-sam+.rubor-sam{left:38%;top:18.73%;width:22.45%;aspect-ratio:247/336;-webkit-mask-image:url(img/nave-sam.webp);mask-image:url(img/nave-sam.webp)}
+.rubor-pav{left:58.9%;top:16.05%;width:19.45%;aspect-ratio:214/316;-webkit-mask-image:url(img/nave-pav.webp);mask-image:url(img/nave-pav.webp)}
+.pav-calor .rubor,.sam-calor .rubor{inset:0;border-radius:50%;-webkit-mask-image:none;mask-image:none;background:radial-gradient(circle at 50% 50%,rgba(255,40,20,.8),rgba(255,60,20,.4) 70%,rgba(255,60,20,0))}
+.sam-calor{position:absolute;right:calc(max(3vw,14px) + min(30vw,180px));bottom:120px;width:min(26vw,160px);aspect-ratio:1;z-index:4;animation:entraPav .6s cubic-bezier(.3,1.5,.6,1) .3s backwards,abana .6s ease-in-out .9s infinite reverse}
+.sam-calor img{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 5px #fff,0 0 30px 10px rgba(255,90,40,.7)}
+.pav-calor .rubor,.rubor-pav{mix-blend-mode:color;opacity:calc(var(--q)*.8)}
+.pav-calor .rubor{background:radial-gradient(circle at 55% 45%,#ff2a10,#ff3a18 60%,rgba(255,60,20,.6))}
+.xp-pouso.quente .vn-pav,.pav-calor img{filter:saturate(calc(1 + var(--q)*.8)) brightness(calc(1 + var(--q)*.4))}
+.pav-calor .gota,.sam-calor .gota{animation-duration:calc(1.4s - var(--q)*.6s)}
+.sam-calor .gota{width:20px;height:28px}
+@keyframes bufa{0%,100%{transform:scale(1)}50%{transform:scale(calc(1 + var(--q)*.05))}}
+.xp-pouso.quente .vn-sacode{animation:vooboia 3.2s ease-in-out infinite}
 .pisca-sair{animation:piscaSair 0.8s ease-in-out infinite;box-shadow:0 5px 0 #4b2a80,0 0 0 0 rgba(255,90,40,.8)}
 @keyframes piscaSair{50%{box-shadow:0 5px 0 #4b2a80,0 0 0 12px rgba(255,90,40,0);transform:scale(1.06)}}
 </style>

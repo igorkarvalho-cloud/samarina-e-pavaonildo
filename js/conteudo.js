@@ -73,6 +73,7 @@
     pulo: 'Toca na gente pra ver como a gente pula aqui!',
     desvio: 'Cuidado com os obstáculos! Leva a nave com o dedo pra desviar!',
     atravessou: 'Conseguimos atravessar a atmosfera! Você é uma ótima pilota!',
+    chegouChao: 'Chegamos pertinho do chão! Aqui quase não tem ar, por isso o céu é preto. Você é uma ótima pilota!',
     calor: 'Samarina, tá ficando quente demais! Tô suando! Comandante, tira a gente daqui!',
     alivio: 'Ufa! Que alívio! Lá perto do Sol é quente demais!',
     astros: {
