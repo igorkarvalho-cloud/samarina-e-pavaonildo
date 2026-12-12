@@ -45,7 +45,8 @@
 
   let tBalao = 0;
   async function falar(t) { api.pararFala(); balao(t); clearTimeout(tBalao); const r = await api.falar(t); tBalao = setTimeout(() => { const f = raiz && raiz.querySelector('.xp-fala'); f && f.classList.remove('ativo'); }, 4000); return r; }
-  function balao(t) { const b = $('#xp-balao'); if (b) { b.textContent = t; b.parentElement.classList.add('ativo'); } }
+  const ROSTO = {pav: ['img/pav-astronauta.webp', 'Pavãonildo'], sam: ['img/sam-astronauta.webp', 'Samarina'], et: ['img/cena/amandex-rosto.webp', 'Amandex']};
+  function balao(t, quem = 'pav') { const b = $('#xp-balao'); if (b) { b.textContent = t; b.parentElement.classList.add('ativo'); b.parentElement.dataset.quem = quem; const im = b.parentElement.querySelector('img'); if (im && im.getAttribute('src') !== ROSTO[quem][0]) { im.src = ROSTO[quem][0]; im.alt = ROSTO[quem][1]; } } }
 
   /* ---------- montar a tela ---------- */
   function abrir(_api) {
@@ -72,7 +73,7 @@
     falar(C.EXPED.intro);
   }
   function fechar(semInicio) {
-    api.pararFala(); cancelAnimationFrame(raf); raf = 0;
+    encerrarCena(); api.pararFala(); cancelAnimationFrame(raf); raf = 0;
     try { renderer && renderer.dispose(); } catch (e) {}
     removeEventListener('resize', ajustar);
     raiz && raiz.remove(); raiz = null; document.body.classList.remove('em-expedicao');
@@ -546,7 +547,7 @@
   function calorDoSol() {
     const pz = $('#xp-pouso'); if (!pz || modo !== 'voo') return;
     pz.classList.add('quente');
-    pz.insertAdjacentHTML('beforeend', `<div class="sam-calor" aria-hidden="true"><div class="retrato"><img src="img/sam-astronauta.webp" alt=""><i class="rubor"></i></div><i class="gota g1"></i><i class="gota g3"></i></div><div class="pav-calor" aria-hidden="true"><div class="retrato"><div class="vira"><img src="img/pav-astronauta.webp" alt=""><i class="boca-escura"></i><img class="mandibula" src="img/pav-astronauta.webp" alt=""></div><i class="rubor"></i></div><i class="gota g1"></i><i class="gota g2"></i><i class="gota g3"></i><i class="gota g4"></i><span class="calor-onda"></span></div>`);
+    pz.insertAdjacentHTML('beforeend', `<div class="sam-calor" aria-hidden="true"><div class="retrato"><img src="img/sam-astronauta.webp" alt=""><i class="boca"></i><i class="rubor"></i></div><i class="gota g1"></i><i class="gota g3"></i></div><div class="pav-calor" aria-hidden="true"><div class="retrato"><div class="vira"><img src="img/pav-astronauta.webp" alt=""><i class="boca-escura"></i><img class="mandibula" src="img/pav-astronauta.webp" alt=""></div><i class="rubor"></i></div><i class="gota g1"></i><i class="gota g2"></i><i class="gota g3"></i><i class="gota g4"></i><span class="calor-onda"></span></div>`);
     /* vão esquentando e ficando vermelhos aos pouquinhos (uns 12 segundos até o máximo) */
     const sac = pz.querySelector('.vn-sacode');
     if (sac && !sac.querySelector('.rubor')) { pz.querySelector('.vn-sam')?.insertAdjacentHTML('afterend', '<i class="rubor rubor-sam"></i>'); pz.querySelector('.vn-pav')?.insertAdjacentHTML('afterend', '<i class="rubor rubor-pav"></i>'); }
@@ -554,7 +555,7 @@
     const sobe = () => { if (!pz.isConnected || !pz.classList.contains('quente')) return; const q = Math.min(1, (performance.now() - t0) / 12000); pz.style.setProperty('--q', (q * q * (3 - 2 * q)).toFixed(3)); if (q < 1) requestAnimationFrame(sobe); };
     requestAnimationFrame(sobe);
     const bt = $('#xp-decolar'); bt && bt.classList.add('pisca-sair');
-    falar(C.EXPED.calor);
+    (async () => { await falar(C.EXPED.calor); if (modo === 'voo' && pz.classList.contains('quente')) falarQuem('sam', C.SAM.calor); })();
   }
   /* ---------- jogo de desvio durante o voo pela atmosfera ---------- */
   const OBST = {
@@ -807,24 +808,32 @@
       <button class="xp-bt" id="xp-rep2">${api.ICON_SOM}<span>Repetir</span></button>
       <button class="xp-bt xp-pousar" id="xp-decolar">${naveMini()}<span>Decolar</span></button></div></div>`;
     $('#xp-rep2').onclick = () => falar(info.pouso);
-    $('#xp-decolar').onclick = decolar;
-    pz.querySelectorAll('.nave.pousada').forEach(b => b.onclick = () => pular(b, a));
+    encerrarCena();
+    const c = SAIDA[id] ? cena = {id, n: SAIDA[id], estado: 'dentro', timers: [], amandex: false} : null;
+    $('#xp-decolar').onclick = async () => {
+      if (c && cena === c) { if (c.estado === 'saindo' || c.estado === 'entrando' || c.amandex) return; if (c.estado === 'fora') { falarQuem('sam', C.SAM.entrar); await entrarNaNave(); } }
+      decolar();
+    };
+    pz.querySelectorAll('.nave.pousada').forEach(b => b.onclick = () => { if (!c || c.estado === 'dentro') pular(b, a); });
     pz.querySelectorAll('[data-extra]').forEach(b => b.onclick = () => { b.classList.add('brilha'); setTimeout(() => b.classList.remove('brilha'), 1600); falar(info.extra); });
     const nv = pz.querySelector('.flutua .nave'); if (nv) nv.onclick = () => { nv.classList.remove('bate'); void nv.offsetWidth; nv.classList.add('bate'); api.sfx('pop'); };
     iniciarParticulas(pz, a);
     (async () => {
       await new Promise(r => setTimeout(r, 900));
+      if (id === 'marte' && c) { const cedo = typeof window.__amandexCedo === 'boolean' ? window.__amandexCedo : Math.random() < 0.5; c.timers.push(setTimeout(() => chegaAmandex(c), cedo ? 2600 : 21000)); }
       await falar(info.pouso);
+      if (modo !== 'pouso') return;
       await ganharSelo(id);
+      if (c) { if (cenaViva(c)) sairDaNave(); return; }
       if (a.tipo === 'chao' && modo === 'pouso' && !P().dicaPulo) { P().dicaPulo = 1; api.salvar(); falar(C.EXPED.pulo); }
     })();
   }
   /* decolagem: a nave treme, solta fumaça (ou poeira do chão), sobe e some; uma nuvem de fumaça cobre a tela
      e, quando ela se desfaz, a nave já está de volta sobrevoando o planeta */
   let decolando = false;
-  function decolar() {
-    if (decolando) return; decolando = true;
-    pararParticulas(); api.pararFala(); falar(C.EXPED.decolar); api.sfx('whoosh');
+  function decolar(semFala) {
+    if (decolando) return; decolando = true; encerrarCena();
+    pararParticulas(); api.pararFala(); if (semFala !== true) falar(C.EXPED.decolar); api.sfx('whoosh');
     const pz = $('#xp-pouso'), a = AMB[foco] || {};
     pz.querySelectorAll('.desvio-cv,.desvio-prog').forEach(e => e.remove());
     $('#xp-baixo').querySelectorAll('button').forEach(b => b.disabled = true);
@@ -861,10 +870,130 @@
       if (a.poeira) for (let i = 0; i < 10; i++) { const p = document.createElement('i'); p.className = 'po'; p.style.background = a.poeira; p.style.left = (r.left - rp.left + r.width / 2) + 'px'; p.style.top = (r.bottom - rp.top - 8) + 'px'; const an = Math.PI + Math.random() * Math.PI; p.style.setProperty('--dx', Math.cos(an) * (30 + Math.random() * 60) + 'px'); p.style.setProperty('--dy', Math.sin(an) * (10 + Math.random() * 40) / Math.max(g, 0.3) + 'px'); p.style.setProperty('--t', (0.8 / Math.sqrt(g)).toFixed(2) + 's'); pz.appendChild(p); setTimeout(() => p.remove(), 3000); }
     }, dur);
   }
+
+  /* ---------- Samarina e Pavãonildo saem da nave (Terra, Lua e Marte) e a marciana Amandex ---------- */
+  const SAIDA = {terra: 'b', lua: 'a', marte: 'a'};
+  const CAM = {"a": {"capu": [35.55, 13.04, 61.18, 62.21], "sam": [38.18, 15.89, 25.45, 59.36], "pav": [59.09, 25.25, 18.91, 48.33]}, "b": {"capu": [39.18, 20.71, 57.55, 54.11], "sam": [44.55, 29.64, 20.91, 45.36], "pav": [61.82, 25.54, 19.09, 49.46]}};
+  let cena = null;
+  const pct = r => `left:${r[0]}%;top:${r[1]}%;width:${r[2]}%`;
+  const esperar = ms => new Promise(r => { const t = setTimeout(r, ms); cena && cena.timers.push(t); });
+  const cenaViva = c => cena === c && modo === 'pouso';
+  function naveCenaHTML(n) {
+    const L = CAM[n];
+    return `<div class="nave pousada cena-nave" data-n="${n}"><i class="chama"></i><img class="nv-orig" src="img/${n === 'b' ? 'nave-sem-capacete' : 'nave-capacete'}.webp" alt="" draggable="false">
+      <div class="nv-camadas" aria-hidden="true"><img class="nv-vazia" src="img/cena/nave-vazia-${n}.webp" alt=""><img class="nv-sent nv-sam" src="img/cena/sentado-sam-${n}.webp" style="${pct(L.sam)}" alt=""><img class="nv-sent nv-pav" src="img/cena/sentado-pav-${n}.webp" style="${pct(L.pav)}" alt=""><img class="nv-capu" src="img/cena/capu-${n}.webp" style="${pct(L.capu)}" alt=""></div></div>`;
+  }
+  const SVG_SAM = `<svg class="sp-corpo" viewBox="0 0 200 300" aria-hidden="true"><defs><linearGradient id="spTraje" x1="0" x2="1"><stop offset="0" style="stop-color:var(--t2)"/><stop offset=".45" style="stop-color:var(--t1)"/><stop offset="1" style="stop-color:var(--t2)"/></linearGradient></defs>
+    <rect x="40" y="128" width="120" height="80" rx="18" fill="#a59cc6"/><rect x="46" y="134" width="108" height="10" rx="5" fill="#8e84b8"/>
+    <g class="sp-perna sp-pe1"><rect x="64" y="200" width="32" height="66" rx="14" fill="url(#spTraje)"/><rect x="64" y="236" width="32" height="8" style="fill:var(--t3)"/><rect x="55" y="258" width="45" height="30" rx="13" style="fill:var(--t3)"/><rect x="55" y="280" width="45" height="9" rx="4" fill="#3b2470"/></g>
+    <g class="sp-perna sp-pe2"><rect x="104" y="200" width="32" height="66" rx="14" fill="url(#spTraje)"/><rect x="104" y="236" width="32" height="8" style="fill:var(--t3)"/><rect x="100" y="258" width="45" height="30" rx="13" style="fill:var(--t3)"/><rect x="100" y="280" width="45" height="9" rx="4" fill="#3b2470"/></g>
+    <g class="sp-be"><rect x="33" y="142" width="29" height="64" rx="14" fill="url(#spTraje)"/><rect x="33" y="188" width="29" height="9" style="fill:var(--t3)"/><circle cx="47.5" cy="211" r="15" fill="#fbfbff" stroke="#d6cfee" stroke-width="2"/></g>
+    <rect x="50" y="126" width="100" height="102" rx="38" fill="url(#spTraje)"/><rect x="54" y="204" width="92" height="12" rx="6" style="fill:var(--t3)"/><rect x="90" y="202" width="20" height="16" rx="4" fill="#ffd24a"/>
+    <rect x="80" y="148" width="40" height="30" rx="7" fill="#2b2650"/><circle cx="89" cy="158" r="4" fill="#4fe3c1"/><circle cx="100" cy="158" r="4" fill="#ffcf4a"/><circle cx="111" cy="158" r="4" fill="#ff6b8a"/><rect x="86" y="167" width="28" height="4" rx="2" fill="#7fb8ff"/>
+    <g transform="translate(56 150)"><rect width="20" height="14" rx="2" fill="#1f9d4c"/><path d="M10 2 L18 7 L10 12 L2 7Z" fill="#ffd400"/><circle cx="10" cy="7" r="3.2" fill="#1f3fa8"/></g>
+    <g class="sp-bd"><rect x="138" y="142" width="29" height="64" rx="14" fill="url(#spTraje)"/><rect x="138" y="188" width="29" height="9" style="fill:var(--t3)"/>
+      <g class="sp-mao"><circle cx="152.5" cy="211" r="15" fill="#fbfbff" stroke="#d6cfee" stroke-width="2"/></g>
+      <g class="sp-polegar"><rect x="139" y="200" width="28" height="23" rx="9" fill="#fbfbff" stroke="#d6cfee" stroke-width="2"/><rect x="144" y="181" width="10" height="23" rx="5" fill="#fbfbff" stroke="#d6cfee" stroke-width="2"/><path d="M146 208h16M146 214h16" stroke="#d6cfee" stroke-width="2"/></g></g></svg>`;
+  function samHTML(n) {
+    const cap = n === 'a';
+    return `<div class="pe sam-pe traje-${n}" aria-label="Samarina"><div class="sp-todo">${SVG_SAM}<div class="sp-cab ${cap ? 'cap' : ''}"><img src="img/cena/${cap ? 'cab-sam-cap' : 'cab-sam'}.webp" alt=""><i class="boca"></i></div></div></div>`;
+  }
+  function pavPeHTML(n) {
+    const cap = n === 'a';
+    return `<div class="pe pav-pe"><div class="pav pav-rig" role="img" aria-label="Pavãonildo"><div class="pr-todo"><img class="pr pr-asatras" src="img/pav/asa-tras.webp" alt=""><img class="pr pr-corpo" src="img/pav/corpo.webp" alt=""><div class="pr pr-cab"><img class="cab-pe ${cap ? 'cap' : ''}" src="img/cena/${cap ? 'cab-pav-cap' : 'cab-pav'}.webp" alt=""></div><img class="pr pr-asa" src="img/pav/asa.webp" alt=""></div></div></div>`;
+  }
+  /* um pulo em arco entre o assento e o chão (na Lua, pulo mais alto e devagar) */
+  function pularEntre(el, de, para, ida, grav) {
+    const a = de.getBoundingClientRect(), b = para.getBoundingClientRect();
+    const dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = (a.top + a.height * 0.45) - (b.top + b.height * 0.45);
+    const esc = Math.max(0.35, Math.min(0.9, a.height / b.height)), alto = 90 / Math.sqrt(grav), dur = Math.min(2200, 950 / Math.sqrt(grav));
+    const longe = `translate(${dx}px,${dy}px) scale(${esc})`, meio = `translate(${dx / 2}px,${Math.min(dy, 0) / 2 - alto}px) scale(${(1 + esc) / 2})`;
+    const k = ida ? [{transform: longe, opacity: 0}, {transform: meio, opacity: 1, offset: 0.45}, {transform: 'none', opacity: 1}] : [{transform: 'none', opacity: 1}, {transform: meio, opacity: 1, offset: 0.55}, {transform: longe, opacity: 0}];
+    const an = el.animate(k, {duration: dur, easing: 'ease-in-out', fill: 'forwards'}); el.style.opacity = '';
+    return an.finished.catch(() => {});
+  }
+  async function falarQuem(quem, t) {
+    if (quem === 'pav') return falar(t);
+    api.pararFala(); balao(t, quem); clearTimeout(tBalao);
+    await api.falarComo(quem, t);
+    tBalao = setTimeout(() => { const f = raiz && raiz.querySelector('.xp-fala'); f && f.classList.remove('ativo'); }, 4000);
+  }
+  async function sairDaNave() {
+    const c = cena; if (!c || c.estado !== 'dentro' || c.amandex) return;
+    c.estado = 'saindo';
+    const g = $('#xp-pouso .grupo-astro'), nv = g.querySelector('.cena-nave'), grav = (AMB[c.id] || {}).grav || 1;
+    falarQuem('sam', C.SAM.sair);
+    g.classList.add('fora');
+    await esperar(850); if (!cenaViva(c)) return;
+    nv.classList.add('camadas');
+    await esperar(120); nv.classList.add('aberta'); api.sfx('whoosh');
+    await esperar(900); if (!cenaViva(c)) return;
+    g.insertAdjacentHTML('beforeend', samHTML(c.n) + pavPeHTML(c.n));
+    g.querySelectorAll('.pe').forEach(e => e.style.opacity = 0);
+    const sam = g.querySelector('.sam-pe'), pav = g.querySelector('.pav-pe');
+    api.sfx('ding', 3);
+    nv.querySelector('.nv-sam').classList.add('some');
+    const p1 = pularEntre(sam, nv.querySelector('.nv-sam'), sam, true, grav);
+    await esperar(300);
+    nv.querySelector('.nv-pav').classList.add('some');
+    await Promise.all([p1, pularEntre(pav, nv.querySelector('.nv-pav'), pav, true, grav)]);
+    if (!cenaViva(c)) return;
+    c.estado = 'fora';
+    sam.classList.add(Math.random() < 0.5 ? 'danca1' : 'danca2'); api.sfx('festa');
+    if (c.id === 'lua') { await esperar(800); await falarQuem('sam', C.SAM.levinha); }
+    await esperar(c.id === 'lua' ? 2500 : 4800); if (!cenaViva(c) || c.estado !== 'fora') return;
+    sam.classList.remove('danca1', 'danca2'); sam.classList.add('polegar'); api.sfx('ding', 5);
+    await falarQuem('sam', C.SAM.legal);
+    await esperar(1600); if (!cenaViva(c) || c.estado !== 'fora') return;
+    sam.classList.remove('polegar'); sam.classList.add('balanca');
+    c.saiu = true;
+  }
+  async function entrarNaNave() {
+    const c = cena; if (!c || c.estado !== 'fora') return;
+    c.estado = 'entrando';
+    const g = $('#xp-pouso .grupo-astro'), nv = g.querySelector('.cena-nave'), grav = (AMB[c.id] || {}).grav || 1;
+    const sam = g.querySelector('.sam-pe'), pav = g.querySelector('.pav-pe');
+    sam.classList.remove('danca1', 'danca2', 'polegar', 'balanca');
+    api.sfx('ding', 2);
+    const p1 = pularEntre(sam, nv.querySelector('.nv-sam'), sam, false, grav).then(() => nv.querySelector('.nv-sam').classList.remove('some'));
+    await new Promise(r => setTimeout(r, 250));
+    await Promise.all([p1, pularEntre(pav, nv.querySelector('.nv-pav'), pav, false, grav).then(() => nv.querySelector('.nv-pav').classList.remove('some'))]);
+    sam.remove(); pav.remove();
+    nv.classList.remove('aberta'); api.sfx('pop');
+    await new Promise(r => setTimeout(r, 950));
+    nv.classList.remove('camadas'); g.classList.remove('fora');
+    await new Promise(r => setTimeout(r, 850));
+    c.estado = 'dentro';
+  }
+  /* a marciana Amandex chega andando, encosta na nave e pergunta quem são eles */
+  async function chegaAmandex(c) {
+    if (!cenaViva(c) || c.amandex) return;
+    while (c.estado === 'saindo' || c.estado === 'entrando') { await esperar(300); if (!cenaViva(c)) return; }
+    c.amandex = true;
+    const g = $('#xp-pouso .grupo-astro');
+    g.insertAdjacentHTML('beforeend', `<div class="amandex" aria-label="Amandex, a marciana"><img src="img/cena/amandex.webp" alt=""><i class="ant a1"></i><i class="ant a2"></i><i class="boca"></i></div>`);
+    const am = g.querySelector('.amandex'), nv = g.querySelector('.cena-nave');
+    { const gr = g.getBoundingClientRect(), nr = nv.getBoundingClientRect(), w = am.offsetWidth;
+      am.style.right = 'auto'; am.style.left = Math.min(gr.width - w * 0.92, nr.right - gr.left - nr.width * 0.06) + 'px'; }
+    am.classList.add('anda'); api.sfx('whoosh');
+    await am.animate([{transform: 'translateX(70vw)'}, {transform: 'none'}], {duration: 2600, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards'}).finished.catch(() => {});
+    if (!cenaViva(c)) return;
+    am.classList.remove('anda'); am.classList.add('encosta');
+    await esperar(450); api.sfx('pop'); const nave = g.querySelector('.cena-nave'); nave.classList.add('balanca');
+    await esperar(500);
+    await falarQuem('et', C.ET.ola);
+    if (!cenaViva(c)) return;
+    if (c.estado === 'fora') { falarQuem('sam', C.SAM.fuga); await entrarNaNave(); }
+    else await falarQuem('pav', C.EXPED.amandexDentro);
+    if (!cenaViva(c)) return;
+    decolar(true);
+    setTimeout(() => { if (modo === 'foco') falar(C.EXPED.marteCiencia); }, 3800);
+  }
+  function encerrarCena() { if (!cena) return; cena.timers.forEach(clearTimeout); cena = null; }
   function cenaPouso(id, a) {
     const ceuSol = s => s ? `<button class="ceu-sol ${s.fraco ? 'fraco' : ''} ${s.azul ? 'azul' : ''}" data-extra style="--tam:${s.tam}vmin;left:${s.x}%;top:${s.y}%" aria-label="Sol"></button>` : '';
     if (a.tipo === 'terra') return `<div class="cena-terra"></div><div class="nuvem n1"></div><div class="nuvem n2"></div>
-      <div class="grupo-astro">${naveHTML('pousada', true)}</div><button class="toque-extra" data-extra aria-label="Curiosidade sobre a Terra" style="left:40%;top:20%;width:30%;height:22%"></button><canvas class="part"></canvas>`;
+      <div class="grupo-astro">${naveCenaHTML('b')}</div><button class="toque-extra" data-extra aria-label="Curiosidade sobre a Terra" style="left:40%;top:20%;width:30%;height:22%"></button><canvas class="part"></canvas>`;
     if (a.tipo === 'sol') return `<div class="cena-sol"><div class="sup"></div><div class="labareda l1" data-extra></div><div class="labareda l2" data-extra></div><div class="labareda l3" data-extra></div></div>
       <div class="flutua">${naveHTML('escudo')}</div><canvas class="part"></canvas>`;
     if (a.tipo === 'gas') return `<div class="ceu" style="background:${a.ceu}"></div>${a.aneisNoCeu ? '<button class="aneis-ceu" data-extra aria-label="Anéis de Saturno"></button>' : ''}
@@ -877,7 +1006,7 @@
       ${a.vulcao ? `<div class="vulcao" style="--c:${a.vulcao}"></div>` : ''}
       <div class="chao" style="--tex:url(img/tex/${a.chao === 'venus-chao' ? 'marte' : a.chao}.jpg);--tom:${a.tom}${a.chao === 'venus-chao' ? ';filter:sepia(.5) saturate(1.4) hue-rotate(-12deg) brightness(.8)' : ''}">${a.crateras ? '<i class="cr" style="left:12%;top:38%;--s:90px"></i><i class="cr" style="left:66%;top:56%;--s:130px"></i><i class="cr" style="left:40%;top:70%;--s:60px"></i><i class="cr" style="left:84%;top:30%;--s:50px"></i>' : ''}${a.rochas ? '<i class="rocha" style="left:10%;top:50%;--s:48px"></i><i class="rocha" style="left:78%;top:62%;--s:70px"></i><i class="rocha" style="left:58%;top:36%;--s:30px"></i>' : ''}</div>
       ${a.nevoa ? `<div class="nevoa" style="--n:${a.nevoa}"></div>` : ''}
-      <div class="grupo-astro">${naveHTML('pousada')}</div>
+      <div class="grupo-astro">${SAIDA[id] ? naveCenaHTML(SAIDA[id]) : naveHTML('pousada')}</div>
       <canvas class="part"></canvas><div class="clarao"></div>`;
   }
   /* partículas do ambiente: poeira, vento, neve de gelo, brasas e raios */

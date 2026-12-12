@@ -608,6 +608,85 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 @keyframes viraCabeca{0%,100%{transform:perspective(500px) rotateY(0) rotate(0)}22%{transform:perspective(500px) rotateY(16deg) rotate(-5deg)}48%{transform:perspective(500px) rotateY(-12deg) rotate(4deg) scale(1.03)}74%{transform:perspective(500px) rotateY(10deg) rotate(-2deg)}}
 .retrato .rubor{position:absolute}
 </style>
+<style>
+/* ===== nave com camadas: capô de vidro que abre ===== */
+.cena-nave .nv-camadas{position:absolute;inset:0;opacity:0;pointer-events:none}
+.cena-nave.camadas .nv-camadas{opacity:1}
+.cena-nave.camadas .nv-orig{opacity:0}
+.cena-nave .nv-camadas img{position:absolute;display:block;height:auto;filter:none;pointer-events:none}
+.cena-nave .nv-camadas .nv-vazia{left:0;top:0;width:100%;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45))}
+.cena-nave .nv-sent{transition:opacity .25s}
+.cena-nave .nv-sent.some{opacity:0}
+.cena-nave .nv-capu{transform-origin:3% 40%;transition:transform 1s cubic-bezier(.3,1.3,.5,1)}
+.cena-nave.aberta .nv-capu{transform:rotate(-26deg) translate(-2%,-10%)}
+.cena-nave.balanca{animation:naveBalanca .6s ease-in-out}
+@keyframes naveBalanca{25%{rotate:-2.5deg}60%{rotate:2deg}}
+.grupo-astro .nave.pousada.cena-nave{transition:left .8s ease,width .8s ease,margin-left .8s ease}
+.grupo-astro.fora .nave.pousada.cena-nave{left:27%;width:46%;margin-left:0}
+/* ===== Samarina e Pavãonildo de pé, fora da nave ===== */
+.pe{position:absolute;bottom:0;z-index:4;pointer-events:none}
+.sam-pe{left:2%;width:11.5%;aspect-ratio:200/300}
+.pav-pe{left:11%;width:18%;aspect-ratio:1;bottom:-1%}
+.sam-pe .sp-todo{position:absolute;inset:0;transform-origin:50% 100%}
+.sam-pe svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 8px rgba(0,0,0,.3))}
+.sam-pe svg *{transform-box:view-box}
+.traje-a{--t1:#fbfaff;--t2:#d9d2ee;--t3:#7b4bd1}
+.traje-b{--t1:#ddd0f7;--t2:#b39ee6;--t3:#6a3fc4}
+.sam-pe .sp-cab{position:absolute;left:7%;top:0;width:86%;transform-origin:50% 85%}
+.sam-pe .sp-cab:not(.cap){left:14%;width:72%;top:1%}
+.sam-pe .sp-cab img{display:block;width:100%;height:auto}
+.sam-pe .boca,.sam-calor .boca{position:absolute;left:69.5%;top:62.8%;width:8%;height:3.4%;margin:-1.7% 0 0 -4%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#8a2a3a,#4a0d18);opacity:0;transform:scaleY(.3)}
+.sam-pe .sp-cab:not(.cap) .boca{left:70.8%;top:63.7%}
+.sam-calor .boca{left:66.4%;top:66.4%;width:9%;height:4%}
+.sam-pe.fala .boca,.sam-calor.fala .boca{opacity:.9;animation:bocaFala .22s ease-in-out infinite alternate}
+@keyframes bocaFala{from{transform:scaleY(.25)}to{transform:scaleY(1.15)}}
+.sam-pe.fala .sp-cab{animation:samFalaCab .5s ease-in-out infinite alternate}
+@keyframes samFalaCab{from{rotate:-3deg}to{rotate:3deg}}
+.sam-pe .sp-be{transform-origin:47.5px 150px;transition:transform .4s}
+.sam-pe .sp-bd{transform-origin:152.5px 150px;transition:transform .4s}
+.sam-pe .sp-polegar{transform-origin:152.5px 211px;opacity:0;transition:opacity .2s,transform .4s}
+.sam-pe .sp-perna{transform-origin:100px 205px}
+.sam-pe.polegar .sp-bd{transform:rotate(-135deg)}
+.sam-pe.polegar .sp-polegar{opacity:1;transform:rotate(135deg)}
+.sam-pe.polegar .sp-mao{opacity:0}
+.sam-pe.polegar .sp-cab{rotate:-6deg;transition:rotate .4s}
+.sam-pe.danca1 .sp-todo{animation:samPula .7s ease-in-out infinite}
+.sam-pe.danca1 .sp-be{animation:samBracoE .7s ease-in-out infinite}
+.sam-pe.danca1 .sp-bd{animation:samBracoD .7s ease-in-out infinite}
+.sam-pe.danca1 .sp-cab{animation:samCab .7s ease-in-out infinite}
+.sam-pe.danca2 .sp-todo{animation:samRebola 1.2s ease-in-out infinite}
+.sam-pe.danca2 .sp-be{animation:samAcena .6s ease-in-out infinite alternate}
+.sam-pe.danca2 .sp-bd{animation:samAcenaD .6s ease-in-out infinite alternate-reverse}
+.sam-pe.danca2 .sp-pe1{animation:samPerna .6s ease-in-out infinite alternate}
+.sam-pe.balanca .sp-todo{animation:samRebola 2.4s ease-in-out infinite}
+@keyframes samPula{0%,100%{transform:translateY(0) scaleY(1)}20%{transform:translateY(0) scaleY(.94)}50%{transform:translateY(-16%) scaleY(1.03)}}
+@keyframes samBracoE{0%,100%{transform:rotate(20deg)}50%{transform:rotate(150deg)}}
+@keyframes samBracoD{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(-150deg)}}
+@keyframes samCab{50%{rotate:6deg}}
+@keyframes samRebola{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes samAcena{from{transform:rotate(100deg)}to{transform:rotate(160deg)}}
+@keyframes samAcenaD{from{transform:rotate(-30deg)}to{transform:rotate(-80deg)}}
+@keyframes samPerna{from{transform:rotate(0)}to{transform:rotate(14deg)}}
+/* o Pavãonildo de pé usa o corpo animado, com a cabeça de astronauta */
+.pav-pe .pav-rig{position:absolute;inset:0;width:100%!important;height:100%}
+.pav-pe .pav-rig .pr-cab img.cab-pe{position:absolute;inset:auto;left:47.9%;top:7.9%;width:34.7%;height:auto}
+.pav-pe .pav-rig .pr-cab img.cab-pe:not(.cap){left:51.4%;top:4%;width:27.8%}
+/* ===== Amandex, a marciana ===== */
+.amandex{position:absolute;right:3%;bottom:-1%;width:17%;aspect-ratio:691/900;z-index:4;pointer-events:none;transform-origin:50% 100%}
+.amandex img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35))}
+.amandex.anda img{animation:andaAm .42s ease-in-out infinite alternate}
+@keyframes andaAm{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4%) rotate(3deg)}}
+.amandex.encosta{animation:encostaAm .7s ease-out forwards}
+@keyframes encostaAm{to{rotate:-9deg;translate:-14% 0}}
+.amandex .ant{position:absolute;width:6%;aspect-ratio:1;margin:-3% 0 0 -3%;border-radius:50%;background:radial-gradient(circle,#fbffb0,#c8ff3c 45%,rgba(200,255,60,0) 72%);animation:antena 1.1s ease-in-out infinite alternate}
+.amandex .a1{left:35.1%;top:2.8%}.amandex .a2{left:70.1%;top:2.8%;animation-delay:.5s}
+@keyframes antena{from{transform:scale(.8);opacity:.6}to{transform:scale(2.2);opacity:1}}
+.amandex .boca{position:absolute;left:55.4%;top:30.7%;width:5%;height:1.6%;margin:-.8% 0 0 -2.5%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#7a2030,#3a0812);opacity:0;transform:scaleY(.3)}
+.amandex.fala .boca{opacity:.9;animation:bocaFala .2s ease-in-out infinite alternate}
+.amandex.fala .ant{animation-duration:.3s}
+.xp-fala[data-quem="et"] img{background:#7ed4a8}
+@media (orientation:portrait){.grupo-astro.fora .nave.pousada.cena-nave{left:30%;width:44%}.sam-pe{width:13%}.pav-pe{left:12%;width:20%}.amandex{width:20%}}
+</style>
 <main id="app" aria-live="polite"></main>
 
 <style>
@@ -938,6 +1017,17 @@ async function falar(txt, lang = PT) {
   if (id === falaId) document.querySelectorAll('.pav, .pav-calor').forEach(p => p.classList.remove('fala'));
 }
 async function falarSeq(segs) { const id = falaId + 1; for (const [t, l] of segs) { await falar(t, l); if (falaId > id + segs.length) return; } }
+/* falas da Samarina e da Amandex: cada uma com a sua voz gravada; a boca de quem fala mexe */
+async function falarComo(quem, txt) {
+  if (!txt) return;
+  const id = ++falaId, sel = quem === 'sam' ? '.sam-pe, .sam-calor' : '.amandex';
+  document.querySelectorAll(sel).forEach(p => p.classList.add('fala'));
+  const arq = AUDIOS[quem + '|' + String(txt).trim()];
+  let ok = false;
+  if (arq) { const u = await urlClip(arq); if (u && id === falaId) ok = await tocarClip(u); }
+  if (!ok && id === falaId) { try { await falarNavegador(txt, PT); } catch (e) {} }
+  document.querySelectorAll(sel).forEach(p => p.classList.remove('fala'));
+}
 function pararFala() { falaId++; try { player.pause(); } catch (e) {} try { tts?.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
 const texto = segs => segs.map(s => s[0]).join(' ');
 const balao = t => { const b = document.getElementById('balao'); if (b) b.textContent = t; };
@@ -1033,7 +1123,7 @@ async function abrirExpedicao() {
   catch (e) { if (bt) bt.classList.remove('carregando'); return; }
   window.Expedicao.abrir(apiEspaco());
 }
-const apiEspaco = () => ({C, P: () => P, salvar, falar, pararFala, sfx, confete, inicio, ganharPena, abrirMissao: abrirMissaoEspacial,
+const apiEspaco = () => ({C, P: () => P, salvar, falar, falarComo, pararFala, sfx, confete, inicio, ganharPena, abrirMissao: abrirMissaoEspacial,
   ICON_SOM: ICON.som, ICON_CASA: document.querySelector('#bt-casa svg').outerHTML});
 async function abrirMissaoEspacial(aoSair) {
   pararFala(); marcarTela('missao-espacial');

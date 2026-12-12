@@ -64,6 +64,16 @@
   };
   const FIG_LICAO = {antigos: 'sistema', cosmos: 'galaxia', ciclos: 'ciclos', gravidade: 'gravidade', velocidade: 'velocidade', galaxia: 'galaxia', universo: 'balao', bigbang: 'noz', buraco: 'buraco'};
   /* Expedição Espacial: o que o Pavãonildo fala ao pousar em cada astro */
+  /* falas da Samarina (voz de criança) e da marciana Amandex (voz de E.T.) */
+  const SAM = {
+    calor: 'Tá muito quente, Pavãonildo! Vamos sair daqui!',
+    sair: 'Oba! Vamos passear lá fora!',
+    legal: 'Legal demais!',
+    entrar: 'Partiu, Pavãonildo!',
+    fuga: 'Uma alienígena! Corre pra nave, Pavãonildo!',
+    levinha: 'Olha, Pavãonildo! Aqui eu fico levinha!'
+  };
+  const ET = {ola: 'Eu sou a marciana Amandex! Quem são vocês?'};
   const EXPED = {
     intro: 'Agora a gente é astronauta! Toca num astro pra nossa nave voar até lá!',
     gira: 'Você pode girar o planeta com o dedo, e chegar mais perto ou mais longe!',
@@ -73,6 +83,8 @@
     pulo: 'Toca na gente pra ver como a gente pula aqui!',
     desvio: 'Cuidado com os obstáculos! Leva a nave com o dedo pra desviar!',
     atravessou: 'Conseguimos atravessar a atmosfera! Você é uma ótima pilota!',
+    amandexDentro: 'Vamos decolar, comandanta! Apareceu uma alienígena!',
+    marteCiencia: 'Sabia? Até hoje ninguém encontrou vida em Marte. Mas imaginar é muito divertido!',
     chegouChao: 'Chegamos pertinho do chão! Aqui quase não tem ar, por isso o céu é preto. Você é uma ótima pilota!',
     calor: 'Samarina, tá ficando quente demais! Tô suando! Comandante, tira a gente daqui!',
     alivio: 'Ufa! Que alívio! Lá perto do Sol é quente demais!',
@@ -261,5 +273,5 @@
     idio: {nome: 'Jardim dos idiomas', ola: 'Jardim dos idiomas! Me ensina a falar em português e em inglês?'}
   };
 
-  W.CONTEUDO = {chegamos, MISSAO, LICOES, FIG_LICAO, EXPED, FIG, cor, pena, estrelinha, grupo, NUM_PT, NUM_EN, CEU, PLANETAS, PALAVRAS, CORES, sorte, mistura, outros, GERA, JOGO, F, AMB, PT, EN, Cap};
+  W.CONTEUDO = {SAM, ET, chegamos, MISSAO, LICOES, FIG_LICAO, EXPED, FIG, cor, pena, estrelinha, grupo, NUM_PT, NUM_EN, CEU, PLANETAS, PALAVRAS, CORES, sorte, mistura, outros, GERA, JOGO, F, AMB, PT, EN, Cap};
 })(typeof window !== 'undefined' ? window : globalThis);
