@@ -26,7 +26,15 @@
   const cor = hex => `<svg class="fig" viewBox="0 0 200 200" role="img"><circle cx="100" cy="100" r="70" fill="${hex}" stroke="#fff" stroke-width="8"/><circle cx="100" cy="100" r="78" fill="none" stroke="#E7DCF5" stroke-width="4"/></svg>`;
   const pena = (c = '#40C9C6') => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 38 V22" stroke="#219B78" stroke-width="3" stroke-linecap="round"/><ellipse cx="20" cy="16" rx="11" ry="14" fill="${c}"/><ellipse cx="20" cy="14" rx="6" ry="7" fill="#E9C46A"/><ellipse cx="20" cy="14" rx="3.4" ry="4" fill="#3c2a8f"/></svg>`;
   const estrelinha = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 25 15 37 16 28 24 31 36 20 29 9 36 12 24 3 16 15 15Z" fill="#F7CF55"/></svg>`;
-  const grupo = (n, f = pena()) => `<div class="grupo">${Array.from({length: n}, () => f).join('')}</div>`;
+  const grupo = (n, f = pena()) => `<div class="grupo ${n > 10 ? 'muitas' : n > 5 ? 'varias' : ''}">${Array.from({length: n}, () => f).join('')}</div>`;
+  /* números variados: evita repetir os últimos que já saíram */
+  const recentes = {};
+  const novoNumero = (chave, min, max) => {
+    const r = recentes[chave] = recentes[chave] || []; let k, t = 0;
+    do { k = min + Math.floor(Math.random() * (max - min + 1)); } while (r.includes(k) && ++t < 40);
+    r.push(k); if (r.length > Math.min(8, max - min)) r.shift(); return k;
+  };
+  const vizinhos = (k, min, max, n) => mistura(Array.from({length: max - min + 1}, (_, i) => min + i).filter(x => x !== k && Math.abs(x - k) <= 4)).slice(0, n);
 
   const NUM_PT = ['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove','vinte'];
   const NUM_EN = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
@@ -187,9 +195,9 @@
       ])();
     },
     mat(n) {
-      if (n === 1) { const k = 1 + Math.floor(Math.random() * 5); return {...monta(numOp(k), outros([1,2,3,4,5], k, 2).map(x => numOp(x))), mostra: grupo(k), pergunta: [['Quantas penas tem aqui? Me ensina a contar!', PT]], certo: [[`${Cap(FEM(k))} ${k > 1 ? 'penas' : 'pena'}! Você conta muito bem!`, PT]]}; }
+      if (n === 1) { const k = novoNumero('penas', 1, 20); return {...monta(numOp(k), vizinhos(k, 1, 20, 2).map(x => numOp(x))), mostra: grupo(k), pergunta: [['Quantas penas tem aqui? Me ensina a contar!', PT]], certo: [[`${Cap(FEM(k))} ${k > 1 ? 'penas' : 'pena'}! Você conta muito bem!`, PT]]}; }
       if (n === 2) {
-        if (Math.random() < .5) { const k = 4 + Math.floor(Math.random() * 7); return {...monta(numOp(k), outros([4,5,6,7,8,9,10], k, 2).map(x => numOp(x))), mostra: grupo(k, estrelinha), pergunta: [['Quantas estrelinhas tem no céu?', PT]], certo: [[`${Cap(NUM_PT[k])} estrelinhas!`, PT]]}; }
+        if (Math.random() < .5) { const k = novoNumero('estrelas', 4, 20); return {...monta(numOp(k), vizinhos(k, 4, 20, 2).map(x => numOp(x))), mostra: grupo(k, estrelinha), pergunta: [['Quantas estrelinhas tem no céu?', PT]], certo: [[`${Cap(NUM_PT[k])} estrelinhas!`, PT]]}; }
         return comparar(1, 10, 2, 3);
       }
       if (n === 3) { const a = 1 + Math.floor(Math.random() * 4), b = 1 + Math.floor(Math.random() * 4), s = a + b; return {...monta(numOp(s), outros([2,3,4,5,6,7,8], s, 2).map(x => numOp(x))), mostra: `<div class="conta">${grupo(a)}<b>+</b>${grupo(b)}</div>`, pergunta: [[`Eu tinha ${FEM(a)} ${a > 1 ? 'penas' : 'pena'} e ganhei mais ${FEM(b)}. Com quantas eu fiquei?`, PT]], certo: [[`${Cap(NUM_PT[a])} mais ${NUM_PT[b]} é ${NUM_PT[s]}! Que esperta!`, PT]]}; }
