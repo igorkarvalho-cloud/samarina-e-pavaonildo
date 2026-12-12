@@ -874,7 +874,6 @@
     iniciarParticulas(pz, a);
     (async () => {
       await new Promise(r => setTimeout(r, 900));
-      if (id === 'marte' && c) { const cedo = typeof window.__amandexCedo === 'boolean' ? window.__amandexCedo : Math.random() < 0.5; c.timers.push(setTimeout(() => chegaAmandex(c), cedo ? 2600 : 21000)); }
       await falar(info.pouso);
       if (modo !== 'pouso') return;
       await ganharSelo(id);
@@ -1001,6 +1000,7 @@
     await esperar(1600); if (!cenaViva(c) || c.estado !== 'fora') return;
     sam.classList.remove('polegar'); sam.classList.add('balanca');
     c.saiu = true;
+    if (c.id === 'marte') { await esperar(1800); if (cenaViva(c) && c.estado === 'fora') chegaAmandex(c); }
   }
   async function entrarNaNave() {
     const c = cena; if (!c || c.estado !== 'fora') return;

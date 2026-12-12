@@ -88,7 +88,7 @@
     fuga: 'Uma alienígena! Corre pra nave, Pavãonildo!',
     levinha: 'Olha, Pavãonildo! Aqui eu fico levinha!'
   };
-  const ET = {ola: 'Oieeee... Eu sou uma marciana e me chamo Amandex! Quem são vocês, e de onde vocês estão vindo?', tchau: 'Legal! Façam uma boa viagem de volta! Byeeeee!'};
+  const ET = {ola: 'Oieeee... Eu sou uma marciana e me chamo Amandex! Quem são vocês, e de onde vocês estão vindo?', tchau: 'Legal! Façam uma boa viagem de volta! Bye!'};
   const EXPED = {
     intro: 'Agora a gente é astronauta! Toca num astro pra nossa nave voar até lá!',
     gira: 'Você pode girar o planeta com o dedo, e chegar mais perto ou mais longe!',
