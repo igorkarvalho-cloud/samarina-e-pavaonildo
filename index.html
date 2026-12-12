@@ -1501,9 +1501,11 @@ async function jogoBolhas(abertura) {
     }).join('');
     const pedir = async () => { balao(texto(R.pedido)); await falarSeq(R.pedido); };
     document.getElementById('bt-repete').onclick = () => { pararFala(); pedir(); };
+    /* primeiro a dica (só na primeira vez), depois o Pavãonildo fala qual bolha estourar; antes a dica cortava o pedido */
+    await dicaUmaVez('bolha', F.arrastaBolha);
+    if (!pj.isConnected) return;
     pedir();
     let errosR = 0;
-    await dicaUmaVez('bolha', F.arrastaBolha);
     await new Promise(fim => {
       let acabou = false;
       const pavB = document.querySelector('.palco .pav');
