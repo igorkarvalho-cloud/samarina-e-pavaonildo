@@ -5,17 +5,19 @@
 (function () {
   'use strict';
   const ORDEM = ['sol', 'mercurio', 'venus', 'terra', 'lua', 'marte', 'jupiter', 'saturno', 'urano', 'netuno'];
+  /* no mapa os astros ficam maiores (e a Lua bem visível) para a criança conseguir escolher */
+  const ESC_MAPA = {sol: 1.15, mercurio: 3.1, venus: 2.4, terra: 2.25, lua: 1.9, marte: 2.6, jupiter: 1.75, saturno: 1.55, urano: 2.1, netuno: 2.1};
   const DADOS = {
     sol: {r: 6, d: 0, per: 1, tex: 'sol.jpg'},
-    mercurio: {r: 1.3, d: 13, per: 0.24, tex: 'mercurio.jpg', a0: 0.6},
-    venus: {r: 2.0, d: 18, per: 0.62, tex: 'venus.jpg', atm: '#ffd9a0', a0: 2.4},
-    terra: {r: 2.2, d: 24.5, per: 1, tex: 'terra.jpg', atm: '#7fb8ff', a0: 4.1},
+    mercurio: {r: 1.3, d: 15, per: 0.24, tex: 'mercurio.jpg', a0: 0.6},
+    venus: {r: 2.0, d: 24, per: 0.62, tex: 'venus.jpg', atm: '#ffd9a0', a0: 2.4},
+    terra: {r: 2.2, d: 34, per: 1, tex: 'terra.jpg', atm: '#7fb8ff', a0: 4.1},
     lua: {r: 0.6, d: 5.4, per: 3, tex: 'lua.jpg', pai: 'terra', a0: 1},
-    marte: {r: 1.7, d: 31, per: 1.88, tex: 'marte.jpg', atm: '#ffaa80', a0: 5.3},
-    jupiter: {r: 4.6, d: 42, per: 11.9, tex: 'jupiter.jpg', a0: 1.2},
-    saturno: {r: 3.6, d: 55, per: 29.4, tex: 'saturno.jpg', aneis: true, a0: 3.3},
-    urano: {r: 2.7, d: 67, per: 84, tex: 'urano.jpg', atm: '#bff4ff', inclina: 1.7, a0: 0.2},
-    netuno: {r: 2.6, d: 78, per: 165, tex: 'netuno.jpg', atm: '#7fa6ff', a0: 2.0}
+    marte: {r: 1.7, d: 45, per: 1.88, tex: 'marte.jpg', atm: '#ffaa80', a0: 5.3},
+    jupiter: {r: 4.6, d: 56, per: 11.9, tex: 'jupiter.jpg', a0: 1.2},
+    saturno: {r: 3.6, d: 67, per: 29.4, tex: 'saturno.jpg', aneis: true, a0: 3.3},
+    urano: {r: 2.7, d: 75, per: 84, tex: 'urano.jpg', atm: '#bff4ff', inclina: 1.7, a0: 0.2},
+    netuno: {r: 2.6, d: 84, per: 165, tex: 'netuno.jpg', atm: '#7fa6ff', a0: 2.0}
   };
   /* ambiente de cada pouso: céu, o que aparece no céu, chão, partículas e gravidade (Terra = 1) */
   const AMB = {
@@ -198,7 +200,7 @@
     if (modo === 'mapa') { tempo += dt; posicionar(tempo); }
     for (const id of ORDEM) { const o = objs[id]; if (!(modo === 'foco' && foco === id)) o.malha.rotation.y += dt * (id === 'sol' ? 0.05 : 0.18); }
     if (objs.nuvens) objs.nuvens.rotation.y += dt * 0.02;
-    for (const id of ORDEM) { const o = objs[id]; const alvo = (modo === 'mapa' || (modo === 'voando' && !foco)) ? (id === 'sol' ? 1.25 : id === 'lua' ? 1.5 : 1.9) : 1; const sc = o.grupo.scale.x + (alvo - o.grupo.scale.x) * Math.min(1, dt * 4); o.grupo.scale.setScalar(sc); }
+    for (const id of ORDEM) { const o = objs[id]; const alvo = (modo === 'mapa' || (modo === 'voando' && !foco)) ? (ESC_MAPA[id] || 1.8) : 1; const sc = o.grupo.scale.x + (alvo - o.grupo.scale.x) * Math.min(1, dt * 4); o.grupo.scale.setScalar(sc); }
     if (camAnim) {
       camAnim.t += dtReal / camAnim.dur; const k = suave(Math.min(camAnim.t, 1));
       camera.position.lerpVectors(camAnim.de, camAnim.para.pos, k);
@@ -312,8 +314,8 @@
     for (const id of ORDEM) {
       const t = telaDe(id), d = Math.hypot(t.x - piloto.x, t.y - piloto.y);
       if (id === ultimoVisitado) { if (d > t.r + 90) ultimoVisitado = null; continue; }
-      const lim = Math.max(t.r, id === 'lua' ? 22 : 16) + (id === 'lua' ? 30 : 26);
-      if (d < lim && d - t.r < menor) { menor = d - t.r; melhor = id; }
+      const lim = Math.max(t.r, 18) + 44;
+      if (d < lim && d / lim < menor) { menor = d / lim; melhor = id; }
     }
     if (melhor) { ultimoVisitado = melhor; api.sfx('acerto'); focar(melhor, true); }
   }
@@ -525,7 +527,7 @@
       <button class="xp-bt xp-pousar" id="xp-decolar">${naveMini()}<span>${VOO[id].semAr ? 'Voltar pro espaço' : 'Sair da atmosfera'}</span></button></div></div>`;
     const fala = pousa ? info.extra : info.pouso;
     $('#xp-rep2').onclick = () => falar(fala);
-    $('#xp-decolar').onclick = () => { const quente = $('#xp-pouso').classList.contains('quente'); sairVoo(); decolar(); if (quente) setTimeout(() => falar(C.EXPED.alivio), 1300); };
+    $('#xp-decolar').onclick = () => { const quente = $('#xp-pouso').classList.contains('quente'); pararDesvio(); decolar(); if (quente) setTimeout(() => falar(C.EXPED.alivio), 1300); };
     if (pousa) $('#xp-descer').onclick = () => { sairVoo(); pousar(); };
     arrastarNaveVoo(pz.querySelector('.voo-nave'));
     const parts = {brasas: {tipo: 'sol'}, poeira: {vento: 'rgba(210,130,90,.55)'}, neve: {neve: true}, vento: {vento: 'rgba(210,230,255,.75)', neve: true}};
@@ -817,11 +819,37 @@
       if (a.tipo === 'chao' && modo === 'pouso' && !P().dicaPulo) { P().dicaPulo = 1; api.salvar(); falar(C.EXPED.pulo); }
     })();
   }
+  /* decolagem: a nave treme, solta fumaça (ou poeira do chão), sobe e some; uma nuvem de fumaça cobre a tela
+     e, quando ela se desfaz, a nave já está de volta sobrevoando o planeta */
+  let decolando = false;
   function decolar() {
-    pararParticulas(); api.pararFala(); falar(C.EXPED.decolar);
-    const pz = $('#xp-pouso'); pz.classList.add('saindo');
-    setTimeout(() => { pz.hidden = true; pz.innerHTML = ''; pz.className = 'xp-pouso'; modo = 'foco'; painelFoco(); }, 900);
+    if (decolando) return; decolando = true;
+    pararParticulas(); api.pararFala(); falar(C.EXPED.decolar); api.sfx('whoosh');
+    const pz = $('#xp-pouso'), a = AMB[foco] || {};
+    pz.querySelectorAll('.desvio-cv,.desvio-prog').forEach(e => e.remove());
+    $('#xp-baixo').querySelectorAll('button').forEach(b => b.disabled = true);
+    const alvo = pz.querySelector('.vn-sacode') || pz.querySelector('.grupo-astro .nave, .flutua .nave, .nave');
+    const cor = a.tipo === 'sol' ? '255,190,120' : a.tipo === 'gas' ? '245,240,232' : a.poeira ? corRGB(a.poeira) : '240,240,240';
+    if (alvo) {
+      const r = alvo.getBoundingClientRect(), rp = pz.getBoundingClientRect();
+      const cx = r.left - rp.left + r.width * 0.45, cy = r.top - rp.top + r.height * 0.86;
+      for (let i = 0; i < 30; i++) {
+        const f = document.createElement('i'); f.className = 'fumo';
+        const s = r.width * (0.16 + Math.random() * 0.22), lado = (Math.random() - 0.5);
+        f.style.cssText = `left:${cx + lado * r.width * 0.8}px;top:${cy + Math.random() * 14}px;width:${s}px;height:${s}px;--c:${Math.random() < 0.35 ? '255,255,255' : cor};--dx:${lado * r.width * 1.3}px;--dy:${-10 - Math.random() * 50}px;--t:${(1.5 + Math.random()).toFixed(2)}s;animation-delay:${(i / 30 * 1.1).toFixed(2)}s`;
+        pz.appendChild(f);
+      }
+      alvo.classList.add('decola');
+    }
+    setTimeout(() => pz.insertAdjacentHTML('beforeend', `<div class="fumaca-tela" style="--c:${cor}">${Array.from({length: 20}, (_, i) => `<i style="left:${(-12 + Math.random() * 96).toFixed(1)}%;width:${(30 + Math.random() * 28).toFixed(1)}%;--d:${(Math.random() * 0.45).toFixed(2)}s;--y:${(10 + (i % 4) * 20 + Math.random() * 12).toFixed(1)}%"></i>`).join('')}</div>`), 1250);
+    /* por trás da fumaça o planeta volta a ser desenhado, assim não aparece a imagem antiga do voo */
+    setTimeout(() => { sairVoo(); modo = 'foco'; painelFoco(); }, 1900);
+    setTimeout(() => {
+      pz.classList.add('dissolve');
+      setTimeout(() => { pz.hidden = true; pz.innerHTML = ''; pz.className = 'xp-pouso'; pz.style.removeProperty('--q'); decolando = false; }, 1100);
+    }, 2300);
   }
+  function corRGB(c) { const m = /^#?([0-9a-f]{6})$/i.exec(c.trim()); if (!m) return '230,230,230'; const n = parseInt(m[1], 16); return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`; }
   function pular(b, a) {
     const g = a.grav || 1, h = Math.min(260, 70 / Math.sqrt(g)), dur = Math.min(3200, 700 / Math.sqrt(g));
     if (b.dataset.pulando) return; b.dataset.pulando = 1; api.sfx('ding', 3);

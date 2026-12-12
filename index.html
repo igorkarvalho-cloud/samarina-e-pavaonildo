@@ -578,6 +578,19 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 @keyframes chacoPav{12%{transform:translate(-4px,-4px) rotate(-11deg)}28%{transform:translate(5px,3px) rotate(10deg)}45%{transform:translate(-3px,-2px) rotate(-7deg)}65%{transform:translate(2px,1px) rotate(4deg)}85%{transform:rotate(-2deg)}}
 @media(max-width:700px){.voo-nave{width:min(40vw,180px)}}
 </style>
+<style>
+/* decolagem com fumaça */
+.fumo{position:absolute;border-radius:50%;pointer-events:none;z-index:2;transform:translate(-50%,-50%) scale(.2);opacity:0;background:radial-gradient(circle at 40% 38%,rgba(var(--c),.95),rgba(var(--c),.7) 45%,rgba(var(--c),0) 72%);filter:blur(4px);animation:fumo var(--t) ease-out forwards}
+@keyframes fumo{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}12%{opacity:.95}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(2.6)}}
+.nave.decola,.vn-sacode.decola{animation:decola 1.9s cubic-bezier(.5,0,.75,.2) forwards!important}
+.nave.decola .chama{opacity:1!important;transform:scaleX(1.6)!important}
+@keyframes decola{0%{transform:translate(0,0)}6%{transform:translate(-3px,2px) rotate(-1deg)}12%{transform:translate(3px,-2px) rotate(1deg)}18%{transform:translate(-3px,1px)}24%{transform:translate(2px,-3px) rotate(-.5deg)}30%{transform:translate(0,-6px)}45%{transform:translate(0,-40px) rotate(-4deg)}100%{transform:translate(8vw,-115vh) rotate(-12deg) scale(.6)}}
+.fumaca-tela{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.fumaca-tela i{position:absolute;top:var(--y);aspect-ratio:1;border-radius:50%;filter:blur(14px);background:radial-gradient(circle at 42% 40%,rgba(255,255,255,.98),rgba(var(--c),.9) 50%,rgba(var(--c),0) 72%);transform:scale(0);animation:nuvemTela 1.9s ease-out var(--d) forwards}
+@keyframes nuvemTela{0%{transform:translateY(40%) scale(.2);opacity:0}35%{transform:translateY(0) scale(1.7);opacity:1}100%{transform:translateY(-25%) scale(2.6);opacity:1}}
+.xp-pouso.dissolve{animation:dissolve 1.1s ease forwards}
+@keyframes dissolve{to{opacity:0;filter:blur(14px)}}
+</style>
 <main id="app" aria-live="polite"></main>
 
 <style>
