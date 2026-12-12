@@ -983,17 +983,30 @@
       const r = am.getBoundingClientRect(), rp = pz.getBoundingClientRect();
       for (let i = 0; i < 3; i++) { const f = document.createElement('i'); f.className = 'fumo'; const s2 = r.width * (0.18 + Math.random() * 0.14); f.style.cssText = `left:${r.left - rp.left + r.width * (0.3 + Math.random() * 0.4)}px;top:${r.bottom - rp.top - 6}px;width:${s2}px;height:${s2}px;--c:210,130,90;--dx:${20 + Math.random() * 40}px;--dy:${-10 - Math.random() * 20}px;--t:1.1s`; pz.appendChild(f); setTimeout(() => f.remove(), 1300); }
     }, 550);
-    await am.animate([{transform: 'translateX(62vw)'}, {transform: 'none'}], {duration: 3600, easing: 'cubic-bezier(.25,.4,.45,1)', fill: 'forwards'}).finished.catch(() => {});
+    await am.animate([{transform: 'translateX(62vw)'}, {transform: 'none'}], {duration: 5600, easing: 'linear', fill: 'forwards'}).finished.catch(() => {});
     clearInterval(poeira);
     if (!cenaViva(c)) return;
-    am.classList.remove('anda'); am.classList.add('encosta');
-    await esperar(450); api.sfx('pop'); const nave = g.querySelector('.cena-nave'); nave.classList.add('balanca');
+    am.classList.remove('anda'); am.classList.add('para');
+    await esperar(700); am.classList.add('encosta');
+    await esperar(500); api.sfx('pop'); const nave = g.querySelector('.cena-nave'); nave.classList.add('balanca');
+    await esperar(900); if (!cenaViva(c)) return;
+    /* a conversa: Amandex pergunta, o Pavãonildo responde, Amandex se despede */
+    await falarQuem('et', C.ET.ola); if (!cenaViva(c)) return;
+    await esperar(700); if (!cenaViva(c)) return;
+    await falarQuem('pav', C.EXPED.amandexResposta); if (!cenaViva(c)) return;
+    await esperar(600); if (!cenaViva(c)) return;
+    am.classList.remove('encosta'); am.classList.add('acena');
+    await falarQuem('et', C.ET.tchau); if (!cenaViva(c)) return;
     await esperar(500);
-    await falarQuem('et', C.ET.ola);
+    /* ela vai embora andando */
+    am.classList.remove('acena', 'para'); am.classList.add('anda', 'volta');
+    await am.animate([{transform: 'none'}, {transform: 'translateX(60vw)'}], {duration: 4800, easing: 'linear', fill: 'forwards'}).finished.catch(() => {});
     if (!cenaViva(c)) return;
-    if (c.estado === 'fora') { falarQuem('sam', C.SAM.fuga); await entrarNaNave(); }
-    else await falarQuem('pav', C.EXPED.amandexDentro);
+    am.remove();
+    await esperar(500);
+    if (c.estado === 'fora') { falarQuem('sam', C.SAM.entrar); await entrarNaNave(); }
     if (!cenaViva(c)) return;
+    await esperar(400);
     decolar(true);
     setTimeout(() => { if (modo === 'foco') falar(C.EXPED.marteCiencia); }, 3800);
   }

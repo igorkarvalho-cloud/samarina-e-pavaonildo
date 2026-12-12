@@ -712,6 +712,29 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .amandex .boca{display:none}
 .sam-pe.fala .boca,.sam-calor.fala .boca{animation:none;transform:scaleY(calc(.15 + var(--abre,0) * 1.1));transition:transform .08s}
 </style>
+<style>
+/* Amandex: passo de verdade (a perna da frente levanta, a de trás empurra o chão) */
+.amandex.anda .am-pe1,.amandex.anda .am-pe2{animation:amPasso 1.1s linear infinite}
+.amandex.anda .am-pe2{animation-delay:-.55s}
+.amandex.anda.volta .am-pe1,.amandex.anda.volta .am-pe2{animation-direction:reverse}
+@keyframes amPasso{0%{transform:translateY(0) rotate(-13deg)}12%{transform:translateY(-2.2%) rotate(-5deg)}24%{transform:translateY(-3%) rotate(5deg)}38%{transform:translateY(0) rotate(13deg)}100%{transform:translateY(0) rotate(-13deg)}}
+.amandex.anda .am-sup{animation:amCorpoPasso 1.1s ease-in-out infinite}
+@keyframes amCorpoPasso{0%,50%,100%{transform:translateY(0) rotate(-1.8deg)}25%,75%{transform:translateY(-1.9%) rotate(1.8deg)}}
+.amandex .am-todo{transition:rotate .5s}
+.amandex.anda .am-todo{rotate:-3deg}
+.amandex.anda.volta .am-todo{rotate:3deg}
+.amandex.para .am-sup{animation:amRespira 2.4s ease-in-out infinite}
+@keyframes amRespira{50%{transform:scale(1.012,1.008) translateY(-.3%)}}
+.amandex.acena .am-todo{animation:amAcena .7s ease-in-out infinite alternate}
+@keyframes amAcena{from{rotate:-5deg}to{rotate:5deg}}
+.amandex.acena .ant,.amandex.fala .ant{animation-duration:.3s}
+.amandex.para.fala .am-sup{animation:amFala .5s ease-in-out infinite alternate}
+</style>
+<style>
+/* Viagem pelos planetas: espaço largo que rola com o foguete */
+.mundo{position:absolute;left:0;top:0;bottom:0;width:280%;will-change:transform}
+.mundo .alvo-astro .fig{max-width:none}
+</style>
 <main id="app" aria-live="polite"></main>
 
 <style>
@@ -1318,22 +1341,50 @@ function montarVoo(pj, aoChegar) {
     voando = false;
   }
   pj.querySelectorAll('.alvo-astro').forEach(b => b.onclick = () => voar(b));
-  /* arrastar o foguete com o dedo */
+  /* arrastar o foguete com o dedo: o foguete fica um pouco à frente do dedo, para o dedo não cobrir o desenho */
   let arr = null;
-  fog.addEventListener('pointerdown', e => { if (voando) return; e.preventDefault(); fog.setPointerCapture(e.pointerId); const [bx, by] = posBase(); arr = {x: e.clientX, y: e.clientY, bx, by, n: 0}; fog.classList.add('arrastando'); });
-  fog.addEventListener('pointermove', e => { if (!arr) return; fog.style.transform = `translate(${arr.bx + e.clientX - arr.x}px, ${arr.by + e.clientY - arr.y}px)`; if (++arr.n % 3 === 0) rastro(); pegaEstrelas(); });
+  const DX = 34, DY = -84;
+  /* percurso longo: quando o foguete chega perto da borda, o espaço vai andando */
+  const mundo = pj.querySelector('.mundo'); let panX = 0, panRaf = 0;
+  const panar = () => {
+    if (!arr || !mundo || !pj.isConnected) { panRaf = 0; return; }
+    const pr = pj.getBoundingClientRect(), fr = fog.getBoundingClientRect(), cx = (fr.left + fr.width / 2 - pr.left) / pr.width;
+    const max = Math.max(0, mundo.offsetWidth - pr.width);
+    let v = cx > 0.68 ? (cx - 0.68) / 0.32 : cx < 0.3 ? -(0.3 - cx) / 0.3 : 0;
+    if (v && ((v > 0 && panX < max) || (v < 0 && panX > 0))) { panX = Math.max(0, Math.min(max, panX + v * 11)); mundo.style.transform = `translateX(${-panX}px)`; pegaEstrelas(); }
+    panRaf = requestAnimationFrame(panar);
+  };
+  fog.addEventListener('pointerdown', e => {
+    if (voando) return; e.preventDefault(); fog.setPointerCapture(e.pointerId);
+    const [bx, by] = posBase(), fr = fog.getBoundingClientRect();
+    const nbx = bx + (e.clientX + DX) - (fr.left + fr.width / 2), nby = by + (e.clientY + DY) - (fr.top + fr.height / 2);
+    arr = {x: e.clientX, y: e.clientY, bx: nbx, by: nby, n: 0, x0: e.clientX, y0: e.clientY, c0x: fr.left + fr.width / 2 - bx, c0y: fr.top + fr.height / 2 - by};
+    fog.style.transition = 'transform .12s ease-out'; fog.style.transform = `translate(${nbx}px, ${nby}px)`;
+    setTimeout(() => { fog.style.transition = ''; fog.classList.add('arrastando'); }, 120);
+    if (!panRaf) panRaf = requestAnimationFrame(panar);
+  });
+  fog.addEventListener('pointermove', e => {
+    if (!arr) return;
+    /* o foguete não sai do quadro do jogo */
+    const pr = pj.getBoundingClientRect(), m = 26;
+    let tx = arr.bx + e.clientX - arr.x, ty = arr.by + e.clientY - arr.y;
+    tx = Math.max(pr.left + m - arr.c0x, Math.min(pr.right - m - arr.c0x, tx)); ty = Math.max(pr.top + m - arr.c0y, Math.min(pr.bottom - m - arr.c0y, ty));
+    fog.style.transform = `translate(${tx}px, ${ty}px)`; if (++arr.n % 3 === 0) rastro(); pegaEstrelas();
+  });
   const solta = async e => {
-    if (!arr) return; fog.classList.remove('arrastando'); const movido = Math.hypot(e.clientX - arr.x, e.clientY - arr.y); arr = null;
-    const b = alvoEm(e.clientX, e.clientY);
+    if (!arr) return; fog.classList.remove('arrastando'); fog.style.transition = ''; const movido = Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0); arr = null;
+    const fr = fog.getBoundingClientRect();
+    const b = alvoEm(fr.left + fr.width / 2, fr.top + fr.height / 2) || alvoEm(e.clientX, e.clientY);
     if (b && !voando) { voando = true; const volta = await aoChegar(b); if (volta) { fog.style.transform = ''; await espera(800); } voando = false; }
     else if (movido > 8) { fog.style.transform = ''; }
   };
   fog.addEventListener('pointerup', solta); fog.addEventListener('pointercancel', solta);
 }
 function espalharEstrelas(pj, n, livres) {
+  const dest = pj.querySelector('.mundo') || pj;
   for (let k = 0; k < n; k++) {
     const [x, y] = livres[k % livres.length];
-    pj.insertAdjacentHTML('beforeend', `<i class="estrela-pega" style="left:${x + Math.random() * 6 - 3}%;top:${y + Math.random() * 6 - 3}%;animation-delay:-${Math.random()}s">${estrelinha}</i>`);
+    dest.insertAdjacentHTML('beforeend', `<i class="estrela-pega" style="left:${x + Math.random() * 6 - 3}%;top:${y + Math.random() * 6 - 3}%;animation-delay:-${Math.random()}s">${estrelinha}</i>`);
   }
 }
 async function jogoFoguete(abertura) {
@@ -1385,11 +1436,12 @@ async function jogoViagem(abertura) {
   document.getElementById('rodadas').innerHTML = ORDEM.map(() => '<i></i>').join('');
   if (abertura) { balao(abertura); await falar(abertura); }
   balao(F.viagemIntro); await falar(F.viagemIntro);
-  const X = [20, 30, 40, 50, 61, 72, 83, 93], Y = [62, 38, 66, 36, 64, 34, 62, 40];
-  pj.innerHTML = `<div class="placar">${estrelinha}<span id="placar-n">0</span></div><button class="alvo-astro sol" data-id="sol" style="left:2%;top:50%" aria-label="Sol" disabled>${FIG.sol()}</button>` +
+  /* percurso longo: o espaço tem quase 3 telas de largura e vai rolando com o foguete */
+  const X = [11, 21, 31, 42, 54, 66, 78, 90], Y = [62, 36, 66, 34, 64, 32, 62, 38];
+  pj.innerHTML = `<div class="placar">${estrelinha}<span id="placar-n">0</span></div><div class="mundo"><button class="alvo-astro sol" data-id="sol" style="left:1%;top:50%" aria-label="Sol" disabled>${FIG.sol()}</button>` +
     ORDEM.map((id, k) => `<button class="alvo-astro" data-id="${id}" style="left:${X[k]}%;top:${Y[k]}%" aria-label="${CEU[id].so}">${FIG[id]()}<span class="rot">${CEU[id].so}</span></button>`).join('') +
-    `<div class="foguete" id="fog" style="left:4%;bottom:8%" role="img" aria-label="Foguete com o Pavãonildo">${FOGUETE}</div>`;
-  espalharEstrelas(pj, 7, [[25, 50], [35, 52], [45, 51], [56, 50], [66, 49], [77, 49], [86, 18]]);
+    `</div><div class="foguete" id="fog" style="left:4%;bottom:8%" role="img" aria-label="Foguete com o Pavãonildo">${FOGUETE}</div>`;
+  espalharEstrelas(pj, 16, [[7, 30], [16, 50], [26, 52], [36, 50], [47, 52], [60, 49], [72, 50], [84, 49], [95, 22], [14, 78], [37, 82], [58, 80], [81, 82], [26, 16], [48, 14], [70, 16]]);
   let passo = 0, errosR = 0;
   const pedir = async () => { const t = `Leva o foguete até ${CEU[ORDEM[passo]].nome}!`; balao(t); await falar(t); };
   document.getElementById('bt-repete').onclick = () => { pararFala(); pedir(); };

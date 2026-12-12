@@ -73,7 +73,7 @@
     fuga: 'Uma alienígena! Corre pra nave, Pavãonildo!',
     levinha: 'Olha, Pavãonildo! Aqui eu fico levinha!'
   };
-  const ET = {ola: 'Eu sou a marciana Amandex! Quem são vocês?'};
+  const ET = {ola: 'Oieeee... Eu sou uma marciana e me chamo Amandex! Quem são vocês, e de onde vocês estão vindo?', tchau: 'Legal! Façam uma boa viagem de volta! Byeeeee!'};
   const EXPED = {
     intro: 'Agora a gente é astronauta! Toca num astro pra nossa nave voar até lá!',
     gira: 'Você pode girar o planeta com o dedo, e chegar mais perto ou mais longe!',
@@ -83,6 +83,7 @@
     pulo: 'Toca na gente pra ver como a gente pula aqui!',
     desvio: 'Cuidado com os obstáculos! Leva a nave com o dedo pra desviar!',
     atravessou: 'Conseguimos atravessar a atmosfera! Você é uma ótima pilota!',
+    amandexResposta: 'Nós somos astronautas e viemos do planeta Terra! Estamos passeando pelo espaço.',
     amandexDentro: 'Vamos decolar, comandanta! Apareceu uma alienígena!',
     marteCiencia: 'Sabia? Até hoje ninguém encontrou vida em Marte. Mas imaginar é muito divertido!',
     chegouChao: 'Chegamos pertinho do chão! Aqui quase não tem ar, por isso o céu é preto. Você é uma ótima pilota!',
