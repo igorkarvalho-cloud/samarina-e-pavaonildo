@@ -68,7 +68,7 @@
     cv = $('#xp-cv');
     $('#xp-casa').onclick = fechar;
     montarSelos();
-    try { iniciar3D(); } catch (e) { console.warn('3D indisponível', e); semWebGL(); return; }
+    try { if (!T) throw new Error('THREE não carregou'); iniciar3D(); } catch (e) { console.warn('3D indisponível', e); semWebGL(e); return; }
     painelMapa();
     falar(C.EXPED.intro);
   }
@@ -80,8 +80,8 @@
     modo = 'mapa'; foco = null; piloto = null; pilotoEl = null;
     if (!semInicio) api.inicio();
   }
-  function semWebGL() {
-    $('#xp-baixo').innerHTML = `<div class="xp-painel"><p class="xp-nome" style="font-size:22px">Este aparelho não conseguiu abrir o espaço em 3D.</p></div>`;
+  function semWebGL(e) {
+    $('#xp-baixo').innerHTML = `<div class="xp-painel"><p class="xp-nome" style="font-size:22px">Este aparelho não conseguiu abrir o espaço em 3D.</p><p style="color:#cfc6ee;font:600 13px Nunito,sans-serif;margin:6px 0 0">Detalhe para o papai: ${String((e && e.message) || e || '').replace(/[<>&]/g, '').slice(0, 160)} · ${navigator.userAgent.replace(/[<>&]/g, '').slice(0, 140)}</p></div>`;
   }
   const mini = id => `<img src="img/astros/${id}.png" alt="">`;
   function montarSelos() {
@@ -99,7 +99,9 @@
   }
   function iniciar3D() {
     alvos.length = 0; for (const k in objs) delete objs[k]; for (const k in rotulos) delete rotulos[k];
-    renderer = new T.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+    /* iPads mais antigos às vezes recusam o 3D com antialias: tenta de novo com o modo mais simples */
+    try { renderer = new T.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'}); }
+    catch (e) { renderer = new T.WebGLRenderer({canvas: cv, antialias: false, powerPreference: 'default', failIfMajorPerformanceCaveat: false}); }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     scene = new T.Scene();
     camera = new T.PerspectiveCamera(45, 1, 0.05, 3000);

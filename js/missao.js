@@ -211,7 +211,8 @@
     geo.computeVertexNormals(); return geo;
   }
   function montar3D(id) {
-    renderer = new T.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+    try { renderer = new T.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'}); }
+    catch (e) { renderer = new T.WebGLRenderer({canvas: cv, antialias: false, powerPreference: 'default', failIfMajorPerformanceCaveat: false}); }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
     scene = new T.Scene(); scene.background = new T.Color(0x03020c);
     camera = new T.PerspectiveCamera(62, 1, 0.1, 3000);

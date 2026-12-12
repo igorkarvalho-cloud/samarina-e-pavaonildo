@@ -5,8 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O Mundo Encantado da Samarina</title>
 <meta name="claude:search" content="Aplicativo educativo infantil bilíngue que mistura aprendizado e jogo: uma criança ensina um pavão amigo sobre o sistema solar, números e palavras em português e inglês. Tem mini-jogos de foguete, chuva de penas e bolhas, missão do dia, cauda de penas como progresso e área dos pais. Visual lilás com penas de pavão e botões grandes.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* fontes guardadas junto com o app (funcionam mesmo se a rede bloquear o Google Fonts) */
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/baloo-2-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
+</style>
 <style>
 /* VOICE: carinhoso, mágico, calmo — uma criança de 4 anos manda e o pavão aprende.
    IDEA: um jardim de pavão ao entardecer, cada ambiente é uma pena do leque.
@@ -1173,7 +1180,7 @@ const carregarScript = src => new Promise((ok, erro) => { if (document.querySele
 async function abrirExpedicao() {
   pararFala(); marcarTela('expedicao');
   const bt = document.getElementById('bt-exped'); if (bt) bt.classList.add('carregando');
-  try { await carregarScript('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'); await carregarScript('js/expedicao.js'); }
+  try { await carregarScript('vendor/three.min.js'); await carregarScript('js/expedicao.js'); }
   catch (e) { if (bt) bt.classList.remove('carregando'); return; }
   window.Expedicao.abrir(apiEspaco());
 }
@@ -1181,7 +1188,7 @@ const apiEspaco = () => ({C, P: () => P, salvar, falar, falarComo, pararFala, sf
   ICON_SOM: ICON.som, ICON_CASA: document.querySelector('#bt-casa svg').outerHTML});
 async function abrirMissaoEspacial(aoSair) {
   pararFala(); marcarTela('missao-espacial');
-  try { await carregarScript('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'); await carregarScript('js/missao.js'); }
+  try { await carregarScript('vendor/three.min.js'); await carregarScript('js/missao.js'); }
   catch (e) { return; }
   window.MissaoEspacial.abrir(apiEspaco(), {aoSair: typeof aoSair === 'function' ? aoSair : null});
 }
