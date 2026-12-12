@@ -281,7 +281,7 @@
   }
   function arrastarParada(nv) {
     if (!nv) return;
-    const DX = 40, DY = -70; let arr = null;
+    const DX = 22, DY = -44; let arr = null;
     nv.addEventListener('pointerdown', e => {
       if (modo !== 'foco' || camAnim) return;
       e.preventDefault(); e.stopPropagation(); try { nv.setPointerCapture(e.pointerId); } catch (_) {}

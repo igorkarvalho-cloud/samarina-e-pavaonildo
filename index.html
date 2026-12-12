@@ -754,7 +754,7 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 </style>
 <style>
 /* Viagem pelos planetas: espaço largo que rola com o foguete */
-.mundo{position:absolute;left:0;top:0;bottom:0;width:280%;will-change:transform}
+.mundo{position:absolute;left:0;top:0;bottom:0;width:175%;will-change:transform}
 .mundo .alvo-astro .fig{max-width:none}
 </style>
 <style>
@@ -1372,7 +1372,7 @@ function montarVoo(pj, aoChegar) {
   pj.querySelectorAll('.alvo-astro').forEach(b => b.onclick = () => voar(b));
   /* arrastar o foguete com o dedo: o foguete fica um pouco à frente do dedo, para o dedo não cobrir o desenho */
   let arr = null;
-  const DX = 34, DY = -84;
+  const DX = 16, DY = -46;
   /* percurso longo: quando o foguete chega perto da borda, o espaço vai andando */
   const mundo = pj.querySelector('.mundo'); let panX = 0, panRaf = 0;
   const panar = () => {
@@ -1465,12 +1465,12 @@ async function jogoViagem(abertura) {
   document.getElementById('rodadas').innerHTML = ORDEM.map(() => '<i></i>').join('');
   if (abertura) { balao(abertura); await falar(abertura); }
   balao(F.viagemIntro); await falar(F.viagemIntro);
-  /* percurso longo: o espaço tem quase 3 telas de largura e vai rolando com o foguete */
+  /* percurso um pouco maior que a tela: o espaço vai rolando com o foguete */
   const X = [11, 21, 31, 42, 54, 66, 78, 90], Y = [62, 36, 66, 34, 64, 32, 62, 38];
   pj.innerHTML = `<div class="placar">${estrelinha}<span id="placar-n">0</span></div><div class="mundo"><button class="alvo-astro sol" data-id="sol" style="left:1%;top:50%" aria-label="Sol" disabled>${FIG.sol()}</button>` +
     ORDEM.map((id, k) => `<button class="alvo-astro" data-id="${id}" style="left:${X[k]}%;top:${Y[k]}%" aria-label="${CEU[id].so}">${FIG[id]()}<span class="rot">${CEU[id].so}</span></button>`).join('') +
     `</div><div class="foguete" id="fog" style="left:4%;bottom:8%" role="img" aria-label="Foguete com o Pavãonildo">${FOGUETE}</div>`;
-  espalharEstrelas(pj, 16, [[7, 30], [16, 50], [26, 52], [36, 50], [47, 52], [60, 49], [72, 50], [84, 49], [95, 22], [14, 78], [37, 82], [58, 80], [81, 82], [26, 16], [48, 14], [70, 16]]);
+  espalharEstrelas(pj, 12, [[7, 30], [16, 50], [26, 52], [36, 50], [47, 52], [60, 49], [72, 50], [84, 49], [95, 22], [14, 78], [37, 82], [58, 80], [81, 82], [26, 16], [48, 14], [70, 16]]);
   let passo = 0, errosR = 0;
   const pedir = async () => { const t = `Leva o foguete até ${CEU[ORDEM[passo]].nome}!`; balao(t); await falar(t); };
   document.getElementById('bt-repete').onclick = () => { pararFala(); pedir(); };
