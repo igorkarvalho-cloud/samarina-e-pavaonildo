@@ -1025,8 +1025,10 @@
     while (c.estado === 'saindo' || c.estado === 'entrando') { await esperar(300); if (!cenaViva(c)) return; }
     c.amandex = true;
     const g = $('#xp-pouso .grupo-astro');
-    g.insertAdjacentHTML('beforeend', `<div class="amandex" aria-label="Amandex, a marciana"><div class="am-todo"><img class="am-p am-pe2" src="img/cena/am-perna2.webp" alt=""><img class="am-p am-pe1" src="img/cena/am-perna1.webp" alt="">
-      <div class="am-sup"><img class="am-p" src="img/cena/am-corpo.webp" alt=""><i class="am-pele"></i><i class="am-int"></i><img class="am-p am-labio" src="img/cena/am-corpo.webp" alt=""><i class="ant a1"></i><i class="ant a2"></i></div></div></div>`);
+    g.insertAdjacentHTML('beforeend', `<div class="amandex" aria-label="Amandex, a marciana"><div class="am-todo">
+      <div class="am-perna am-p2"><img class="am-p" src="img/cena/am-coxa2.webp" alt=""><div class="am-canela"><img class="am-p" src="img/cena/am-canela2.webp" alt=""></div></div>
+      <div class="am-perna am-p1"><img class="am-p" src="img/cena/am-coxa1.webp" alt=""><div class="am-canela"><img class="am-p" src="img/cena/am-canela1.webp" alt=""></div></div>
+      <div class="am-sup"><img class="am-p" src="img/cena/am-corpo.webp" alt=""><i class="am-int"></i><img class="am-p am-queixo" src="img/cena/am-corpo.webp" alt=""><i class="ant a1"></i><i class="ant a2"></i></div></div></div>`);
     const am = g.querySelector('.amandex'), nv = g.querySelector('.cena-nave');
     { const gr = g.getBoundingClientRect(), nr = nv.getBoundingClientRect(), w = am.offsetWidth;
       am.style.right = 'auto'; am.style.left = Math.min(gr.width - w * 0.92, nr.right - gr.left - nr.width * 0.06) + 'px'; }

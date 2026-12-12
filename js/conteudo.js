@@ -53,6 +53,13 @@
     urano: {nome: 'Urano', so: 'Urano', livro: 'Esse é Urano. Ele é azul-clarinho e gira deitado, de lado!'},
     netuno: {nome: 'Netuno', so: 'Netuno', livro: 'Esse é Netuno, azul-escuro. É o planeta mais longe do Sol.'}
   };
+  /* falar o nome do astro duas vezes, para a criança aprender qual é qual */
+  const ehPlaneta = id => ['mercurio','venus','terra','marte','jupiter','saturno','urano','netuno'].includes(id);
+  const nomeAstro = id => { const c = CEU[id]; const so = c.so;
+    if (id === 'sol') return 'Esse é o Sol! Sol!';
+    if (id === 'lua') return 'Essa é a Lua! Lua!';
+    if (id === 'estrela') return 'Essa é uma estrela! Estrela!';
+    return `Esse é o planeta ${so}! ${so}!`; };
   /* lições do Livro Mágico que não são um astro só: ensinam o que as perguntas de curiosidade cobram */
   const LICOES = {
     sistema: {livro: 'O nosso sistema solar tem o Sol no meio e oito planetas dando voltas em volta dele.'},
@@ -282,5 +289,5 @@
     idio: {nome: 'Jardim dos idiomas', ola: 'Jardim dos idiomas! Me ensina a falar em português e em inglês?'}
   };
 
-  W.CONTEUDO = {SAM, ET, chegamos, MISSAO, LICOES, FIG_LICAO, EXPED, FIG, cor, pena, estrelinha, grupo, NUM_PT, NUM_EN, CEU, PLANETAS, PALAVRAS, CORES, sorte, mistura, outros, GERA, JOGO, F, AMB, PT, EN, Cap};
+  W.CONTEUDO = {nomeAstro, ehPlaneta, SAM, ET, chegamos, MISSAO, LICOES, FIG_LICAO, EXPED, FIG, cor, pena, estrelinha, grupo, NUM_PT, NUM_EN, CEU, PLANETAS, PALAVRAS, CORES, sorte, mistura, outros, GERA, JOGO, F, AMB, PT, EN, Cap};
 })(typeof window !== 'undefined' ? window : globalThis);
