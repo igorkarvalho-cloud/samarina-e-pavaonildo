@@ -89,8 +89,7 @@
         <p class="mj-destino">${C.CEU[id].so}</p>
       </div>
       <div class="mj-fala" id="mj-fala"><img src="img/pav-astronauta.webp" alt=""><p></p></div>
-      <div class="mj-setas mj-esq"><button data-d="esquerda" aria-label="Esquerda">◀</button><button data-d="direita" aria-label="Direita">▶</button></div>
-      <div class="mj-setas mj-dir"><button data-d="cima" aria-label="Cima">▲</button><button data-d="baixo" aria-label="Baixo">▼</button></div>
+      <div class="mj-setas mj-cruz"><button class="c-cima" data-d="cima" aria-label="Cima">▲</button><button class="c-esq" data-d="esquerda" aria-label="Esquerda">◀</button><span class="c-meio" aria-hidden="true"></span><button class="c-dir" data-d="direita" aria-label="Direita">▶</button><button class="c-baixo" data-d="baixo" aria-label="Baixo">▼</button></div>
       <div class="mj-pausado" id="mj-pausado" hidden><button class="xp-bt xp-pousar" id="mj-continuar">▶ Continuar</button><button class="xp-bt" id="mj-sair">Voltar ao mapa</button></div>`;
     cv = $('#mj-cv');
     $('#mj-mapa').onclick = mapaMissoes;

@@ -757,6 +757,13 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .mundo{position:absolute;left:0;top:0;bottom:0;width:280%;will-change:transform}
 .mundo .alvo-astro .fig{max-width:none}
 </style>
+<style>
+/* Missão espacial: as quatro setas juntas, em cruz, no lado direito */
+.mj-setas.mj-cruz{right:max(3vw,14px);left:auto;display:grid;grid-template-columns:repeat(3,var(--b));grid-template-rows:repeat(3,var(--b));gap:6px;--b:clamp(64px,9.5vw,88px)}
+.mj-cruz button{width:var(--b)!important;height:var(--b)!important;border-radius:22px;font-size:clamp(26px,4.2vw,36px)}
+.mj-cruz .c-cima{grid-area:1/2}.mj-cruz .c-esq{grid-area:2/1}.mj-cruz .c-dir{grid-area:2/3}.mj-cruz .c-baixo{grid-area:3/2}
+.mj-cruz .c-meio{grid-area:2/2;border-radius:50%;margin:22%;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
+</style>
 <main id="app" aria-live="polite"></main>
 
 <style>
