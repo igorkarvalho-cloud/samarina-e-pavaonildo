@@ -971,12 +971,20 @@
     while (c.estado === 'saindo' || c.estado === 'entrando') { await esperar(300); if (!cenaViva(c)) return; }
     c.amandex = true;
     const g = $('#xp-pouso .grupo-astro');
-    g.insertAdjacentHTML('beforeend', `<div class="amandex" aria-label="Amandex, a marciana"><img src="img/cena/amandex.webp" alt=""><i class="ant a1"></i><i class="ant a2"></i><i class="boca"></i></div>`);
+    g.insertAdjacentHTML('beforeend', `<div class="amandex" aria-label="Amandex, a marciana"><div class="am-todo"><img class="am-p am-pe2" src="img/cena/am-perna2.webp" alt=""><img class="am-p am-pe1" src="img/cena/am-perna1.webp" alt="">
+      <div class="am-sup"><img class="am-p" src="img/cena/am-corpo.webp" alt=""><i class="am-pele"></i><i class="am-int"></i><img class="am-p am-labio" src="img/cena/am-corpo.webp" alt=""><i class="ant a1"></i><i class="ant a2"></i></div></div></div>`);
     const am = g.querySelector('.amandex'), nv = g.querySelector('.cena-nave');
     { const gr = g.getBoundingClientRect(), nr = nv.getBoundingClientRect(), w = am.offsetWidth;
       am.style.right = 'auto'; am.style.left = Math.min(gr.width - w * 0.92, nr.right - gr.left - nr.width * 0.06) + 'px'; }
     am.classList.add('anda'); api.sfx('whoosh');
-    await am.animate([{transform: 'translateX(70vw)'}, {transform: 'none'}], {duration: 2600, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards'}).finished.catch(() => {});
+    /* ela vem andando de longe; a cada passo sobe uma poeirinha do chão de Marte */
+    const pz = $('#xp-pouso'), poeira = setInterval(() => {
+      if (!am.isConnected || !am.classList.contains('anda')) return clearInterval(poeira);
+      const r = am.getBoundingClientRect(), rp = pz.getBoundingClientRect();
+      for (let i = 0; i < 3; i++) { const f = document.createElement('i'); f.className = 'fumo'; const s2 = r.width * (0.18 + Math.random() * 0.14); f.style.cssText = `left:${r.left - rp.left + r.width * (0.3 + Math.random() * 0.4)}px;top:${r.bottom - rp.top - 6}px;width:${s2}px;height:${s2}px;--c:210,130,90;--dx:${20 + Math.random() * 40}px;--dy:${-10 - Math.random() * 20}px;--t:1.1s`; pz.appendChild(f); setTimeout(() => f.remove(), 1300); }
+    }, 550);
+    await am.animate([{transform: 'translateX(62vw)'}, {transform: 'none'}], {duration: 3600, easing: 'cubic-bezier(.25,.4,.45,1)', fill: 'forwards'}).finished.catch(() => {});
+    clearInterval(poeira);
     if (!cenaViva(c)) return;
     am.classList.remove('anda'); am.classList.add('encosta');
     await esperar(450); api.sfx('pop'); const nave = g.querySelector('.cena-nave'); nave.classList.add('balanca');
