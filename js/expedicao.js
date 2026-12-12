@@ -198,6 +198,7 @@
     if (modo === 'mapa') { tempo += dt; posicionar(tempo); }
     for (const id of ORDEM) { const o = objs[id]; if (!(modo === 'foco' && foco === id)) o.malha.rotation.y += dt * (id === 'sol' ? 0.05 : 0.18); }
     if (objs.nuvens) objs.nuvens.rotation.y += dt * 0.02;
+    for (const id of ORDEM) { const o = objs[id]; const alvo = (modo === 'mapa' || (modo === 'voando' && !foco)) ? (id === 'sol' ? 1.25 : id === 'lua' ? 1 : 1.9) : 1; const sc = o.grupo.scale.x + (alvo - o.grupo.scale.x) * Math.min(1, dt * 4); o.grupo.scale.setScalar(sc); }
     if (camAnim) {
       camAnim.t += dtReal / camAnim.dur; const k = suave(Math.min(camAnim.t, 1));
       camera.position.lerpVectors(camAnim.de, camAnim.para.pos, k);
@@ -214,7 +215,7 @@
     const mostrar = modo === 'mapa' && !camAnim;
     for (const id of ORDEM) {
       const r = rotulos[id]; if (!mostrar || id === 'lua') { r.style.opacity = 0; continue; }
-      const v = mundoPos(id); v.y -= objs[id].d.r * 1.25; v.project(camera);
+      const v = mundoPos(id); v.y -= objs[id].d.r * 1.25 * objs[id].grupo.scale.x; v.project(camera);
       r.style.opacity = 1; r.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px,${(-v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,0)`;
     }
     if (modo === 'voo' && voo) { atualizarVoo(dtReal); renderer.render(voo.cena, voo.cam); }
@@ -250,7 +251,19 @@
   const dist2 = () => { const [a, b] = [...ptrs.values()]; return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 1; };
   const limitarDist = d => { const r = objs[foco].d.r; const min = foco === 'saturno' ? r * 3 : r * 1.7, max = r * 12; return Math.min(max, Math.max(min, d)); };
   function tocar(e) {
-    if (camAnim || modo !== 'mapa') return;
+    if (camAnim) return;
+    if (modo === 'foco' && foco) {
+      /* no planeta em foco, um toque nele faz a nave descer para a atmosfera */
+      const r0 = cv.getBoundingClientRect(), ray0 = new T.Raycaster();
+      ray0.setFromCamera(new T.Vector2((e.clientX - r0.left) / r0.width * 2 - 1, -(e.clientY - r0.top) / r0.height * 2 + 1), camera);
+      if (ray0.intersectObject(objs[foco].grupo, true).length) {
+        const nv = raiz.querySelector('.nave.parada');
+        if (nv) { const b = nv.getBoundingClientRect(); nv.style.animation = 'none'; nv.style.transition = 'transform .7s cubic-bezier(.5,0,.8,.4), opacity .7s'; nv.style.transform = `translate(${e.clientX - b.left - b.width / 2}px,${e.clientY - b.top - b.height / 2}px) scale(.25)`; nv.style.opacity = '0'; }
+        api.sfx('whoosh'); modo = 'descendo'; setTimeout(() => { modo = 'foco'; visitar(); }, 700);
+      }
+      return;
+    }
+    if (modo !== 'mapa') return;
     const r = cv.getBoundingClientRect();
     const m = new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     const ray = new T.Raycaster(); ray.setFromCamera(m, camera);
@@ -286,7 +299,7 @@
   }
   function telaDe(id) {
     const c = mundoPos(id), v = c.clone().project(camera);
-    const dir = new T.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).multiplyScalar(objs[id].d.r);
+    const dir = new T.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).multiplyScalar(objs[id].d.r * objs[id].grupo.scale.x);
     const b = c.clone().add(dir).project(camera);
     const x = (v.x * 0.5 + 0.5) * innerWidth, y = (-v.y * 0.5 + 0.5) * innerHeight;
     return {x, y, r: Math.hypot((b.x - v.x) * 0.5 * innerWidth, (b.y - v.y) * 0.5 * innerHeight)};
@@ -458,6 +471,7 @@
       if (o.position.x < -1500) o.position.x += 3000;
       if (o.geometry && o.geometry.type === 'TorusGeometry') o.material.opacity = 0.55 + 0.35 * Math.sin(v.t * 1.5 + o.position.z);
     }
+    posNaveVoo(dt);
     v.cam.position.y = 46 + Math.sin(v.t * 0.6) * 2;
     v.cam.rotation.z = Math.sin(v.t * 0.4) * 0.015;
   }
@@ -466,7 +480,7 @@
     api.pararFala(); limparNave(); modo = 'voo'; api.sfx('whoosh');
     voo = criarVoo(id); voo.cam.aspect = innerWidth / innerHeight; voo.cam.updateProjectionMatrix();
     const pz = $('#xp-pouso'); pz.hidden = false; pz.className = 'xp-pouso tipo-voo em-' + id;
-    pz.innerHTML = `<div class="voo-nave">${naveHTML('voando-ar', id === 'terra')}</div><canvas class="part"></canvas><div class="clarao"></div><button class="toque-extra" data-extra aria-label="Curiosidade" style="left:0;top:12%;width:100%;height:30%"></button>`;
+    pz.innerHTML = `<div class="voo-nave"><div class="vn-sacode">${naveHTML('voando-ar', id === 'terra')}${id === 'terra' ? '' : '<img class="vn-sam" src="img/nave-sam.webp" alt=""><img class="vn-pav" src="img/nave-pav.webp" alt="">'}</div></div><canvas class="part"></canvas><div class="clarao"></div>`;
     const pousa = info.pousa;
     $('#xp-baixo').innerHTML = `<div class="xp-painel xp-foco"><div class="xp-acoes">
       <button class="xp-bt" id="xp-rep2">${api.ICON_SOM}<span>Repetir</span></button>
@@ -476,7 +490,6 @@
     $('#xp-rep2').onclick = () => falar(fala);
     $('#xp-decolar').onclick = () => { const quente = $('#xp-pouso').classList.contains('quente'); sairVoo(); decolar(); if (quente) setTimeout(() => falar(C.EXPED.alivio), 1300); };
     if (pousa) $('#xp-descer').onclick = () => { sairVoo(); pousar(); };
-    pz.querySelector('[data-extra]').onclick = () => falar(info.extra);
     arrastarNaveVoo(pz.querySelector('.voo-nave'));
     const parts = {brasas: {tipo: 'sol'}, poeira: {vento: 'rgba(210,130,90,.55)'}, neve: {neve: true}, vento: {vento: 'rgba(210,230,255,.75)', neve: true}};
     iniciarParticulas(pz, {...(parts[voo.V.part] || {}), raios: voo.V.raios, tipo: voo.V.part === 'brasas' ? 'sol' : 'voo'});
@@ -511,18 +524,17 @@
     const cv2 = pz.querySelector('.desvio-cv'), g = cv2.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
     const tam = () => { cv2.width = innerWidth * dpr; cv2.height = innerHeight * dpr; }; tam();
     desvio = {id, pz, cv: cv2, g, dpr, obs: [], t: 0, prox: 2.2, dur: 28, batidas: 0, desvios: 0, invul: 0, ultimo: performance.now(), raf: 0, fim: false, vel: 0.26};
-    const teclas = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]};
-    desvio.tecla = e => { const k = teclas[e.key]; if (k) { e.preventDefault(); naveVooMover(k[0] * 40, k[1] * 40); } };
-    addEventListener('keydown', desvio.tecla);
+    desvio.tecla = e => { if (e.key.startsWith('Arrow') && naveVoo) { e.preventDefault(); naveVoo.teclas[e.key] = e.type === 'keydown'; } };
+    addEventListener('keydown', desvio.tecla); addEventListener('keyup', desvio.tecla);
     desvio.raf = requestAnimationFrame(passoDesvio);
   }
-  function pararDesvio() { if (!desvio) return; cancelAnimationFrame(desvio.raf); removeEventListener('keydown', desvio.tecla); desvio = null; }
+  function pararDesvio() { if (!desvio) return; cancelAnimationFrame(desvio.raf); removeEventListener('keydown', desvio.tecla); removeEventListener('keyup', desvio.tecla); desvio = null; }
   function criarObst() {
     const D = desvio, tipos = OBST[D.id], tipo = tipos[Math.floor(Math.random() * tipos.length)];
-    const nv = D.pz.querySelector('.voo-nave img').getBoundingClientRect();
+    const nv = D.pz.querySelector('.voo-nave .nave img').getBoundingClientRect();
     const alvoY = Math.random() < 0.55 ? nv.top + nv.height / 2 + (Math.random() - 0.5) * nv.height : innerHeight * (0.18 + Math.random() * 0.6);
-    const s = Math.min(innerWidth, innerHeight) * (tipo === 'tempestade' || tipo === 'vortice' || tipo === 'redemoinho' ? 0.16 : tipo === 'balao' ? 0.13 : 0.1) * (0.85 + Math.random() * 0.35);
-    D.obs.push({tipo, x: innerWidth + s, y: Math.max(innerHeight * 0.14, Math.min(innerHeight * 0.82, alvoY)), s, vx: (D.vel + Math.random() * 0.08) * innerWidth * (tipo === 'meteoro' || tipo === 'raio' ? 1.35 : 1), vy: tipo === 'meteoro' ? innerHeight * 0.05 : tipo === 'cristal' || tipo === 'granizo' ? innerHeight * 0.03 : 0, rot: Math.random() * 6, fase: Math.random() * 6});
+    const s = Math.min(innerWidth, innerHeight) * (tipo === 'tempestade' || tipo === 'vortice' || tipo === 'redemoinho' ? 0.2 : tipo === 'balao' ? 0.16 : tipo === 'passaro' ? 0.12 : 0.12) * (0.85 + Math.random() * 0.4);
+    D.obs.push({tipo, v: Math.floor(Math.random() * 3), x: innerWidth + s, y: Math.max(innerHeight * 0.14, Math.min(innerHeight * 0.82, alvoY)), s, vx: (D.vel + Math.random() * 0.08) * innerWidth * (tipo === 'meteoro' || tipo === 'raio' ? 1.35 : 1), vy: tipo === 'meteoro' ? innerHeight * 0.05 : tipo === 'cristal' || tipo === 'granizo' ? innerHeight * 0.03 : 0, rot: Math.random() * 6, fase: Math.random() * 6});
   }
   function passoDesvio(agora) {
     const D = desvio; if (!D) return;
@@ -537,21 +549,24 @@
     D.prox -= dt;
     if (D.prox <= 0 && prog < 0.92) { criarObst(); D.prox = 1.6 - Math.min(0.7, D.t * 0.02) + Math.random() * 0.6; }
     const g = D.g, k = D.dpr; g.clearRect(0, 0, D.cv.width, D.cv.height);
-    const img = D.pz.querySelector('.voo-nave img'); const r = img && img.getBoundingClientRect();
-    const cx = r ? r.left + r.width / 2 : 0, cy = r ? r.top + r.height * 0.55 : 0, rx = r ? r.width * 0.42 : 0, ry = r ? r.height * 0.28 : 0;
+    const img = D.pz.querySelector('.voo-nave .nave img'); const r = img && img.getBoundingClientRect();
+    const cx = r ? r.left + r.width * 0.55 : 0, cy = r ? r.top + r.height * 0.55 : 0, rx = r ? r.width * 0.4 : 0, ry = r ? r.height * 0.3 : 0;
     for (let i = D.obs.length - 1; i >= 0; i--) {
       const o = D.obs[i];
       o.x -= o.vx * dt; o.y += o.vy * dt; o.rot += dt * 2; o.fase += dt * 8;
       desenharObst(g, o, k);
-      if (!o.bateu && r && D.invul <= 0) { const nx = (o.x - cx) / (rx + o.s * 0.4), ny = (o.y - cy) / (ry + o.s * 0.4); if (nx * nx + ny * ny < 1) bateuVoo(o); }
+      if (!o.bateu && r && D.invul <= 0) { const nx = (o.x - cx) / (rx + o.s * 0.4), ny = (o.y - cy) / (ry + o.s * 0.4); if (nx * nx + ny * ny < 1) bateuVoo(o, cx, cy); }
       if (!o.passou && o.x < cx - rx) { o.passou = true; if (!o.bateu) { D.desvios++; if (D.desvios === 6 || D.desvios === 16) falar(C.MISSAO.bem); } }
       if (o.x < -o.s * 2) D.obs.splice(i, 1);
     }
+    if (D.faiscas) for (let i = D.faiscas.length - 1; i >= 0; i--) { const f = D.faiscas[i]; f.t -= dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.t <= 0) { D.faiscas.splice(i, 1); continue; } g.fillStyle = `rgba(255,${200 + Math.round(f.t * 90)},120,${f.t / 0.6})`; g.beginPath(); g.arc(f.x * k, f.y * k, (2 + f.t * 6) * k, 0, 7); g.fill(); }
     if (prog >= 1 && !D.fim) atravessou();
   }
-  function bateuVoo(o) {
+  function bateuVoo(o, cx, cy) {
     const D = desvio; o.bateu = true; D.batidas++; D.invul = 1.2; D.vel = Math.max(0.2, D.vel - 0.04);
-    const nv = D.pz.querySelector('.voo-nave'); nv.classList.remove('escudo-on'); void nv.offsetWidth; nv.classList.add('escudo-on');
+    o.vx = -o.vx * 0.6; o.vy = (o.y < cy ? -1 : 1) * innerHeight * 0.5;
+    const nv = D.pz.querySelector('.voo-nave'); ['escudo-on', 'chacoalha'].forEach(c => nv.classList.remove(c)); void nv.offsetWidth; nv.classList.add('escudo-on', 'chacoalha');
+    for (let i = 0; i < 16; i++) { const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 260; D.faiscas = D.faiscas || []; D.faiscas.push({x: (o.x + cx) / 2, y: (o.y + cy) / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0.6}); }
     D.pz.classList.remove('tremeu'); void D.pz.offsetWidth; D.pz.classList.add('tremeu');
     api.sfx('pop');
     if (D.batidas === 1 || D.batidas % 4 === 0) falar(C.MISSAO.escudo);
@@ -565,35 +580,171 @@
     if (C.EXPED.astros[D.id].pousa) { pararDesvio(); sairVoo(); pousar(); }
   }
   function naveVooMover(dx, dy) { const el = $('#xp-pouso .voo-nave'); if (el && el._mover) el._mover(dx, dy); }
-  function desenharObst(g, o, k) {
-    const x = o.x * k, y = o.y * k, s = o.s * k;
-    g.save(); g.translate(x, y); g.shadowColor = 'rgba(255,255,255,.55)'; g.shadowBlur = 10 * k;
-    const brilho = (cor, rr) => { const gr = g.createRadialGradient(0, 0, 0, 0, 0, rr); gr.addColorStop(0, cor); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rr, 0, 7); g.fill(); };
-    const rocha = (c1, c2) => { g.rotate(o.rot); const gr = g.createRadialGradient(-s * 0.15, -s * 0.15, s * 0.05, 0, 0, s * 0.5); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, rr = s * (0.38 + 0.12 * Math.sin(i * 2.7 + o.s)); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); };
-    switch (o.tipo) {
-      case 'passaro': { const asa = Math.sin(o.fase) * s * 0.35; g.strokeStyle = '#2b2b3a'; g.lineWidth = s * 0.09; g.lineCap = 'round'; g.beginPath(); g.moveTo(-s * 0.5, -asa); g.quadraticCurveTo(-s * 0.2, -s * 0.1, 0, 0); g.quadraticCurveTo(s * 0.2, -s * 0.1, s * 0.5, -asa); g.stroke(); break; }
-      case 'balao': { g.fillStyle = '#e5484d'; g.beginPath(); g.ellipse(0, -s * 0.2, s * 0.42, s * 0.5, 0, 0, 7); g.fill(); g.fillStyle = '#F7CF55'; g.fillRect(-s * 0.42, -s * 0.25, s * 0.84, s * 0.12); g.strokeStyle = '#6b4a2a'; g.lineWidth = s * 0.03; g.beginPath(); g.moveTo(-s * 0.2, s * 0.25); g.lineTo(-s * 0.12, s * 0.45); g.moveTo(s * 0.2, s * 0.25); g.lineTo(s * 0.12, s * 0.45); g.stroke(); g.fillStyle = '#8a5a33'; g.fillRect(-s * 0.13, s * 0.45, s * 0.26, s * 0.18); break; }
-      case 'tempestade': { g.fillStyle = '#4a4f63'; for (const [dx, dy, rr] of [[-0.3, 0.05, 0.3], [0, -0.12, 0.38], [0.32, 0.04, 0.3], [0.05, 0.12, 0.32]]) { g.beginPath(); g.arc(dx * s, dy * s, rr * s, 0, 7); g.fill(); } if (Math.sin(o.fase * 0.7) > 0.3) { g.strokeStyle = '#ffe27a'; g.lineWidth = s * 0.06; g.beginPath(); g.moveTo(0, s * 0.3); g.lineTo(-s * 0.1, s * 0.55); g.lineTo(s * 0.05, s * 0.55); g.lineTo(-s * 0.08, s * 0.85); g.stroke(); } break; }
-      case 'redemoinho': case 'vortice': { g.rotate(o.rot * 1.5); const cor = o.tipo === 'redemoinho' ? 'rgba(200,110,70,' : 'rgba(255,255,255,'; for (let i = 0; i < 4; i++) { g.strokeStyle = cor + (0.7 - i * 0.12) + ')'; g.lineWidth = s * 0.07; g.beginPath(); g.arc(0, 0, s * (0.12 + i * 0.11), i, i + 4.2); g.stroke(); } break; }
-      case 'rocha': rocha('#b8583a', '#5e2414'); break;
-      case 'brasa': brilho('rgba(255,140,40,.7)', s * 0.8); rocha('#ffb03a', '#8a2a08'); break;
-      case 'meteoro': { g.save(); g.rotate(-0.25); const gr = g.createLinearGradient(0, 0, s * 2.2, 0); gr.addColorStop(0, 'rgba(255,200,120,.8)'); gr.addColorStop(1, 'rgba(255,120,60,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, -s * 0.25); g.lineTo(s * 2.2, 0); g.lineTo(0, s * 0.25); g.fill(); g.restore(); rocha('#9d9488', '#4a443e'); break; }
-      case 'raio': { brilho('rgba(255,240,150,.5)', s * 0.9); g.strokeStyle = '#fff6b0'; g.lineWidth = s * 0.12; g.lineJoin = 'round'; g.beginPath(); g.moveTo(s * 0.1, -s * 0.6); g.lineTo(-s * 0.15, 0); g.lineTo(s * 0.1, 0); g.lineTo(-s * 0.1, s * 0.6); g.stroke(); break; }
-      case 'granizo': case 'gelo': rocha('#f2fbff', '#8fb8d0'); break;
-      case 'cristal': { g.rotate(o.rot); g.strokeStyle = '#eaf8ff'; g.lineWidth = s * 0.07; g.lineCap = 'round'; for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, s * 0.45); g.moveTo(0, s * 0.28); g.lineTo(s * 0.12, s * 0.38); g.moveTo(0, s * 0.28); g.lineTo(-s * 0.12, s * 0.38); g.stroke(); } break; }
+  /* obstáculos desenhados uma vez em alta definição (com sombra, brilho e textura) e reaproveitados */
+  const SPR = {};
+  function rnd(seed) { let s = seed * 9301 + 49297; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); }
+  function tela(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+  function spriteRocha(seed, c1, c2, c3, opc = {}) {
+    const N = 256, [c, g] = tela(N, N), r = rnd(seed), R = N * 0.4;
+    const pts = []; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; pts.push([N / 2 + Math.cos(a) * R * (0.78 + r() * 0.24), N / 2 + Math.sin(a) * R * (0.78 + r() * 0.24)]); }
+    const forma = () => { g.beginPath(); pts.forEach(([x, y], i) => { const [nx, ny] = pts[(i + 1) % pts.length]; const mx = (x + nx) / 2, my = (y + ny) / 2; i ? g.quadraticCurveTo(x, y, mx, my) : g.moveTo(mx, my); }); g.closePath(); };
+    if (opc.brilho) { const gb = g.createRadialGradient(N / 2, N / 2, R * 0.6, N / 2, N / 2, N / 2); gb.addColorStop(0, opc.brilho); gb.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gb; g.fillRect(0, 0, N, N); }
+    g.save(); forma(); g.clip();
+    const gr = g.createRadialGradient(N * 0.38, N * 0.34, R * 0.1, N / 2, N / 2, R * 1.1); gr.addColorStop(0, c1); gr.addColorStop(0.55, c2); gr.addColorStop(1, c3);
+    g.fillStyle = gr; g.fillRect(0, 0, N, N);
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '0,0,0'},${0.05 + r() * 0.08})`; g.beginPath(); g.arc(N * 0.15 + r() * N * 0.7, N * 0.15 + r() * N * 0.7, 1 + r() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < (opc.crateras ?? 6); i++) {
+      const x = N * 0.28 + r() * N * 0.44, y = N * 0.28 + r() * N * 0.44, rr = 6 + r() * 16;
+      const gc = g.createRadialGradient(x - rr * 0.25, y - rr * 0.25, 0, x, y, rr); gc.addColorStop(0, 'rgba(0,0,0,.35)'); gc.addColorStop(0.75, 'rgba(0,0,0,.15)'); gc.addColorStop(0.86, 'rgba(255,255,255,.22)'); gc.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gc; g.beginPath(); g.ellipse(x, y, rr, rr * 0.8, r(), 0, 7); g.fill();
     }
+    if (opc.rachaduras) { g.strokeStyle = opc.rachaduras; g.lineWidth = 3; g.shadowColor = opc.rachaduras; g.shadowBlur = 10; for (let i = 0; i < 5; i++) { g.beginPath(); let x = N / 2 + (r() - 0.5) * R, y = N / 2 + (r() - 0.5) * R; g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (r() - 0.5) * 40; y += (r() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); } g.shadowBlur = 0; }
+    const sombra = g.createLinearGradient(N * 0.3, N * 0.3, N * 0.85, N * 0.85); sombra.addColorStop(0, 'rgba(0,0,0,0)'); sombra.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = sombra; g.fillRect(0, 0, N, N);
+    g.restore();
+    g.save(); forma(); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.35)'; g.setLineDash([60, 400]); g.lineDashOffset = 10; g.stroke(); g.restore();
+    return c;
+  }
+  function spriteGelo(seed) {
+    const N = 256, [c, g] = tela(N, N), r = rnd(seed), R = N * 0.38, n = 7, pts = [];
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + r() * 0.3; pts.push([N / 2 + Math.cos(a) * R * (0.75 + r() * 0.3), N / 2 + Math.sin(a) * R * (0.75 + r() * 0.3)]); }
+    const gb = g.createRadialGradient(N / 2, N / 2, R * 0.5, N / 2, N / 2, N / 2); gb.addColorStop(0, 'rgba(160,230,255,.45)'); gb.addColorStop(1, 'rgba(160,230,255,0)'); g.fillStyle = gb; g.fillRect(0, 0, N, N);
+    pts.forEach(([x, y], i) => { const [nx, ny] = pts[(i + 1) % n]; const l = 0.55 + 0.45 * Math.cos(i * 1.7 + 1); g.fillStyle = `rgb(${Math.round(170 + l * 85)},${Math.round(215 + l * 40)},255)`; g.beginPath(); g.moveTo(N / 2 + (r() - 0.5) * 18, N / 2 + (r() - 0.5) * 18); g.lineTo(x, y); g.lineTo(nx, ny); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.stroke(); });
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(N * 0.42, N * 0.38, 14, 7, -0.6, 0, 7); g.fill();
+    return c;
+  }
+  function spriteCristal() {
+    const N = 256, [c, g] = tela(N, N);
+    g.translate(N / 2, N / 2); g.shadowColor = '#bfefff'; g.shadowBlur = 16; g.lineCap = 'round';
+    for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); const gr = g.createLinearGradient(0, 0, 0, N * 0.44); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#9fdcff'); g.strokeStyle = gr; g.lineWidth = 10; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, N * 0.42); g.stroke(); g.lineWidth = 7; for (const k of [0.2, 0.3]) { g.beginPath(); g.moveTo(0, N * k); g.lineTo(N * 0.09, N * (k + 0.08)); g.moveTo(0, N * k); g.lineTo(-N * 0.09, N * (k + 0.08)); g.stroke(); } }
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fill();
+    return c;
+  }
+  function spriteRaio() {
+    const W = 200, H = 320, [c, g] = tela(W, H);
+    const gb = g.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W / 2); gb.addColorStop(0, 'rgba(255,245,180,.55)'); gb.addColorStop(1, 'rgba(255,245,180,0)'); g.fillStyle = gb; g.fillRect(0, 0, W, H);
+    g.shadowColor = '#fff6b0'; g.shadowBlur = 24; g.fillStyle = '#fffbe0'; g.strokeStyle = '#f7c948'; g.lineWidth = 5; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(118, 18); g.lineTo(62, 150); g.lineTo(104, 150); g.lineTo(70, 302); g.lineTo(150, 128); g.lineTo(108, 128); g.lineTo(148, 18); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 4; g.strokeStyle = '#fff6b0'; g.beginPath(); g.moveTo(80, 200); g.lineTo(40, 230); g.lineTo(50, 260); g.stroke();
+    return c;
+  }
+  function spriteNuvemTempestade(seed) {
+    const W = 320, H = 240, [c, g] = tela(W, H), r = rnd(seed);
+    const bolas = []; for (let i = 0; i < 9; i++) bolas.push([60 + r() * 200, 80 + r() * 50, 38 + r() * 34]);
+    for (const [x, y, rr] of bolas) { const gr = g.createRadialGradient(x - rr * 0.3, y - rr * 0.5, rr * 0.1, x, y, rr); gr.addColorStop(0, '#9aa0b8'); gr.addColorStop(0.6, '#5a6078'); gr.addColorStop(1, '#3a3e52'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(30,32,48,.55)'; g.beginPath(); g.ellipse(W / 2, 140, 130, 26, 0, 0, 7); g.fill();
+    g.shadowColor = '#fff6b0'; g.shadowBlur = 18; g.strokeStyle = '#fff3a0'; g.lineWidth = 7; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(160, 150); g.lineTo(140, 190); g.lineTo(166, 190); g.lineTo(146, 236); g.stroke();
+    return c;
+  }
+  function spriteVortice(cor1, cor2) {
+    const N = 300, [c, g] = tela(N, N);
+    g.translate(N / 2, N / 2);
+    const gb = g.createRadialGradient(0, 0, 0, 0, 0, N / 2); gb.addColorStop(0, cor1); gb.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gb; g.beginPath(); g.arc(0, 0, N / 2, 0, 7); g.fill();
+    for (let b = 0; b < 3; b++) { g.rotate(Math.PI * 2 / 3); for (let i = 0; i < 60; i++) { const t = i / 60, a = t * 5.5, rr = 12 + t * N * 0.42; g.fillStyle = cor2.replace('A', (0.8 * (1 - t)).toFixed(2)); g.beginPath(); g.arc(Math.cos(a) * rr, Math.sin(a) * rr, 3 + t * 16, 0, 7); g.fill(); } }
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(0, 0, 10, 0, 7); g.fill();
+    return c;
+  }
+  function spriteRedemoinho() {
+    const W = 220, H = 320, [c, g] = tela(W, H);
+    for (let i = 0; i < 26; i++) { const t = i / 26, y = 20 + t * 280, w = 100 - t * 80, alt = 9 + (1 - t) * 6; g.fillStyle = `rgba(${170 + Math.round(t * 40)},${95 + Math.round(t * 30)},${60 + Math.round(t * 20)},${0.35 + t * 0.35})`; g.beginPath(); g.ellipse(W / 2 + Math.sin(t * 9) * 10, y, w, alt, 0, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(255,220,190,.5)'; g.lineWidth = 3; for (let i = 0; i < 9; i++) { const y = 40 + i * 30, w = 90 - i * 8; g.beginPath(); g.ellipse(W / 2, y, w, 8, 0, 0.2, 2.8); g.stroke(); }
+    return c;
+  }
+  function spritePassaro(fase) {
+    const W = 240, H = 160, [c, g] = tela(W, H), asa = fase ? -38 : 34;
+    g.translate(W / 2, H / 2); g.fillStyle = '#2f3a4f';
+    g.beginPath(); g.moveTo(-10, 0); g.quadraticCurveTo(-60, asa - 10, -112, asa); g.quadraticCurveTo(-60, asa * 0.4 + 10, -6, 12); g.fill();
+    g.beginPath(); g.moveTo(10, 0); g.quadraticCurveTo(60, asa - 10, 112, asa); g.quadraticCurveTo(60, asa * 0.4 + 10, 6, 12); g.fill();
+    const gb = g.createLinearGradient(0, -14, 0, 18); gb.addColorStop(0, '#4b5a78'); gb.addColorStop(1, '#e8eef6'); g.fillStyle = gb;
+    g.beginPath(); g.ellipse(0, 6, 34, 14, 0, 0, 7); g.fill();
+    g.beginPath(); g.arc(-30, 0, 12, 0, 7); g.fill(); g.fillStyle = '#f7b733'; g.beginPath(); g.moveTo(-41, -2); g.lineTo(-56, 2); g.lineTo(-41, 5); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.arc(-33, -3, 2.6, 0, 7); g.fill();
+    g.fillStyle = '#2f3a4f'; g.beginPath(); g.moveTo(30, 4); g.lineTo(56, -6); g.lineTo(56, 18); g.fill();
+    return c;
+  }
+  function spriteBalao(seed) {
+    const W = 220, H = 300, [c, g] = tela(W, H), r = rnd(seed), cores = [['#e5484d', '#F7CF55'], ['#40C9C6', '#8652C7'], ['#ff8a3d', '#2f6fd6']][Math.floor(r() * 3)];
+    g.save(); g.beginPath(); g.moveTo(W / 2, 220); g.bezierCurveTo(10, 170, 0, 20, W / 2, 14); g.bezierCurveTo(W, 20, W - 10, 170, W / 2, 220); g.clip();
+    for (let i = 0; i < 8; i++) { g.fillStyle = cores[i % 2]; g.fillRect(i * W / 8, 0, W / 8 + 1, 230); }
+    const gs = g.createRadialGradient(W * 0.36, 70, 10, W / 2, 110, 140); gs.addColorStop(0, 'rgba(255,255,255,.45)'); gs.addColorStop(0.5, 'rgba(255,255,255,0)'); gs.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = gs; g.fillRect(0, 0, W, 230);
+    g.restore();
+    g.strokeStyle = '#6b4a2a'; g.lineWidth = 3; g.beginPath(); g.moveTo(W / 2 - 22, 216); g.lineTo(W / 2 - 18, 256); g.moveTo(W / 2 + 22, 216); g.lineTo(W / 2 + 18, 256); g.stroke();
+    const gc = g.createLinearGradient(0, 256, 0, 292); gc.addColorStop(0, '#b07a44'); gc.addColorStop(1, '#6b4422'); g.fillStyle = gc; g.fillRect(W / 2 - 22, 256, 44, 34);
+    g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; for (let y = 262; y < 290; y += 7) { g.beginPath(); g.moveTo(W / 2 - 22, y); g.lineTo(W / 2 + 22, y); g.stroke(); }
+    return c;
+  }
+  function spriteMeteoro(seed) {
+    const W = 520, H = 220, [c, g] = tela(W, H);
+    const gr = g.createLinearGradient(140, 0, W, 0); gr.addColorStop(0, 'rgba(255,200,120,.9)'); gr.addColorStop(0.4, 'rgba(255,120,50,.5)'); gr.addColorStop(1, 'rgba(255,90,40,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(130, 70); g.quadraticCurveTo(330, 90, W, 110); g.quadraticCurveTo(330, 130, 130, 150); g.closePath(); g.fill();
+    const fogo = g.createRadialGradient(110, 110, 20, 110, 110, 100); fogo.addColorStop(0, 'rgba(255,220,150,.9)'); fogo.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = fogo; g.beginPath(); g.arc(110, 110, 100, 0, 7); g.fill();
+    g.drawImage(spriteRocha(seed, '#c9b8a3', '#7d6b5a', '#3a2e24', {crateras: 4}), 10, 10, 200, 200);
+    return c;
+  }
+  function spriteDe(tipo, v) {
+    const k = tipo + v; if (SPR[k]) return SPR[k];
+    let s;
+    switch (tipo) {
+      case 'rocha': s = spriteRocha(v + 3, '#e0a080', '#a0482a', '#4a1a0c'); break;
+      case 'brasa': s = spriteRocha(v + 7, '#ffcf7a', '#b03a10', '#3a0a02', {rachaduras: '#ffb030', brilho: 'rgba(255,130,40,.55)', crateras: 2}); break;
+      case 'meteoro': s = spriteMeteoro(v + 11); break;
+      case 'gelo': case 'granizo': s = spriteGelo(v + 13); break;
+      case 'cristal': s = spriteCristal(); break;
+      case 'raio': s = spriteRaio(); break;
+      case 'tempestade': s = spriteNuvemTempestade(v + 17); break;
+      case 'vortice': s = spriteVortice('rgba(255,255,255,.35)', 'rgba(255,255,255,A)'); break;
+      case 'redemoinho': s = spriteRedemoinho(); break;
+      case 'balao': s = spriteBalao(v + 19); break;
+      case 'passaro': s = [spritePassaro(0), spritePassaro(1)]; break;
+    }
+    return SPR[k] = s;
+  }
+  function desenharObst(g, o, k) {
+    const spr = spriteDe(o.tipo, o.v), img = Array.isArray(spr) ? spr[Math.sin(o.fase) > 0 ? 0 : 1] : spr;
+    const w = o.s * k * (img.width / Math.min(img.width, img.height)), h = o.s * k * (img.height / Math.min(img.width, img.height));
+    g.save(); g.translate(o.x * k, o.y * k);
+    if (['rocha', 'brasa', 'gelo', 'granizo', 'cristal', 'vortice'].includes(o.tipo)) g.rotate(o.rot);
+    if (o.tipo === 'meteoro') g.rotate(-0.22);
+    if (o.tipo === 'balao' || o.tipo === 'tempestade') g.translate(0, Math.sin(o.fase * 0.3) * 6 * k);
+    g.drawImage(img, o.tipo === 'meteoro' ? -o.s * k * 0.45 : -w / 2, -h / 2, w, h);
     g.restore();
   }
   function sairVoo() { pararDesvio(); pararParticulas(); if (voo) { voo.cena.traverse(o => { o.geometry && o.geometry.dispose(); }); voo = null; } }
-  /* a nave do voo também vai para onde o dedo levar */
+  /* a nave do voo: menor, segue o dedo em qualquer lugar da tela (arrasto relativo) e anda suave */
+  let naveVoo = null;
   function arrastarNaveVoo(el) {
-    let arr = null, x = 0, y = 0;
-    const pos = () => { el.style.setProperty('--x', x + 'px'); el.style.setProperty('--y', y + 'px'); };
-    el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); arr = {x0: e.clientX - x, y0: e.clientY - y}; el.classList.add('segura'); });
-    el.addEventListener('pointermove', e => { if (!arr) return; x = Math.max(-innerWidth * 0.3, Math.min(innerWidth * 0.3, e.clientX - arr.x0)); y = Math.max(-innerHeight * 0.25, Math.min(innerHeight * 0.22, e.clientY - arr.y0)); pos(); });
+    const pz = $('#xp-pouso');
+    naveVoo = {el, x: innerWidth * 0.3, y: innerHeight * 0.52, tx: innerWidth * 0.3, ty: innerHeight * 0.52, teclas: {}};
+    let arr = null;
+    pz.addEventListener('pointerdown', e => {
+      if (e.target.closest('button') && !e.target.closest('.voo-nave')) return;
+      arr = {id: e.pointerId, x: e.clientX, y: e.clientY}; try { pz.setPointerCapture(e.pointerId); } catch (_) {}
+      el.classList.add('segura');
+    });
+    pz.addEventListener('pointermove', e => {
+      if (!arr || e.pointerId !== arr.id) return;
+      naveVoo.tx += (e.clientX - arr.x) * 1.15; naveVoo.ty += (e.clientY - arr.y) * 1.15; arr.x = e.clientX; arr.y = e.clientY; limitarNaveVoo();
+    });
     const fim = () => { arr = null; el.classList.remove('segura'); };
-    el.addEventListener('pointerup', fim); el.addEventListener('pointercancel', fim);
-    el._mover = (dx, dy) => { x = Math.max(-innerWidth * 0.3, Math.min(innerWidth * 0.3, x + dx)); y = Math.max(-innerHeight * 0.25, Math.min(innerHeight * 0.22, y + dy)); pos(); };
+    pz.addEventListener('pointerup', fim); pz.addEventListener('pointercancel', fim);
+    el._mover = (dx, dy) => { naveVoo.tx += dx; naveVoo.ty += dy; limitarNaveVoo(); };
+    posNaveVoo(0);
+  }
+  function limitarNaveVoo() {
+    const w = naveVoo.el.offsetWidth || 200, h = naveVoo.el.offsetHeight || 110;
+    naveVoo.tx = Math.max(w * 0.5 + 6, Math.min(innerWidth - w * 0.5 - 6, naveVoo.tx));
+    naveVoo.ty = Math.max(150 + h * 0.4, Math.min(innerHeight - 120 - h * 0.4, naveVoo.ty));
+  }
+  function posNaveVoo(dt) {
+    if (!naveVoo) return;
+    const N = naveVoo, k = dt ? Math.min(1, dt * 14) : 1;
+    const t = N.teclas, vel = 520 * (dt || 0);
+    if (t.ArrowLeft) N.tx -= vel; if (t.ArrowRight) N.tx += vel; if (t.ArrowUp) N.ty -= vel; if (t.ArrowDown) N.ty += vel;
+    if (t.ArrowLeft || t.ArrowRight || t.ArrowUp || t.ArrowDown) limitarNaveVoo();
+    const dy = N.ty - N.y;
+    N.x += (N.tx - N.x) * k; N.y += dy * k;
+    const incl = Math.max(-14, Math.min(14, dy * 0.25));
+    N.el.style.transform = `translate(${N.x}px,${N.y}px) translate(-50%,-50%) rotate(${incl}deg)`;
   }
   async function ganharSelo(id) {
     if (selos()[id]) return;

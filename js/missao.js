@@ -5,7 +5,7 @@
   'use strict';
   const PLANETAS = ['mercurio', 'venus', 'terra', 'marte', 'jupiter', 'saturno', 'urano', 'netuno'];
   const TEX = {mercurio: 'mercurio.jpg', venus: 'venus.jpg', terra: 'terra.jpg', marte: 'marte.jpg', jupiter: 'jupiter.jpg', saturno: 'saturno.jpg', urano: 'urano.jpg', netuno: 'netuno.jpg', lua: 'lua.jpg', sol: 'sol.jpg'};
-  const LIM = {x: 7.5, y: 4.2};
+  const LIM = {x: 10, yMin: -6, yMax: 9}; /* recalculado conforme o tamanho da tela, para a nave chegar até as bordas */
 
   let api, C, M, T, raiz, cv, renderer, scene, camera, clock, raf = 0, aoSair = null;
   let est = null;           /* estado da missão em andamento */
@@ -248,7 +248,29 @@
       vel: 1, obst: [], proxSpawn: 2.5, escudo: 3, recarga: 0, invul: 0, treme: 0, batidas: 0, desvios: 0, semBater: 0, avisouCometa: false, chegando: false, pausado: false, fim: false};
     ajustar(); addEventListener('resize', ajustar);
   }
-  function ajustar() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 74 : 62; camera.updateProjectionMatrix(); }
+  function ajustar() {
+    if (!renderer) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 74 : 62; camera.updateProjectionMatrix();
+    if (est) { est.nave.g.scale.setScalar(camera.aspect < 1 ? 0.68 : 1); calcularLimites(); }
+  }
+  /* até onde a nave pode ir: o máximo possível sem sair da tela (procura o limite em cada direção) */
+  function calcularLimites() {
+    const n = est.nave.g, partes = n.children.filter(c => c !== est.nave.escudo && !c.isSprite);
+    const caixa = new T.Box3(), v = new T.Vector3(), cam = camera.clone();
+    const cabe = (x, y) => {
+      n.position.set(x, y, 0); n.rotation.set(0, 0, 0); n.updateMatrixWorld(true);
+      cam.position.set(x * 0.5, y * 0.5 + 1.5, 9.5); cam.lookAt(cam.position.x, cam.position.y - 0.9, -18); cam.updateMatrixWorld(true);
+      caixa.makeEmpty(); partes.forEach(p => caixa.expandByObject(p));
+      for (let i = 0; i < 8; i++) {
+        v.set(i & 1 ? caixa.max.x : caixa.min.x, i & 2 ? caixa.max.y : caixa.min.y, i & 4 ? caixa.max.z : caixa.min.z).project(cam);
+        if (v.x < -0.96 || v.x > 0.96 || v.y > 0.8 || v.y < -0.94) return false;
+      }
+      return true;
+    };
+    const busca = (fx, fy) => { let lo = 0, hi = 30; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (cabe(fx * m, fy * m)) lo = m; else hi = m; } return lo; };
+    LIM.x = Math.max(2, busca(1, 0)); LIM.yMax = Math.max(1.5, busca(0, 1)); LIM.yMin = -Math.max(1.5, busca(0, -1));
+    n.position.set(est.x, est.y, 0);
+    est.x = Math.max(-LIM.x, Math.min(LIM.x, est.x)); est.y = Math.max(LIM.yMin, Math.min(LIM.yMax, est.y));
+  }
   function aplicarCamera() {
     const p1 = dados().camera === 1;
     raiz.classList.toggle('primeira', p1);
@@ -271,7 +293,7 @@
     /* aparece mais perto de onde a nave está, para ela precisar desviar, mas nunca fechando todos os caminhos */
     const mira = Math.random() < 0.55;
     let x = mira ? E.x + (Math.random() - 0.5) * 3 : (Math.random() - 0.5) * LIM.x * 2.4;
-    let y = mira ? E.y + (Math.random() - 0.5) * 2 : (Math.random() - 0.5) * LIM.y * 2.4;
+    let y = mira ? E.y + (Math.random() - 0.5) * 2 : LIM.yMin + Math.random() * (LIM.yMax - LIM.yMin);
     const z = -230;
     if (tipo === 'asteroide') { o.r = 0.9 + Math.random() * 1.2 * Math.min(1.3, E.dif); const m = new T.Mesh(E.geos[Math.floor(Math.random() * 3)], E.matRocha[Math.floor(Math.random() * 3)]); m.scale.setScalar(o.r); o.g.add(m); o.malha = m; }
     else if (tipo === 'meteoroide') { o.r = 0.45 + Math.random() * 0.3; o.vz = 1.5; const m = new T.Mesh(E.geos[1], E.matMeteoro); m.scale.setScalar(o.r); o.g.add(m); o.malha = m;
@@ -283,9 +305,9 @@
       for (let i = 1; i <= 7; i++) { const c = new T.Sprite(new T.SpriteMaterial({map: E.texCauda, blending: T.AdditiveBlending, transparent: true, opacity: 0.75 - i * 0.09, depthWrite: false})); c.scale.setScalar(3.4 - i * 0.25); c.position.set(-Math.sign(o.vx) * i * 1.3, 0.15 * i, -i * 1.6); o.g.add(c); } }
     else if (tipo === 'lua') { o.r = 2.6 + Math.random() * 1.4; o.vz = 0.8; const m = new T.Mesh(new T.SphereGeometry(o.r, 40, 24), new T.MeshStandardMaterial({map: tex('lua.jpg'), roughness: 1})); o.g.add(m); o.malha = m; }
     else { const outros = PLANETAS.filter(p => p !== E.id); const p = outros[Math.floor(Math.random() * outros.length)]; o.r = 5 + Math.random() * 3; o.vz = 0.7;
-      x = (Math.random() < 0.5 ? -1 : 1) * (LIM.x * 0.6 + o.r * 0.5); y = (Math.random() - 0.5) * LIM.y;
+      x = (Math.random() < 0.5 ? -1 : 1) * (LIM.x * 0.6 + o.r * 0.5); y = LIM.yMin + Math.random() * (LIM.yMax - LIM.yMin);
       const m = new T.Mesh(new T.SphereGeometry(o.r, 48, 32), new T.MeshStandardMaterial({map: tex(TEX[p]), roughness: 1})); o.g.add(m); o.malha = m; o.spin.set(0, 0.15, 0); }
-    x = Math.max(-LIM.x - 8, Math.min(LIM.x + 8, x)); y = Math.max(-LIM.y - 1, Math.min(LIM.y + 1, y));
+    x = Math.max(-LIM.x - 8, Math.min(LIM.x + 8, x)); y = Math.max(LIM.yMin - 1, Math.min(LIM.yMax + 1, y));
     o.g.position.set(x, y, z); scene.add(o.g); E.obst.push(o);
   }
   function removerObst(o) { scene.remove(o.g); o.g.traverse(m => { if (m.isMesh && m.geometry && !est.geos.includes(m.geometry)) m.geometry.dispose(); }); }
@@ -310,8 +332,8 @@
     const vBase = (22 + 10 * E.dif) * E.vel;
     /* nave: segue os botões com suavidade */
     const ax = (dir.direita ? 1 : 0) - (dir.esquerda ? 1 : 0), ay = (dir.cima ? 1 : 0) - (dir.baixo ? 1 : 0);
-    E.vx += (ax * 9 - E.vx) * Math.min(1, dt * 6); E.vy += (ay * 7 - E.vy) * Math.min(1, dt * 6);
-    E.x = Math.max(-LIM.x, Math.min(LIM.x, E.x + E.vx * dt)); E.y = Math.max(-LIM.y, Math.min(LIM.y, E.y + E.vy * dt));
+    E.vx += (ax * LIM.x * 1.1 - E.vx) * Math.min(1, dt * 6); E.vy += (ay * (LIM.yMax - LIM.yMin) * 0.55 - E.vy) * Math.min(1, dt * 6);
+    E.x = Math.max(-LIM.x, Math.min(LIM.x, E.x + E.vx * dt)); E.y = Math.max(LIM.yMin, Math.min(LIM.yMax, E.y + E.vy * dt));
     const n = E.nave;
     n.g.position.set(E.x, E.y, 0);
     n.g.rotation.z += (-E.vx * 0.06 - n.g.rotation.z) * Math.min(1, dt * 8);
@@ -377,9 +399,9 @@
       camera.lookAt(E.x * 0.9, E.y * 0.9 + 0.2, -60);
       camera.rotation.z += E.nave.g.rotation.z * 0.6;
     } else {
-      const alvo = new T.Vector3(E.x * 0.75 + tx, E.y * 0.7 + 3.2 + ty, 9.5);
+      const alvo = new T.Vector3(E.x * 0.5 + tx, E.y * 0.5 + 1.5 + ty, 9.5);
       camera.position.lerp(alvo, Math.min(1, dt * 5) || 1);
-      camera.lookAt(E.x * 0.85, E.y * 0.8 + 0.4, -18);
+      camera.lookAt(camera.position.x, camera.position.y - 0.9, -18);
     }
   }
 
