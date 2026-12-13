@@ -613,9 +613,14 @@
   }
   /* ---------- jogo de desvio durante o voo pela atmosfera ---------- */
   const OBST = {
-    terra: ['passaro', 'balao', 'tempestade'], marte: ['redemoinho', 'rocha'], venus: ['raio', 'brasa'],
-    lua: ['meteoro'], mercurio: ['meteoro'], jupiter: ['raio', 'vortice', 'granizo'], saturno: ['gelo', 'vortice'],
-    urano: ['cristal', 'vortice'], netuno: ['cristal', 'vortice']
+    terra: ['passaro', 'balao', 'tempestade', 'raio', 'furacao', 'nuvem', 'satelite', 'cometa', 'ovni'],
+    marte: ['redemoinho', 'rocha', 'meteoro', 'satelite', 'cometa', 'ovni'],
+    venus: ['raio', 'brasa', 'nuvem', 'furacao', 'cometa', 'satelite', 'ovni'],
+    lua: ['meteoro', 'cometa', 'satelite', 'ovni'], mercurio: ['meteoro', 'cometa', 'satelite', 'ovni'],
+    jupiter: ['raio', 'vortice', 'granizo', 'furacao', 'nuvem', 'cometa', 'satelite', 'ovni'],
+    saturno: ['gelo', 'vortice', 'raio', 'furacao', 'nuvem', 'cometa', 'satelite', 'ovni'],
+    urano: ['cristal', 'vortice', 'furacao', 'nuvem', 'cometa', 'satelite', 'ovni'],
+    netuno: ['cristal', 'vortice', 'furacao', 'nuvem', 'cometa', 'satelite', 'ovni']
   };
   let desvio = null;
   function iniciarDesvio(id) {
@@ -623,7 +628,7 @@
     pz.insertAdjacentHTML('beforeend', `<canvas class="desvio-cv"></canvas><div class="desvio-prog"><span>${VOO[id] && VOO[id].semAr ? 'Descendo até o chão' : 'Atravessando a atmosfera'}</span><div><i id="desvio-barra"></i></div></div>`);
     const cv2 = pz.querySelector('.desvio-cv'), g = cv2.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
     const tam = () => { cv2.width = innerWidth * dpr; cv2.height = innerHeight * dpr; }; tam();
-    desvio = {id, pz, cv: cv2, g, dpr, obs: [], t: 0, prox: 2.2, dur: 28, batidas: 0, desvios: 0, invul: 0, ultimo: performance.now(), raf: 0, fim: false, vel: 0.26};
+    desvio = {id, pz, cv: cv2, g, dpr, obs: [], t: 0, prox: 1.6, dur: 28, batidas: 0, desvios: 0, invul: 0, ultimo: performance.now(), raf: 0, fim: false, vel: 0.34};
     desvio.tecla = e => { if (e.key.startsWith('Arrow') && naveVoo) { e.preventDefault(); naveVoo.teclas[e.key] = e.type === 'keydown'; } };
     addEventListener('keydown', desvio.tecla); addEventListener('keyup', desvio.tecla);
     desvio.raf = requestAnimationFrame(passoDesvio);
@@ -632,9 +637,11 @@
   function criarObst() {
     const D = desvio, tipos = OBST[D.id], tipo = tipos[Math.floor(Math.random() * tipos.length)];
     const nv = D.pz.querySelector('.voo-nave .nave img').getBoundingClientRect();
-    const alvoY = Math.random() < 0.55 ? nv.top + nv.height / 2 + (Math.random() - 0.5) * nv.height : innerHeight * (0.18 + Math.random() * 0.6);
-    const s = Math.min(innerWidth, innerHeight) * (tipo === 'tempestade' || tipo === 'vortice' || tipo === 'redemoinho' ? 0.2 : tipo === 'balao' ? 0.16 : tipo === 'passaro' ? 0.12 : 0.12) * (0.85 + Math.random() * 0.4);
-    D.obs.push({tipo, v: Math.floor(Math.random() * 3), x: innerWidth + s, y: Math.max(innerHeight * 0.14, Math.min(innerHeight * 0.82, alvoY)), s, vx: (D.vel + Math.random() * 0.08) * innerWidth * (tipo === 'meteoro' || tipo === 'raio' ? 1.35 : 1), vy: tipo === 'meteoro' ? innerHeight * 0.05 : tipo === 'cristal' || tipo === 'granizo' ? innerHeight * 0.03 : 0, rot: Math.random() * 6, fase: Math.random() * 6});
+    const alvoY = Math.random() < 0.7 ? nv.top + nv.height / 2 + (Math.random() - 0.5) * nv.height : innerHeight * (0.18 + Math.random() * 0.6);
+    const TAM = {tempestade: 0.2, vortice: 0.2, redemoinho: 0.2, balao: 0.16, furacao: 0.27, nuvem: 0.26, ovni: 0.13, satelite: 0.1, cometa: 0.11};
+    const VEL = {meteoro: 1.35, raio: 1.35, cometa: 1.55, ovni: 1.1, nuvem: 0.75, furacao: 0.85};
+    const s = Math.min(innerWidth, innerHeight) * (TAM[tipo] || 0.12) * (0.85 + Math.random() * 0.4);
+    D.obs.push({tipo, v: Math.floor(Math.random() * 3), x: innerWidth + s, y: Math.max(innerHeight * 0.14, Math.min(innerHeight * 0.82, alvoY)), s, vx: (D.vel + Math.random() * 0.08) * innerWidth * (VEL[tipo] || 1), vy: tipo === 'meteoro' ? innerHeight * 0.05 : tipo === 'cometa' ? innerHeight * 0.07 : tipo === 'cristal' || tipo === 'granizo' ? innerHeight * 0.03 : 0, rot: Math.random() * 6, fase: Math.random() * 6, onda: tipo === 'ovni' ? innerHeight * (0.12 + Math.random() * 0.1) : 0});
   }
   function passoDesvio(agora) {
     const D = desvio; if (!D) return;
@@ -644,16 +651,17 @@
     D.t += dt; D.invul -= dt;
     const prog = Math.min(1, D.t / D.dur);
     const barra = $('#desvio-barra'); if (barra) barra.style.width = (prog * 100) + '%';
-    /* começa calmo e acelera aos pouquinhos, devagar se ela bater */
-    D.vel = Math.min(0.42, D.vel + dt * 0.004);
+    /* já começa movimentado e vai ficando mais rápido; desacelera um pouco quando ela bate */
+    D.vel = Math.min(0.62, D.vel + dt * 0.008);
     D.prox -= dt;
-    if (D.prox <= 0 && prog < 0.92) { criarObst(); D.prox = 1.6 - Math.min(0.7, D.t * 0.02) + Math.random() * 0.6; }
+    if (D.prox <= 0 && prog < 0.92) { criarObst(); if (D.t > 6 && Math.random() < 0.3) criarObst(); D.prox = 1.05 - Math.min(0.5, D.t * 0.02) + Math.random() * 0.45; }
     const g = D.g, k = D.dpr; g.clearRect(0, 0, D.cv.width, D.cv.height);
     const img = D.pz.querySelector('.voo-nave .nave img'); const r = img && img.getBoundingClientRect();
     const cx = r ? r.left + r.width * 0.55 : 0, cy = r ? r.top + r.height * 0.55 : 0, rx = r ? r.width * 0.4 : 0, ry = r ? r.height * 0.3 : 0;
     for (let i = D.obs.length - 1; i >= 0; i--) {
       const o = D.obs[i];
-      o.x -= o.vx * dt; o.y += o.vy * dt; o.rot += dt * 2; o.fase += dt * 8;
+      o.x -= o.vx * dt; o.y += o.vy * dt; o.rot += dt * (o.tipo === 'furacao' ? 4 : 2); o.fase += dt * 8;
+      if (o.onda) o.y = Math.max(innerHeight * 0.12, Math.min(innerHeight * 0.85, o.y + Math.cos(o.fase * 0.28) * o.onda * dt * 2.2));
       desenharObst(g, o, k);
       if (!o.bateu && r && D.invul <= 0) { const nx = (o.x - cx) / (rx + o.s * 0.4), ny = (o.y - cy) / (ry + o.s * 0.4); if (nx * nx + ny * ny < 1) bateuVoo(o, cx, cy); }
       if (!o.passou && o.x < cx - rx) { o.passou = true; if (!o.bateu) { D.desvios++; if (D.desvios === 6 || D.desvios === 16) falar(C.MISSAO.bem); } }
@@ -781,6 +789,75 @@
     g.drawImage(spriteRocha(seed, '#c9b8a3', '#7d6b5a', '#3a2e24', {crateras: 4}), 10, 10, 200, 200);
     return c;
   }
+  function spriteCometa(seed) {
+    const W = 600, H = 220, [c, g] = tela(W, H), r = rnd(seed);
+    /* cauda de gás azulada e cauda de poeira dourada, apontando para trás */
+    const ca = g.createLinearGradient(120, 0, W, 0); ca.addColorStop(0, 'rgba(200,240,255,.95)'); ca.addColorStop(0.35, 'rgba(120,200,255,.55)'); ca.addColorStop(1, 'rgba(90,160,255,0)');
+    g.fillStyle = ca; g.beginPath(); g.moveTo(110, 80); g.quadraticCurveTo(360, 70, W, 60); g.lineTo(W, 120); g.quadraticCurveTo(360, 150, 110, 140); g.closePath(); g.fill();
+    const cp = g.createLinearGradient(120, 0, W * 0.8, 0); cp.addColorStop(0, 'rgba(255,240,200,.7)'); cp.addColorStop(1, 'rgba(255,220,150,0)');
+    g.fillStyle = cp; g.beginPath(); g.moveTo(110, 110); g.quadraticCurveTo(300, 140, W * 0.8, 200); g.lineTo(W * 0.75, 215); g.quadraticCurveTo(300, 165, 110, 125); g.closePath(); g.fill();
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.6})`; g.beginPath(); g.arc(140 + r() * 380, 80 + r() * 60, 1 + r() * 2.5, 0, 7); g.fill(); }
+    const halo = g.createRadialGradient(110, 110, 10, 110, 110, 100); halo.addColorStop(0, 'rgba(255,255,255,1)'); halo.addColorStop(0.35, 'rgba(200,240,255,.8)'); halo.addColorStop(1, 'rgba(140,210,255,0)');
+    g.fillStyle = halo; g.beginPath(); g.arc(110, 110, 100, 0, 7); g.fill();
+    g.drawImage(spriteGelo(seed + 5), 50, 50, 120, 120);
+    return c;
+  }
+  function spriteSatelite() {
+    const W = 400, H = 180, [c, g] = tela(W, H);
+    g.translate(W / 2, H / 2);
+    const painel = x => {
+      const gp = g.createLinearGradient(0, -50, 0, 50); gp.addColorStop(0, '#3b6fd8'); gp.addColorStop(1, '#16307a'); g.fillStyle = gp;
+      g.fillRect(x, -44, 120, 88); g.strokeStyle = '#9fc4ff'; g.lineWidth = 2;
+      for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(x + i * 20, -44); g.lineTo(x + i * 20, 44); g.stroke(); }
+      for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(x, -44 + i * 22); g.lineTo(x + 120, -44 + i * 22); g.stroke(); }
+      g.strokeStyle = '#c9d3e0'; g.lineWidth = 4; g.strokeRect(x, -44, 120, 88);
+      g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(x, -44); g.lineTo(x + 50, -44); g.lineTo(x, 10); g.fill();
+    };
+    g.fillStyle = '#9aa4b2'; g.fillRect(-80, -5, 160, 10);
+    painel(-196); painel(76);
+    const gc = g.createLinearGradient(-40, -40, 40, 40); gc.addColorStop(0, '#ffe08a'); gc.addColorStop(0.5, '#d9a33a'); gc.addColorStop(1, '#8a5a14'); g.fillStyle = gc;
+    g.fillRect(-40, -38, 80, 76); g.strokeStyle = 'rgba(90,50,0,.5)'; g.lineWidth = 2; for (let i = -30; i < 40; i += 14) { g.beginPath(); g.moveTo(-40, i); g.lineTo(40, i + 6); g.stroke(); }
+    g.fillStyle = '#e8edf3'; g.beginPath(); g.ellipse(0, -52, 30, 12, 0, Math.PI, 0); g.fill(); g.strokeStyle = '#8a96a6'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -52); g.lineTo(0, -38); g.stroke();
+    g.fillStyle = '#ff5a5a'; g.shadowColor = '#ff5a5a'; g.shadowBlur = 12; g.beginPath(); g.arc(0, -64, 5, 0, 7); g.fill();
+    return c;
+  }
+  function spriteFuracao(seed) {
+    const N = 360, [c, g] = tela(N, N), r = rnd(seed);
+    g.translate(N / 2, N / 2);
+    const fundo = g.createRadialGradient(0, 0, 10, 0, 0, N / 2); fundo.addColorStop(0, 'rgba(60,66,84,.9)'); fundo.addColorStop(0.5, 'rgba(150,158,176,.55)'); fundo.addColorStop(1, 'rgba(200,205,215,0)');
+    g.fillStyle = fundo; g.beginPath(); g.arc(0, 0, N / 2, 0, 7); g.fill();
+    for (let b = 0; b < 4; b++) { g.rotate(Math.PI / 2); for (let i = 0; i < 70; i++) { const t = i / 70, a = t * 6, rr = 22 + t * N * 0.3; const l = 200 + Math.round(r() * 50); g.fillStyle = `rgba(${l},${l},${l + 5},${(0.85 * (1 - t * 0.7)).toFixed(2)})`; g.beginPath(); g.arc(Math.cos(a) * rr, Math.sin(a) * rr, 6 + t * 20, 0, 7); g.fill(); } }
+    g.fillStyle = 'rgba(30,34,48,.95)'; g.beginPath(); g.arc(0, 0, 18, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 22, 0, 7); g.stroke();
+    for (let i = 0; i < 8; i++) { const a = r() * 7, rr = 50 + r() * 80; g.fillStyle = r() < 0.5 ? '#6b4a2a' : '#3e6b3a'; g.save(); g.translate(Math.cos(a) * rr, Math.sin(a) * rr); g.rotate(a); g.fillRect(-6, -3, 12, 6); g.restore(); }
+    return c;
+  }
+  function spriteNuvemDensa(seed) {
+    const W = 440, H = 280, [c, g] = tela(W, H), r = rnd(seed);
+    const bolas = []; for (let i = 0; i < 16; i++) bolas.push([70 + r() * 300, 90 + r() * 110, 44 + r() * 46]);
+    for (const [x, y, rr] of bolas) { const gr = g.createRadialGradient(x - rr * 0.3, y - rr * 0.5, rr * 0.1, x, y, rr); gr.addColorStop(0, '#d9dde6'); gr.addColorStop(0.55, '#8e94a6'); gr.addColorStop(1, '#5b6072'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(60,64,80,.5)'; g.beginPath(); g.ellipse(W / 2, 215, 180, 34, 0, 0, 7); g.fill();
+    return c;
+  }
+  function spriteOvni(luz) {
+    const W = 320, H = 220, [c, g] = tela(W, H);
+    g.translate(W / 2, 120);
+    /* cúpula de vidro com um alienígena verde simpático */
+    const vd = g.createRadialGradient(-14, -56, 6, 0, -36, 70); vd.addColorStop(0, 'rgba(240,255,252,.45)'); vd.addColorStop(1, 'rgba(120,220,210,.14)');
+    g.fillStyle = '#7ee06a'; g.beginPath(); g.ellipse(0, -44, 22, 26, 0, 0, 7); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.ellipse(-9, -48, 7, 10, -0.3, 0, 7); g.ellipse(9, -48, 7, 10, 0.3, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(-7, -52, 2.4, 0, 7); g.arc(11, -52, 2.4, 0, 7); g.fill();
+    g.strokeStyle = '#7ee06a'; g.lineWidth = 3; g.beginPath(); g.moveTo(-8, -68); g.lineTo(-16, -84); g.moveTo(8, -68); g.lineTo(16, -84); g.stroke(); g.fillStyle = '#c8ff7a'; g.beginPath(); g.arc(-16, -86, 4, 0, 7); g.arc(16, -86, 4, 0, 7); g.fill();
+    g.fillStyle = vd; g.beginPath(); g.ellipse(0, -30, 62, 58, 0, Math.PI, 0); g.fill(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.stroke();
+    /* disco metálico */
+    const dm = g.createLinearGradient(0, -34, 0, 30); dm.addColorStop(0, '#f2f5f9'); dm.addColorStop(0.45, '#a9b3c2'); dm.addColorStop(1, '#4e5868');
+    g.fillStyle = dm; g.beginPath(); g.ellipse(0, -8, 150, 36, 0, 0, 7); g.fill(); g.strokeStyle = '#3a4250'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#5e6878'; g.beginPath(); g.ellipse(0, 14, 70, 16, 0, 0, Math.PI); g.fill();
+    const cores = ['#ff4d6d', '#ffd23f', '#3ae0ff', '#8cff5a'];
+    for (let i = 0; i < 9; i++) { const x = -120 + i * 30, cor = cores[(i + luz) % 4]; g.shadowColor = cor; g.shadowBlur = 14; g.fillStyle = cor; g.beginPath(); g.arc(x, -4 + Math.abs(x) * 0.06, 7, 0, 7); g.fill(); }
+    g.shadowBlur = 0;
+    return c;
+  }
   function spriteDe(tipo, v) {
     const k = tipo + v; if (SPR[k]) return SPR[k];
     let s;
@@ -796,6 +873,11 @@
       case 'redemoinho': s = spriteRedemoinho(); break;
       case 'balao': s = spriteBalao(v + 19); break;
       case 'passaro': s = [spritePassaro(0), spritePassaro(1)]; break;
+      case 'cometa': s = spriteCometa(v + 23); break;
+      case 'satelite': s = spriteSatelite(); break;
+      case 'furacao': s = spriteFuracao(v + 29); break;
+      case 'nuvem': s = spriteNuvemDensa(v + 31); break;
+      case 'ovni': s = [spriteOvni(0), spriteOvni(1)]; break;
     }
     return SPR[k] = s;
   }
@@ -803,10 +885,13 @@
     const spr = spriteDe(o.tipo, o.v), img = Array.isArray(spr) ? spr[Math.sin(o.fase) > 0 ? 0 : 1] : spr;
     const w = o.s * k * (img.width / Math.min(img.width, img.height)), h = o.s * k * (img.height / Math.min(img.width, img.height));
     g.save(); g.translate(o.x * k, o.y * k);
-    if (['rocha', 'brasa', 'gelo', 'granizo', 'cristal', 'vortice'].includes(o.tipo)) g.rotate(o.rot);
+    if (['rocha', 'brasa', 'gelo', 'granizo', 'cristal', 'vortice', 'furacao'].includes(o.tipo)) g.rotate(o.rot);
     if (o.tipo === 'meteoro') g.rotate(-0.22);
-    if (o.tipo === 'balao' || o.tipo === 'tempestade') g.translate(0, Math.sin(o.fase * 0.3) * 6 * k);
-    g.drawImage(img, o.tipo === 'meteoro' ? -o.s * k * 0.45 : -w / 2, -h / 2, w, h);
+    if (o.tipo === 'cometa') g.rotate(-0.28);
+    if (o.tipo === 'satelite') g.rotate(Math.sin(o.rot * 0.6) * 0.35);
+    if (o.tipo === 'ovni') g.rotate(Math.sin(o.fase * 0.3) * 0.12);
+    if (o.tipo === 'balao' || o.tipo === 'tempestade' || o.tipo === 'nuvem') g.translate(0, Math.sin(o.fase * 0.3) * 6 * k);
+    g.drawImage(img, o.tipo === 'meteoro' || o.tipo === 'cometa' ? -o.s * k * 0.45 : -w / 2, -h / 2, w, h);
     g.restore();
   }
   function sairVoo() { const pzq = $('#xp-pouso'); pzq && pzq.style.removeProperty('--q'); pararDesvio(); pararParticulas(); if (voo) { voo.cena.traverse(o => { o.geometry && o.geometry.dispose(); const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => { for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } m.dispose(); }); }); if (voo.cena.background && voo.cena.background.isTexture) voo.cena.background.dispose(); voo = null; try { renderer.renderLists.dispose(); } catch (e) {} } }
@@ -872,14 +957,44 @@
     pz.querySelectorAll('[data-extra]').forEach(b => b.onclick = () => { b.classList.add('brilha'); setTimeout(() => b.classList.remove('brilha'), 1600); falar(info.extra); });
     const nv = pz.querySelector('.flutua .nave'); if (nv) nv.onclick = () => { nv.classList.remove('bate'); void nv.offsetWidth; nv.classList.add('bate'); api.sfx('pop'); };
     iniciarParticulas(pz, a);
+    const desceu = descerComJatos(pz, a);
     (async () => {
-      await new Promise(r => setTimeout(r, 900));
+      await desceu;
+      await new Promise(r => setTimeout(r, 500));
+      if (modo !== 'pouso') return;
       await falar(info.pouso);
       if (modo !== 'pouso') return;
       await ganharSelo(id);
       if (c) { if (cenaViva(c)) sairDaNave(); return; }
       if (a.tipo === 'chao' && modo === 'pouso' && !P().dicaPulo) { P().dicaPulo = 1; api.salvar(); falar(C.EXPED.pulo); }
     })();
+  }
+  /* pouso: a nave desce do céu com jatos de ar embaixo e, ao tocar o chão, levanta poeira */
+  function descerComJatos(pz, a) {
+    const grp = pz.querySelector('.grupo-astro'), nv = grp && grp.querySelector('.nave.pousada');
+    if (!grp || !nv) return Promise.resolve();
+    const dur = 2600;
+    nv.insertAdjacentHTML('afterbegin', '<span class="jatos" aria-hidden="true"><i></i><i></i><i></i></span>');
+    const jatos = nv.querySelector('.jatos');
+    grp.animate([{transform: 'translateY(-75vh)'}, {transform: 'translateY(-8vh)', offset: 0.75}, {transform: 'translateY(0)'}], {duration: dur, easing: 'cubic-bezier(.25,.6,.35,1)'});
+    jatos.animate([{height: '95%'}, {height: '70%', offset: 0.7}, {height: '22%'}], {duration: dur, fill: 'forwards'});
+    api.sfx('whoosh');
+    return new Promise(res => setTimeout(() => {
+      if (!pz.isConnected || modo !== 'pouso') return res();
+      jatos.classList.add('apaga'); setTimeout(() => jatos.remove(), 600);
+      nv.classList.remove('balanca'); void nv.offsetWidth; nv.classList.add('balanca');
+      api.sfx('pop');
+      const r = nv.getBoundingClientRect(), rp = pz.getBoundingClientRect();
+      const cor = a.poeira ? corRGB(a.poeira) : a.tipo === 'terra' ? '196,178,140' : a.tipo === 'gas' ? '245,240,232' : '214,206,192';
+      const base = r.bottom - rp.top - r.height * 0.08;
+      for (let i = 0; i < 36; i++) {
+        const p = document.createElement('i'); p.className = 'poeira-pouso';
+        const lado = i % 2 ? 1 : -1, x = r.left - rp.left + r.width * (0.2 + Math.random() * 0.6), s = r.width * (0.1 + Math.random() * 0.14);
+        p.style.cssText = `left:${x}px;top:${base + Math.random() * 10}px;width:${s}px;height:${s}px;--c:${cor};--dx:${lado * (r.width * (0.25 + Math.random() * 0.6))}px;--dy:${-(8 + Math.random() * r.height * 0.35)}px;--t:${(1.2 + Math.random() * 1.1).toFixed(2)}s;animation-delay:${(Math.random() * 0.25).toFixed(2)}s`;
+        pz.appendChild(p); setTimeout(() => p.remove(), 3000);
+      }
+      res();
+    }, dur));
   }
   /* decolagem: a nave treme, solta fumaça (ou poeira do chão), sobe e some; uma nuvem de fumaça cobre a tela
      e, quando ela se desfaz, a nave já está de volta sobrevoando o planeta */
@@ -936,20 +1051,71 @@
     return `<div class="nave pousada cena-nave" data-n="${n}"><i class="chama"></i><img class="nv-orig" src="img/${n === 'b' ? 'nave-sem-capacete' : 'nave-capacete'}.webp" alt="" draggable="false">
       <div class="nv-camadas" aria-hidden="true"><img class="nv-vazia" src="img/cena/nave-vazia-${n}.webp" alt=""><img class="nv-sent nv-sam" src="img/cena/sentado-sam-${n}.webp" style="${pct(L.sam)}" alt=""><img class="nv-sent nv-pav" src="img/cena/sentado-pav-${n}.webp" style="${pct(L.pav)}" alt=""><img class="nv-capu" src="img/cena/capu-${n}.webp" style="${pct(L.capu)}" alt=""></div></div>`;
   }
-  const SVG_SAM = `<svg class="sp-corpo" viewBox="0 0 200 300" aria-hidden="true"><defs><linearGradient id="spTraje" x1="0" x2="1"><stop offset="0" style="stop-color:var(--t2)"/><stop offset=".45" style="stop-color:var(--t1)"/><stop offset="1" style="stop-color:var(--t2)"/></linearGradient></defs>
-    <rect x="40" y="128" width="120" height="80" rx="18" fill="#a59cc6"/><rect x="46" y="134" width="108" height="10" rx="5" fill="#8e84b8"/>
-    <g class="sp-perna sp-pe1"><rect x="64" y="200" width="32" height="66" rx="14" fill="url(#spTraje)"/><rect x="64" y="236" width="32" height="8" style="fill:var(--t3)"/><rect x="55" y="258" width="45" height="30" rx="13" style="fill:var(--t3)"/><rect x="55" y="280" width="45" height="9" rx="4" fill="#3b2470"/></g>
-    <g class="sp-perna sp-pe2"><rect x="104" y="200" width="32" height="66" rx="14" fill="url(#spTraje)"/><rect x="104" y="236" width="32" height="8" style="fill:var(--t3)"/><rect x="100" y="258" width="45" height="30" rx="13" style="fill:var(--t3)"/><rect x="100" y="280" width="45" height="9" rx="4" fill="#3b2470"/></g>
-    <g class="sp-be"><rect x="33" y="142" width="29" height="64" rx="14" fill="url(#spTraje)"/><rect x="33" y="188" width="29" height="9" style="fill:var(--t3)"/><circle cx="47.5" cy="211" r="15" fill="#fbfbff" stroke="#d6cfee" stroke-width="2"/></g>
-    <rect x="50" y="126" width="100" height="102" rx="38" fill="url(#spTraje)"/><rect x="54" y="204" width="92" height="12" rx="6" style="fill:var(--t3)"/><rect x="90" y="202" width="20" height="16" rx="4" fill="#ffd24a"/>
-    <rect x="80" y="148" width="40" height="30" rx="7" fill="#2b2650"/><circle cx="89" cy="158" r="4" fill="#4fe3c1"/><circle cx="100" cy="158" r="4" fill="#ffcf4a"/><circle cx="111" cy="158" r="4" fill="#ff6b8a"/><rect x="86" y="167" width="28" height="4" rx="2" fill="#7fb8ff"/>
-    <g transform="translate(56 150)"><rect width="20" height="14" rx="2" fill="#1f9d4c"/><path d="M10 2 L18 7 L10 12 L2 7Z" fill="#ffd400"/><circle cx="10" cy="7" r="3.2" fill="#1f3fa8"/></g>
-    <g class="sp-bd"><rect x="138" y="142" width="29" height="64" rx="14" fill="url(#spTraje)"/><rect x="138" y="188" width="29" height="9" style="fill:var(--t3)"/>
-      <g class="sp-mao"><circle cx="152.5" cy="211" r="15" fill="#fbfbff" stroke="#d6cfee" stroke-width="2"/></g>
-      <g class="sp-polegar"><rect x="139" y="200" width="28" height="23" rx="9" fill="#fbfbff" stroke="#d6cfee" stroke-width="2"/><rect x="144" y="181" width="10" height="23" rx="5" fill="#fbfbff" stroke="#d6cfee" stroke-width="2"/><path d="M146 208h16M146 214h16" stroke="#d6cfee" stroke-width="2"/></g></g></svg>`;
+  /* corpo da Samarina astronauta: traje com sombras, costuras, faixas lilás, painel no peito, bandeira, cinto, joelheiras,
+     luvas com dedos e botas com solado; o braço da frente (sp-frente) é o "legal" esticado para a frente */
+  const LUVA = (x, y) => `<g><circle cx="${x}" cy="${y}" r="15" fill="url(#spLuva)" stroke="#cfc6ea" stroke-width="1.6"/><path d="M${x - 9} ${y + 3}q4 5 9 5t9-5" fill="none" stroke="#cfc6ea" stroke-width="1.6"/><path d="M${x - 5} ${y + 6}v5M${x} ${y + 8}v5M${x + 5} ${y + 6}v5" stroke="#cfc6ea" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="${x - 5}" cy="${y - 6}" rx="5" ry="3" fill="#fff" opacity=".8"/></g>`;
+  const PERNA = (x, cls) => `<g class="sp-perna ${cls}">
+      <rect x="${x}" y="198" width="32" height="68" rx="14" fill="url(#spTraje)"/><path d="M${x + 16} 202v56" stroke="rgba(90,70,150,.25)" stroke-width="1.4" stroke-dasharray="3 3"/>
+      <rect x="${x + 3}" y="222" width="26" height="15" rx="7" fill="url(#spJoelho)"/><circle cx="${x + 16}" cy="229.5" r="3" fill="#ffd24a"/>
+      <rect x="${x}" y="244" width="32" height="7" style="fill:var(--t3)"/>
+      <path d="M${x - 9} 262q0-8 9-8h27q10 0 12 10l2 16h-50z" fill="url(#spBota)"/><path d="M${x - 5} 262h44" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/><rect x="${x + 2}" y="266" width="24" height="5" rx="2.5" style="fill:var(--t3)"/>
+      <rect x="${x - 10}" y="279" width="53" height="10" rx="4" fill="#3b2470"/><path d="M${x - 6} 284h45" stroke="#5a3f99" stroke-width="2" stroke-dasharray="4 3"/></g>`;
+  const SVG_SAM = `<svg class="sp-corpo" viewBox="0 0 200 300" aria-hidden="true"><defs>
+    <linearGradient id="spTraje" x1="0" x2="1"><stop offset="0" style="stop-color:var(--t2)"/><stop offset=".42" style="stop-color:var(--t1)"/><stop offset=".7" style="stop-color:var(--t1)"/><stop offset="1" style="stop-color:var(--t2)"/></linearGradient>
+    <linearGradient id="spTronco" x1="0" x2="1" y1="0" y2="1"><stop offset="0" style="stop-color:var(--t1)"/><stop offset=".55" style="stop-color:var(--t1)"/><stop offset="1" style="stop-color:var(--t2)"/></linearGradient>
+    <radialGradient id="spLuva" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1eefb"/><stop offset="1" stop-color="#cfc6ea"/></radialGradient>
+    <linearGradient id="spBota" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4f1fb"/><stop offset="1" stop-color="#b9addb"/></linearGradient>
+    <linearGradient id="spJoelho" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--t3)"/><stop offset="1" stop-color="#3b2470"/></linearGradient>
+    <linearGradient id="spGola" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#e0a93a"/><stop offset="1" stop-color="#9a6414"/></linearGradient>
+    <radialGradient id="spTela" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#3a3f8a"/><stop offset="1" stop-color="#161735"/></radialGradient></defs>
+    <rect x="42" y="132" width="116" height="78" rx="16" fill="#8f86b8"/><rect x="46" y="138" width="108" height="8" rx="4" fill="#776da6"/><rect x="46" y="190" width="10" height="16" rx="3" fill="#5e558e"/><rect x="144" y="190" width="10" height="16" rx="3" fill="#5e558e"/>
+    ${PERNA(64, 'sp-pe1')}${PERNA(104, 'sp-pe2')}
+    <g class="sp-be"><rect x="33" y="140" width="29" height="66" rx="14" fill="url(#spTraje)"/><path d="M36 160q11 4 23 0" stroke="rgba(90,70,150,.3)" stroke-width="1.4" fill="none"/><rect x="33" y="170" width="29" height="6" style="fill:var(--t3)" opacity=".85"/><rect x="33" y="188" width="29" height="10" style="fill:var(--t3)"/><rect x="33" y="190" width="29" height="2" fill="rgba(255,255,255,.35)"/>${LUVA(47.5, 211)}</g>
+    <rect x="50" y="124" width="100" height="104" rx="38" fill="url(#spTronco)"/>
+    <path d="M58 150q42 -10 84 0" stroke="rgba(90,70,150,.22)" stroke-width="1.5" fill="none"/><path d="M100 132v70" stroke="rgba(90,70,150,.18)" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <path d="M52 176q6 20 22 30" style="stroke:var(--t3)" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/><path d="M148 176q-6 20 -22 30" style="stroke:var(--t3)" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+    <ellipse cx="100" cy="128" rx="42" ry="10" fill="url(#spGola)"/><ellipse cx="100" cy="126" rx="34" ry="6" fill="#6d4cc2"/><ellipse cx="100" cy="125" rx="30" ry="4" fill="#4a2f96"/>
+    <ellipse cx="100" cy="136" rx="38" ry="8" fill="rgba(40,20,80,.22)"/><path d="M56 140q-6 40 10 78" stroke="rgba(255,255,255,.55)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M146 146q6 36 -6 72" stroke="rgba(60,40,110,.18)" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="78" y="146" width="44" height="34" rx="8" fill="#d8d0ef" stroke="#a99ad4" stroke-width="1.5"/><rect x="81" y="149" width="38" height="17" rx="4" fill="url(#spTela)"/>
+    <path d="M84 158h6l3-5 4 10 3-5h16" stroke="#4fe3c1" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+    <circle cx="86" cy="172" r="3.6" fill="#4fe3c1"/><circle cx="96" cy="172" r="3.6" fill="#ffcf4a"/><circle cx="106" cy="172" r="3.6" fill="#ff6b8a"/><rect x="112" y="169.5" width="7" height="5" rx="1.5" fill="#7fb8ff"/>
+    <g transform="translate(56 148)"><rect width="18" height="13" rx="2" fill="#1f9d4c" stroke="#fff" stroke-width="1"/><path d="M9 2 L16.5 6.5 L9 11 L1.5 6.5Z" fill="#ffd400"/><circle cx="9" cy="6.5" r="3" fill="#1f3fa8"/></g>
+    <g transform="translate(128 147)"><circle cx="8" cy="8" r="8" fill="#2b2650" stroke="#e0a93a" stroke-width="1.5"/><ellipse cx="8" cy="9" rx="3.5" ry="4.5" fill="#1fb0a8"/><ellipse cx="8" cy="9.5" rx="1.8" ry="2.4" fill="#3b3fd0"/><path d="M8 4v-1" stroke="#4fe3c1" stroke-width="1.5"/></g>
+    <rect x="54" y="202" width="92" height="13" rx="6" style="fill:var(--t3)"/><rect x="58" y="205" width="12" height="7" rx="2" fill="rgba(255,255,255,.3)"/><rect x="130" y="205" width="12" height="7" rx="2" fill="rgba(255,255,255,.3)"/>
+    <rect x="89" y="200" width="22" height="17" rx="4" fill="url(#spGola)" stroke="#9a6414" stroke-width="1"/><circle cx="100" cy="208.5" r="3.4" fill="#fff6d0"/>
+    <g class="sp-bd"><rect x="138" y="140" width="29" height="66" rx="14" fill="url(#spTraje)"/><path d="M141 160q11 4 23 0" stroke="rgba(90,70,150,.3)" stroke-width="1.4" fill="none"/><rect x="138" y="170" width="29" height="6" style="fill:var(--t3)" opacity=".85"/><rect x="138" y="188" width="29" height="10" style="fill:var(--t3)"/><rect x="138" y="190" width="29" height="2" fill="rgba(255,255,255,.35)"/>
+      <g class="sp-mao">${LUVA(152.5, 211)}</g></g>
+    <g class="sp-frente">
+      <path d="M134 140q20 -4 30 10l-8 30q-14 6 -26 -2z" fill="url(#spTraje)"/><path d="M128 176q14 7 28 0" style="stroke:var(--t3)" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <rect x="111" y="166" width="48" height="40" rx="16" fill="url(#spLuva)" stroke="#cfc6ea" stroke-width="2"/>
+      <path d="M117 178h32M117 187h32M117 196h29" stroke="#cfc6ea" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="146" cy="173" rx="6" ry="3" fill="#fff" opacity=".8"/>
+      <rect x="114" y="132" width="18" height="42" rx="9" fill="url(#spLuva)" stroke="#cfc6ea" stroke-width="2"/><ellipse cx="120" cy="141" rx="4" ry="6" fill="#fff"/><path d="M117 137q6 -3 12 0" stroke="#d9d2ee" stroke-width="1.8" fill="none"/></g>
+    </svg>`;
+  /* capacete de vidro (Lua e Marte) por cima do rosto */
+  const CAPACETE = `<svg class="sp-capacete" viewBox="0 0 200 300" aria-hidden="true"><defs><radialGradient id="spVidro" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,255,255,0)"/><stop offset=".78" stop-color="rgba(200,220,255,.06)"/><stop offset="1" stop-color="rgba(150,130,230,.35)"/></radialGradient></defs>
+    <circle cx="100" cy="80" r="63" fill="url(#spVidro)"/><path d="M58 52q18 -28 52 -28" stroke="rgba(255,255,255,.7)" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M53 68q2 -6 4 -9" stroke="rgba(255,255,255,.55)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="100" cy="80" r="64" fill="none" stroke="#f3f0fb" stroke-width="7"/><circle cx="100" cy="80" r="60.5" fill="none" stroke="#8a62d6" stroke-width="1.8"/><circle cx="100" cy="80" r="68" fill="none" stroke="#b9addb" stroke-width="1.4"/>
+    <g><ellipse cx="37" cy="92" rx="10" ry="18" fill="#7b4bd1" stroke="#f3f0fb" stroke-width="3"/><ellipse cx="36" cy="92" rx="4.5" ry="9" fill="#1fb0a8"/><ellipse cx="36" cy="93" rx="2.2" ry="4.5" fill="#3b3fd0"/></g>
+    <g><ellipse cx="163" cy="92" rx="10" ry="18" fill="#7b4bd1" stroke="#f3f0fb" stroke-width="3"/><ellipse cx="164" cy="92" rx="4.5" ry="9" fill="#1fb0a8"/><ellipse cx="164" cy="93" rx="2.2" ry="4.5" fill="#3b3fd0"/></g>
+    <circle cx="152" cy="40" r="3.6" fill="#4fe3c1"/></svg>`;
   function samHTML(n) {
     const cap = n === 'a';
-    return `<div class="pe sam-pe traje-${n}" aria-label="Samarina"><div class="sp-todo">${SVG_SAM}<div class="sp-cab ${cap ? 'cap' : ''}"><img src="img/cena/${cap ? 'cab-sam-cap' : 'cab-sam'}.webp" alt=""><i class="boca"></i></div></div></div>`;
+    return `<div class="pe sam-pe traje-${n}" aria-label="Samarina"><div class="sp-todo">${SVG_SAM}<div class="sp-cab ${cap ? 'cap' : ''}"><div class="sp-rosto"><img class="sp-r1" src="img/cena/sam-frente.webp" alt=""><img class="sp-r2" src="img/cena/sam-frente-sorri.webp" alt=""></div><i class="boca"></i>${cap ? CAPACETE : ''}</div></div></div>`;
+  }
+  /* sorriso de vez em quando e o "legal" (braço esticado para a frente com o polegar para cima) */
+  function sorrir(sam, ms = 2600) { if (!sam || !sam.isConnected) return; sam.classList.add('sorri'); clearTimeout(sam._tSorri); sam._tSorri = setTimeout(() => sam.classList.remove('sorri'), ms); }
+  function legal(sam, ms = 2200) {
+    if (!sam || !sam.isConnected || sam.classList.contains('polegar')) return;
+    const outras = ['danca1', 'danca2', 'balanca'].filter(k => sam.classList.contains(k)); outras.forEach(k => sam.classList.remove(k));
+    sam.classList.add('polegar'); sorrir(sam, ms + 400); api.sfx('ding', 5);
+    setTimeout(() => { if (!sam.isConnected) return; sam.classList.remove('polegar'); outras.forEach(k => sam.classList.add(k)); }, ms);
+  }
+  function vidaSam(c, sam) {
+    const t = () => {
+      if (!cenaViva(c) || c.estado !== 'fora' || !sam.isConnected) return;
+      if (Math.random() < 0.4) legal(sam); else sorrir(sam, 1800 + Math.random() * 1600);
+      c.timers.push(setTimeout(t, 5000 + Math.random() * 5000));
+    };
+    c.timers.push(setTimeout(t, 6000));
   }
   function pavPeHTML(n) {
     const cap = n === 'a';
@@ -992,13 +1158,17 @@
     await Promise.all([p1, pularEntre(pav, nv.querySelector('.nv-pav'), pav, true, grav)]);
     if (!cenaViva(c)) return;
     c.estado = 'fora';
-    sam.classList.add(Math.random() < 0.5 ? 'danca1' : 'danca2'); api.sfx('festa');
+    /* na Terra ela já chega fazendo "legal" e sorrindo */
+    if (c.id === 'terra') { legal(sam, 2600); await falarQuem('sam', C.SAM.legal); await esperar(1200); if (!cenaViva(c) || c.estado !== 'fora') return; }
+    sam.classList.add(Math.random() < 0.5 ? 'danca1' : 'danca2'); sam.classList.add('sorri'); api.sfx('festa');
     if (c.id === 'lua') { await esperar(800); await falarQuem('sam', C.SAM.levinha); }
     await esperar(c.id === 'lua' ? 2500 : 4800); if (!cenaViva(c) || c.estado !== 'fora') return;
-    sam.classList.remove('danca1', 'danca2'); sam.classList.add('polegar'); api.sfx('ding', 5);
-    await falarQuem('sam', C.SAM.legal);
-    await esperar(1600); if (!cenaViva(c) || c.estado !== 'fora') return;
-    sam.classList.remove('polegar'); sam.classList.add('balanca');
+    sam.classList.remove('danca1', 'danca2', 'sorri');
+    legal(sam, 2600);
+    if (c.id !== 'terra') await falarQuem('sam', C.SAM.legal);
+    await esperar(c.id === 'terra' ? 2800 : 1600); if (!cenaViva(c) || c.estado !== 'fora') return;
+    sam.classList.add('balanca');
+    vidaSam(c, sam);
     c.saiu = true;
     if (c.id === 'marte') { await esperar(1800); if (cenaViva(c) && c.estado === 'fora') chegaAmandex(c); }
   }
@@ -1007,7 +1177,7 @@
     c.estado = 'entrando';
     const g = $('#xp-pouso .grupo-astro'), nv = g.querySelector('.cena-nave'), grav = (AMB[c.id] || {}).grav || 1;
     const sam = g.querySelector('.sam-pe'), pav = g.querySelector('.pav-pe');
-    sam.classList.remove('danca1', 'danca2', 'polegar', 'balanca');
+    sam.classList.remove('danca1', 'danca2', 'polegar', 'balanca', 'sorri');
     api.sfx('ding', 2);
     const p1 = pularEntre(sam, nv.querySelector('.nv-sam'), sam, false, grav).then(() => nv.querySelector('.nv-sam').classList.remove('some'));
     await new Promise(r => setTimeout(r, 250));

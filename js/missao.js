@@ -4,6 +4,10 @@
 (function () {
   'use strict';
   const PLANETAS = ['mercurio', 'venus', 'terra', 'marte', 'jupiter', 'saturno', 'urano', 'netuno'];
+  /* todos os astros onde a nave pode chegar, na ordem da viagem; depois de Netuno a viagem volta para o Sol */
+  const ASTROS = ['sol', 'mercurio', 'venus', 'terra', 'lua', 'marte', 'jupiter', 'saturno', 'urano', 'netuno'];
+  const proximo = id => ASTROS[(ASTROS.indexOf(id) + 1) % ASTROS.length];
+  const POEIRA = {mercurio: 0x9a8f84, venus: 0xd9a55a, terra: 0xc8b48c, lua: 0xbdbdbd, marte: 0xc9794f};
   const TEX = {mercurio: 'mercurio.jpg', venus: 'venus.jpg', terra: 'terra.jpg', marte: 'marte.jpg', jupiter: 'jupiter.jpg', saturno: 'saturno.jpg', urano: 'urano.jpg', netuno: 'netuno.jpg', lua: 'lua.jpg', sol: 'sol.jpg'};
   const LIM = {x: 10, yMin: -6, yMax: 9}; /* recalculado conforme o tamanho da tela, para a nave chegar até as bordas */
 
@@ -45,11 +49,11 @@
     const D = dados();
     raiz.innerHTML = `<div class="mj-fundo"></div>
       <div class="xp-topo">${casa()}<h2>Missão espacial</h2></div>
-      <div class="mj-lista">${PLANETAS.map((id, i) => { const f = D.feitas[id];
+      <div class="mj-lista">${ASTROS.map((id, i) => { const f = D.feitas[id];
         return `<button class="mj-planeta ${f ? 'feita' : ''}" data-id="${id}" style="--i:${i}">${mini(id)}<b>${C.CEU[id].so}</b>
           <span class="mj-estrelas" aria-label="${f ? f.estrelas + ' estrelas' : 'ainda não visitado'}">${[1, 2, 3].map(k => `<i class="${f && f.estrelas >= k ? 'on' : ''}"></i>`).join('')}</span>
           ${f ? '<span class="mj-distintivo" aria-label="Distintivo de exploradora"></span>' : ''}</button>`; }).join('')}</div>
-      <p class="mj-dica">Escolha o planeta da missão</p>`;
+      <p class="mj-dica">Escolha o destino da missão</p>`;
     $('#mj-casa').onclick = fechar;
     raiz.querySelectorAll('.mj-planeta').forEach(b => b.onclick = () => briefing(b.dataset.id));
   }
@@ -70,7 +74,7 @@
 
   /* ---------- 3. o jogo ---------- */
   function iniciarJogo(id) {
-    api.pararFala();
+    pararJogo(); api.pararFala();
     const D = dados();
     raiz.innerHTML = `<canvas id="mj-cv"></canvas>
       <div class="mj-cabine" aria-hidden="true"><div class="mj-parabrisa"></div><div class="mj-painel"><i></i><i></i><i></i><span class="mj-radar"></span></div><img class="mj-copiloto" src="img/pav-astronauta.webp" alt=""></div>
@@ -228,7 +232,8 @@
     const geoEst = new T.BufferGeometry(); geoEst.setAttribute('position', new T.BufferAttribute(gp, 3));
     const estrelas = new T.Points(geoEst, new T.PointsMaterial({color: 0xffffff, size: 0.35, sizeAttenuation: true, transparent: true, opacity: 0.9}));
     scene.add(estrelas);
-    const destino = new T.Mesh(new T.SphereGeometry(1, 64, 40), new T.MeshStandardMaterial({map: tex(TEX[id]), roughness: 1}));
+    const destino = new T.Mesh(new T.SphereGeometry(1, 64, 40), id === 'sol' ? new T.MeshBasicMaterial({map: tex(TEX[id])}) : new T.MeshStandardMaterial({map: tex(TEX[id]), roughness: 1}));
+    if (id === 'sol') { const halo = new T.Sprite(new T.SpriteMaterial({map: texBrilho('rgba(255,190,90,1)', 1.6), blending: T.AdditiveBlending, transparent: true, depthWrite: false})); halo.scale.setScalar(3.4); destino.add(halo); }
     destino.position.set(30, 8, -900); destino.scale.setScalar(14); scene.add(destino);
     if (id === 'saturno') {
       const gr = new T.RingGeometry(1.25, 2.3, 120, 1); const pos = gr.attributes.position, uv = gr.attributes.uv, v = new T.Vector3();
@@ -244,7 +249,7 @@
     const texCauda = texBrilho('rgba(150,220,255,1)', 1.1);
     const D = dados();
     est = {id, nave, destino, estrelas, geos, matRocha, matMeteoro, matCometa, texCauda,
-      x: 0, y: 0, vx: 0, vy: 0, t: 0, dur: 45 + PLANETAS.indexOf(id) * 6, dif: Math.max(0.6, Math.min(1.6, D.dif || 0.75)),
+      x: 0, y: 0, vx: 0, vy: 0, t: 0, dur: 40 + Math.max(0, PLANETAS.indexOf(id)) * 5, dif: Math.max(0.6, Math.min(1.6, D.dif || 0.75)),
       vel: 1, obst: [], proxSpawn: 2.5, escudo: 3, recarga: 0, invul: 0, treme: 0, batidas: 0, desvios: 0, semBater: 0, avisouCometa: false, chegando: false, pausado: false, fim: false};
     ajustar(); addEventListener('resize', ajustar);
   }
@@ -280,20 +285,45 @@
   /* ---------- obstáculos ---------- */
   function sortearTipo() {
     const r = Math.random(), d = est.dif;
-    if (r < 0.06) return 'planeta';
-    if (r < 0.14) return 'lua';
-    if (r < 0.22 && d > 0.7) return 'cometa';
-    if (r < 0.42) return 'meteoroide';
-    if (r < 0.56) return 'fragmentos';
+    if (r < 0.05) return 'planeta';
+    if (r < 0.14 && d > 0.7) return 'cometa';
+    if (r < 0.36) return 'meteoroide';
+    if (r < 0.5) return 'fragmentos';
     return 'asteroide';
   }
-  function criarObstaculo() {
+  /* tempo que um obstáculo leva do fundo até a nave (para mirar onde a nave está) */
+  const tempoChegada = (E, vz) => 230 / ((22 + 10 * E.dif) * Math.max(0.5, E.vel) * vz);
+  /* sorteia o próximo desafio: um obstáculo que vem na direção da nave, uma "parede" com uma passagem
+     longe da nave (obriga a mudar de lado ou de altura) ou pedras espalhadas pela tela toda */
+  function novoDesafio() {
+    const E = est, r = Math.random();
+    if (E.t > 6 && r < 0.22) return criarParede();
+    criarObstaculo(r < 0.72 ? 'mira' : 'solto');
+    if (E.t > 10 && Math.random() < 0.35) criarObstaculo('solto');
+  }
+  function criarParede() {
+    const E = est, horizontal = Math.random() < 0.6, z = -230;
+    /* a passagem fica sempre longe de onde a nave está agora */
+    const lim = horizontal ? [-LIM.x, LIM.x] : [LIM.yMin, LIM.yMax], pos = horizontal ? E.x : E.y, larg = lim[1] - lim[0];
+    let gap; do { gap = lim[0] + 1.5 + Math.random() * (larg - 3); } while (Math.abs(gap - pos) < larg * 0.32);
+    const abre = horizontal ? 4.6 : 4.2;
+    for (let v = lim[0] - 1; v <= lim[1] + 1; v += 2.6) {
+      if (Math.abs(v - gap) < abre / 2 + 0.9) continue;
+      const o = {tipo: 'asteroide', g: new T.Group(), r: 1.05 + Math.random() * 0.3, vz: 1, vx: 0, vy: 0, mx: 0, my: 0, spin: new T.Vector3(Math.random(), Math.random(), Math.random()).multiplyScalar(0.8), avisado: true, passou: false};
+      const m = new T.Mesh(E.geos[Math.floor(Math.random() * 3)], E.matRocha[Math.floor(Math.random() * 3)]); m.scale.setScalar(o.r); o.g.add(m); o.malha = m;
+      o.g.position.set(horizontal ? v : E.x + (Math.random() - 0.5) * 1.2, horizontal ? E.y + (Math.random() - 0.5) * 1.2 : v, z + (Math.random() - 0.5) * 3);
+      scene.add(o.g); E.obst.push(o);
+    }
+    copiloto(horizontal ? (gap > E.x ? M.alerta.direita : M.alerta.esquerda) : (gap > E.y ? M.alerta.cima : M.alerta.baixo));
+    E.proxSpawn += 1.2;
+  }
+  function criarObstaculo(jeito = 'mira') {
     const tipo = sortearTipo(), E = est;
-    const o = {tipo, g: new T.Group(), r: 1, vz: 1, vx: 0, vy: 0, spin: new T.Vector3(Math.random(), Math.random(), Math.random()).multiplyScalar(0.8), avisado: false, passou: false};
-    /* aparece mais perto de onde a nave está, para ela precisar desviar, mas nunca fechando todos os caminhos */
-    const mira = Math.random() < 0.55;
-    let x = mira ? E.x + (Math.random() - 0.5) * 3 : (Math.random() - 0.5) * LIM.x * 2.4;
-    let y = mira ? E.y + (Math.random() - 0.5) * 2 : LIM.yMin + Math.random() * (LIM.yMax - LIM.yMin);
+    const o = {tipo, g: new T.Group(), r: 1, vz: 1, vx: 0, vy: 0, mx: 0, my: 0, spin: new T.Vector3(Math.random(), Math.random(), Math.random()).multiplyScalar(0.8), avisado: false, passou: false};
+    /* nasce em qualquer ponto da tela (bordas incluídas); os que miram vêm em diagonal na direção de onde a nave está */
+    const mira = jeito === 'mira' && tipo !== 'planeta' && tipo !== 'cometa';
+    let x = (Math.random() - 0.5) * LIM.x * 2.6;
+    let y = LIM.yMin - 1 + Math.random() * (LIM.yMax - LIM.yMin + 2);
     const z = -230;
     if (tipo === 'asteroide') { o.r = 0.9 + Math.random() * 1.2 * Math.min(1.3, E.dif); const m = new T.Mesh(E.geos[Math.floor(Math.random() * 3)], E.matRocha[Math.floor(Math.random() * 3)]); m.scale.setScalar(o.r); o.g.add(m); o.malha = m; }
     else if (tipo === 'meteoroide') { o.r = 0.45 + Math.random() * 0.3; o.vz = 1.5; const m = new T.Mesh(E.geos[1], E.matMeteoro); m.scale.setScalar(o.r); o.g.add(m); o.malha = m;
@@ -308,6 +338,12 @@
       x = (Math.random() < 0.5 ? -1 : 1) * (LIM.x * 0.6 + o.r * 0.5); y = LIM.yMin + Math.random() * (LIM.yMax - LIM.yMin);
       const m = new T.Mesh(new T.SphereGeometry(o.r, 48, 32), new T.MeshStandardMaterial({map: tex(TEX[p]), roughness: 1})); o.g.add(m); o.malha = m; o.spin.set(0, 0.15, 0); }
     x = Math.max(-LIM.x - 8, Math.min(LIM.x + 8, x)); y = Math.max(LIM.yMin - 1, Math.min(LIM.yMax + 1, y));
+    if (mira) {
+      const tc = tempoChegada(E, o.vz); o.mira = true; o.mx = (E.x - x) / tc; o.my = (E.y - y) / tc;
+      /* brilho vermelho piscando: "esse está vindo em você!" */
+      o.alerta = new T.Sprite(new T.SpriteMaterial({map: E.texAlerta || (E.texAlerta = texBrilho('rgba(255,70,70,1)', 1.1)), blending: T.AdditiveBlending, transparent: true, opacity: 0.6, depthWrite: false}));
+      o.alerta.scale.setScalar(o.r * 4.2); o.g.add(o.alerta);
+    }
     o.g.position.set(x, y, z); scene.add(o.g); E.obst.push(o);
   }
   function removerObst(o) { scene.remove(o.g); o.g.traverse(m => { if (m.isMesh && m.geometry && !est.geos.includes(m.geometry)) m.geometry.dispose(); }); }
@@ -318,8 +354,9 @@
     if (!est || !renderer) return;
     const dt = Math.min(clock.getDelta(), 0.05);
     if (!est.pausado && !est.fim) atualizar(dt);
-    if (est.fim) atualizarChegada(dt);
-    posicionarCamera(dt);
+    if (est.pouso) atualizarPouso(dt);
+    else if (est.fim) atualizarChegada(dt);
+    if (!est.pouso) posicionarCamera(dt);
     renderer.render(scene, camera);
   }
   function atualizar(dt) {
@@ -332,7 +369,7 @@
     const vBase = (22 + 10 * E.dif) * E.vel;
     /* nave: segue os botões com suavidade */
     const ax = (dir.direita ? 1 : 0) - (dir.esquerda ? 1 : 0), ay = (dir.cima ? 1 : 0) - (dir.baixo ? 1 : 0);
-    E.vx += (ax * LIM.x * 1.1 - E.vx) * Math.min(1, dt * 6); E.vy += (ay * (LIM.yMax - LIM.yMin) * 0.55 - E.vy) * Math.min(1, dt * 6);
+    E.vx += (ax * LIM.x * 1.6 - E.vx) * Math.min(1, dt * 10); E.vy += (ay * (LIM.yMax - LIM.yMin) * 0.8 - E.vy) * Math.min(1, dt * 10);
     E.x = Math.max(-LIM.x, Math.min(LIM.x, E.x + E.vx * dt)); E.y = Math.max(LIM.yMin, Math.min(LIM.yMax, E.y + E.vy * dt));
     const n = E.nave;
     n.g.position.set(E.x, E.y, 0);
@@ -354,10 +391,16 @@
     if (prog > 0.8 && !E.chegando) { E.chegando = true; copiloto(M.chegando[E.id], true); }
     /* obstáculos */
     E.proxSpawn -= dt;
-    if (E.proxSpawn <= 0 && prog < 0.9) { criarObstaculo(); E.proxSpawn = (2.6 - E.dif * 0.9) * (0.7 + Math.random() * 0.6); }
+    if (E.proxSpawn <= 0 && prog < 0.9) { novoDesafio(); E.proxSpawn = (2.2 - E.dif * 0.8) * (0.7 + Math.random() * 0.6); }
     for (let i = E.obst.length - 1; i >= 0; i--) {
       const o = E.obst[i], g = o.g;
-      g.position.z += vBase * o.vz * dt; g.position.x += o.vx * dt * 4; g.position.y += o.vy * dt;
+      /* os que miram perseguem a nave até ficarem perto; daí seguem reto e dá tempo de desviar */
+      if (o.mira && !o.bateu && g.position.z < -55 && vBase > 0) {
+        const tr = Math.max(0.3, -g.position.z / (vBase * o.vz));
+        o.mx += ((E.x - g.position.x) / tr - o.mx) * Math.min(1, dt * 3); o.my += ((E.y - g.position.y) / tr - o.my) * Math.min(1, dt * 3);
+      }
+      if (o.alerta) o.alerta.material.opacity = o.bateu ? 0 : 0.35 + Math.abs(Math.sin(E.t * 8)) * 0.45;
+      g.position.z += vBase * o.vz * dt; g.position.x += o.vx * dt * 4 + o.mx * dt; g.position.y += o.vy * dt + o.my * dt;
       if (o.malha) { o.malha.rotation.x += o.spin.x * dt; o.malha.rotation.y += o.spin.y * dt; }
       else g.rotation.y += dt;
       const dx = g.position.x - E.x, dy = g.position.y - E.y, dz = g.position.z;
@@ -365,7 +408,7 @@
       if (!o.avisado && dz > -95 && dz < -55) {
         o.avisado = true;
         if (o.tipo === 'cometa' && !E.avisouCometa) { E.avisouCometa = true; copiloto(M.cometa); }
-        else if (Math.abs(dx) < o.r + 1.4 && Math.abs(dy) < o.r + 1.2 && (o.tipo === 'asteroide' || o.tipo === 'lua')) {
+        else if (Math.abs(dx) < o.r + 1.4 && Math.abs(dy) < o.r + 1.2 && o.tipo === 'asteroide') {
           let d = dx > 0 ? 'esquerda' : 'direita';
           if ((d === 'esquerda' && E.x < -LIM.x + 1.5) || (d === 'direita' && E.x > LIM.x - 1.5)) d = dy > 0 ? 'baixo' : 'cima';
           copiloto(M.alerta[d]); som('aviso');
@@ -385,9 +428,15 @@
     E.escudo = Math.max(0, E.escudo - 1); E.recarga = 0; mostrarEscudo();
     E.nave.escudo.material.opacity = 0.6;
     o.vx += (o.g.position.x - E.x) * 0.4; o.vy += (o.g.position.y - E.y) * 2;
-    som('escudo');
+    som('escudo'); vibrar(140);
     copiloto(M.escudo);
     raiz.classList.remove('bateu'); void raiz.offsetWidth; raiz.classList.add('bateu');
+  }
+  /* vibração ao bater: Android usa navigator.vibrate; no iPhone (iOS 18+) um "switch" escondido dá um toque de vibração.
+     O iPad não tem motor de vibração. */
+  function vibrar(ms) {
+    try { if (navigator.vibrate && navigator.vibrate(ms)) return; } catch (e) {}
+    try { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); l.appendChild(i); l.style.cssText = 'position:fixed;opacity:0;pointer-events:none;left:-99px'; document.body.appendChild(l); l.click(); setTimeout(() => l.remove(), 50); } catch (e) {}
   }
   function mostrarEscudo() { const e = $('#mj-escudo'); if (e) e.querySelectorAll('i').forEach((i, k) => i.classList.toggle('vazio', k >= est.escudo)); }
   function posicionarCamera(dt) {
@@ -439,8 +488,8 @@
       <span class="mj-estrelas grande">${[1, 2, 3].map(k => `<i class="${estrelas >= k ? 'on' : ''}"></i>`).join('')}</span></div>
       <h3>Missão cumprida!</h3><p id="mj-premio-txt">${M.cumprida}</p>
       <div class="mj-quiz" hidden>${op.map(p => `<button class="mj-op" data-p="${p}">${mini(p)}</button>`).join('')}</div>
-      <div class="mj-brief-botoes"><button class="xp-bt" id="mj-de-novo">Jogar de novo</button><button class="xp-bt xp-pousar" id="mj-outra">Outras missões</button></div></div>`);
-    $('#mj-de-novo').onclick = () => iniciarJogo(id); $('#mj-outra').onclick = mapaMissoes;
+      ${botoesViagem(id, true)}</div>`);
+    ligarBotoesViagem(id);
     api.confete(); api.sfx('festa');
     await api.falar(M.cumprida);
     const txt = $('#mj-premio-txt'); if (!txt) return;
@@ -451,6 +500,108 @@
       if (b.dataset.p === id) { b.classList.add('certo'); api.confete(b); api.sfx('acerto'); txt.textContent = M.certo; await api.falar(M.certo); }
       else { b.classList.add('errado'); api.sfx('erro'); txt.textContent = C.F.tenta; api.falar(C.F.tenta); }
     });
+  }
+
+  /* ---------- 5. continuar a viagem: pousar, seguir em frente ou escolher outro destino ---------- */
+  function botoesViagem(id, comPouso) {
+    const prox = proximo(id), pousa = C.EXPED.astros[id] && C.EXPED.astros[id].pousa;
+    return `<div class="mj-brief-botoes mj-viagem">
+      ${comPouso ? `<button class="xp-bt xp-pousar" id="mj-pousar">${id === 'sol' ? 'Chegar perto' : pousa ? 'Pousar' : 'Flutuar nas nuvens'}</button>` : ''}
+      <button class="xp-bt mj-seguir" id="mj-seguir">Seguir em frente ${mini(prox)} <span>${C.CEU[prox].so}</span></button>
+      <button class="xp-bt" id="mj-outro">Outro destino</button></div>`;
+  }
+  function ligarBotoesViagem(id) {
+    const b = $('#mj-pousar'); if (b) b.onclick = () => pousar();
+    $('#mj-seguir').onclick = () => seguirViagem(proximo(id));
+    $('#mj-outro').onclick = escolherDestino;
+  }
+  async function seguirViagem(id) {
+    api.pararFala();
+    iniciarJogo(id);
+  }
+  function escolherDestino() {
+    api.pararFala();
+    raiz.querySelector('.mj-escolher')?.remove();
+    const atual = est && est.id;
+    raiz.insertAdjacentHTML('beforeend', `<div class="mj-escolher"><h3>Para onde vamos agora?</h3>
+      <div class="mj-escolher-lista">${ASTROS.filter(a => a !== atual).map(a => `<button class="mj-planeta" data-id="${a}">${mini(a)}<b>${C.CEU[a].so}</b></button>`).join('')}</div>
+      <button class="xp-bt" id="mj-escolher-volta">‹ Voltar</button></div>`);
+    raiz.querySelectorAll('.mj-escolher .mj-planeta').forEach(b => b.onclick = () => seguirViagem(b.dataset.id));
+    $('#mj-escolher-volta').onclick = () => raiz.querySelector('.mj-escolher')?.remove();
+  }
+  /* a nave chega pertinho do astro e desce devagar com jatos de ar embaixo; ao tocar o chão, levanta poeira */
+  function pousar() {
+    const E = est; if (!E || E.pouso) return;
+    raiz.querySelector('.mj-premio')?.remove(); raiz.querySelector('.mj-escolher')?.remove();
+    api.pararFala();
+    const info = C.EXPED.astros[E.id] || {}, tipo = E.id === 'sol' ? 'sol' : info.pousa ? 'chao' : 'gas';
+    const R = tipo === 'sol' ? 70 : 320, chao = -1.6;
+    const centro = tipo === 'sol' ? new T.Vector3(0, 2, -110) : new T.Vector3(0, chao - R, -8);
+    E.destino.children.forEach(c => { if (!c.isSprite) c.visible = false; });
+    const n = E.nave;
+    const jatos = [];
+    if (tipo !== 'sol') for (const [x, z, s] of [[-0.55, 0.4, 1], [0.55, 0.4, 1], [0, -0.6, 0.85]]) {
+      const j = new T.Sprite(new T.SpriteMaterial({map: texBrilho('rgba(215,245,255,1)', 1.3), blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.9}));
+      j.center.set(0.5, 1); j.position.set(x, -0.75, z); j.scale.set(0.55 * s, 2.4 * s, 1); n.g.add(j); jatos.push(j);
+    }
+    E.pouso = {t: 0, tipo, R, chao, centro, posIni: E.destino.position.clone(), escIni: E.destino.scale.x, naveIni: n.g.position.clone(), jatos, poeira: [], tocou: false, camIni: camera.position.clone(), rotIni: E.destino.rotation.x};
+    n.g.rotation.set(0, 0, 0);
+    if (tipo === 'sol') n.escudo.material.opacity = 0.45;
+    { const f = $('#mj-fala'); if (f) { f.querySelector('p').textContent = M.pousando; f.classList.add('ativo'); clearTimeout(f._t); f._t = setTimeout(() => f.classList.remove('ativo'), 4000); } }
+    som('chegada');
+  }
+  function atualizarPouso(dt) {
+    const E = est, Q = E.pouso, n = E.nave; Q.t += dt;
+    const ease = k => 1 - Math.pow(1 - Math.min(1, k), 3);
+    /* 1) o astro cresce até virar o chão lá embaixo */
+    const a = ease(Q.t / 3);
+    E.destino.position.lerpVectors(Q.posIni, Q.centro, a);
+    E.destino.scale.setScalar(Q.escIni + (Q.R - Q.escIni) * a);
+    if (!Q.tocou) E.destino.rotation.y += dt * 0.02 * (1 - a);
+    /* gira o astro para a nave descer perto do equador (e não no polo gelado) */
+    if (Q.tipo !== 'sol') E.destino.rotation.x = Q.rotIni + (Math.PI / 2 - Q.rotIni) * a;
+    /* 2) a nave desce devagar; os jatos vão encurtando perto do chão */
+    const alvoY = Q.tipo === 'chao' ? Q.chao + 0.85 : Q.tipo === 'gas' ? Q.chao + 2.6 : 1.5;
+    const d = ease(Math.max(0, Q.t - 0.6) / 4.4);
+    const yIni = 7;
+    if (Q.t < 0.6) n.g.position.lerp(new T.Vector3(0, yIni, -8), Math.min(1, dt * 3));
+    else n.g.position.set(0, yIni + (alvoY - yIni) * d + (Q.tipo !== 'chao' && d >= 1 ? Math.sin(Q.t * 1.6) * 0.25 : 0), -8);
+    n.g.rotation.z = Math.sin(Q.t * 2.2) * 0.04 * (1 - d);
+    const pulso = 0.85 + Math.sin(Q.t * 38) * 0.15;
+    Q.jatos.forEach((j, i) => { const alto = (Q.tocou ? 0 : 2.4 - d * 1.6) * pulso; j.scale.set((i === 2 ? 0.47 : 0.55) * (0.9 + pulso * 0.1), Math.max(0.01, alto), 1); j.material.opacity = Q.tocou ? Math.max(0, j.material.opacity - dt * 2) : 0.9; });
+    n.motores.forEach(m => m.scale.setScalar(0.4 * pulso));
+    /* câmera atrás e um pouco acima, olhando a nave descer */
+    camera.position.lerp(new T.Vector3(0, 2.6, 4.5), Math.min(1, dt * 2));
+    camera.lookAt(0, n.g.position.y * 0.5, -10);
+    /* 3) tocou o chão: poeira subindo para os lados */
+    if (Q.tipo === 'chao' && d >= 1 && !Q.tocou) {
+      Q.tocou = true; som('escudo');
+      raiz.classList.remove('bateu'); void raiz.offsetWidth; raiz.classList.add('bateu');
+      const cor = POEIRA[E.id] || 0xd0c8bc;
+      for (let i = 0; i < 46; i++) {
+        const sp = new T.Sprite(new T.SpriteMaterial({map: texBrilho('rgba(255,255,255,1)', 1), color: cor, transparent: true, depthWrite: false, opacity: 0.75}));
+        const ang = Math.random() * Math.PI * 2, v = 1.2 + Math.random() * 3.2;
+        sp.position.set((Math.random() - 0.5) * 2.4, Q.chao + 0.15, -8 + (Math.random() - 0.5) * 3);
+        sp.scale.setScalar(0.6 + Math.random() * 0.6); scene.add(sp);
+        Q.poeira.push({sp, vx: Math.cos(ang) * v, vz: Math.sin(ang) * v * 0.6, vy: 0.4 + Math.random() * 1.2, vida: 1.6 + Math.random() * 1.2, t: 0});
+      }
+    }
+    for (let i = Q.poeira.length - 1; i >= 0; i--) {
+      const p = Q.poeira[i]; p.t += dt; const k = p.t / p.vida;
+      p.sp.position.x += p.vx * dt; p.sp.position.z += p.vz * dt; p.sp.position.y += p.vy * dt; p.vx *= 0.97; p.vz *= 0.97; p.vy *= 0.96;
+      p.sp.scale.setScalar(p.sp.scale.x + dt * 1.6); p.sp.material.opacity = 0.75 * (1 - k);
+      if (k >= 1) { scene.remove(p.sp); p.sp.material.dispose(); Q.poeira.splice(i, 1); }
+    }
+    if (!Q.falou && d >= 1) {
+      Q.falou = true;
+      const info = C.EXPED.astros[E.id];
+      setTimeout(async () => {
+        if (!est || est !== E || !raiz) return;
+        raiz.insertAdjacentHTML('beforeend', `<div class="mj-pousado"><p>${info ? info.pouso : ''}</p>${botoesViagem(E.id, false)}</div>`);
+        ligarBotoesViagem(E.id);
+        if (info) { api.pararFala(); await api.falar(info.pouso); }
+      }, Q.tipo === 'chao' ? 900 : 300);
+    }
   }
   const mistura = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 

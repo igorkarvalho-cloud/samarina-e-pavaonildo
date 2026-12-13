@@ -2,6 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<script>
+/* Segurança da versão pública (GitHub Pages):
+   - CSP: o app só pode carregar arquivos dele mesmo; nada de scripts, imagens ou conexões de outros sites.
+   - Ninguém pode colocar o app dentro de outro site (moldura) para enganar quem usa. */
+(function () {
+  if (!/\.github\.io$/.test(location.hostname)) return;
+  var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
+  m.content = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+  document.head.appendChild(m);
+  if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = 'none'; } }
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="apple-touch-icon" sizes="152x152" href="icone-152.png?v=2">
@@ -230,6 +243,13 @@ body.em-expedicao .topo,body.em-expedicao main{visibility:hidden}
 @keyframes somepeg{80%{opacity:1}100%{opacity:0}}
 .po{position:absolute;width:8px;height:8px;border-radius:50%;opacity:.8;animation:po var(--t,.8s) ease-out forwards}
 @keyframes po{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.jatos{position:absolute;left:0;right:0;top:84%;height:95%;pointer-events:none;transition:opacity .5s}
+.jatos.apaga{opacity:0}
+.jatos i{position:absolute;top:0;width:13%;height:100%;margin-left:-6.5%;background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(200,240,255,.75) 30%,rgba(170,215,255,.35) 70%,rgba(170,215,255,0) 100%);clip-path:polygon(32% 0,68% 0,100% 100%,0 100%);filter:blur(2px);transform-origin:50% 0;animation:jato .08s ease-in-out infinite alternate}
+.jatos i:nth-child(1){left:30%}.jatos i:nth-child(2){left:57%;width:15%;margin-left:-7.5%}.jatos i:nth-child(3){left:82%}
+@keyframes jato{from{transform:scale(.92,.86);opacity:.75}to{transform:scale(1.06,1.08);opacity:1}}
+.poeira-pouso{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(var(--c),.8) 0%,rgba(var(--c),.45) 45%,rgba(var(--c),0) 70%);transform:translate(-50%,-50%) scale(.3);opacity:0;animation:poeiraPouso var(--t,1.6s) ease-out forwards}
+@keyframes poeiraPouso{0%{opacity:.95;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.8)}}
 canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .clarao{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .clarao.pisca{animation:pisca .6s ease}
@@ -509,6 +529,15 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .mj-brief-trip{display:flex;gap:10px}.mj-brief-trip img{width:76px;height:76px;border-radius:50%;box-shadow:0 0 0 3px #fff}
 .mj-brief p{margin:0;font-family:'Baloo 2';font-size:clamp(24px,4vw,36px);text-shadow:0 2px 10px rgba(0,0,0,.6)}
 .mj-brief-botoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.mj-viagem .mj-seguir{display:inline-flex;align-items:center;gap:8px}
+.mj-viagem .mj-seguir img{width:34px;height:34px}
+.mj-escolher{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:80px 16px 24px;background:rgba(10,6,30,.88);text-align:center}
+.mj-escolher h3{margin:0;font-family:'Baloo 2';font-size:clamp(28px,5vw,44px);color:#F7CF55}
+.mj-escolher-lista{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:900px}
+.mj-escolher-lista .mj-planeta{width:clamp(96px,16vw,130px)}
+.mj-pousado{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:7;width:min(94vw,760px);display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 18px;border-radius:24px;background:rgba(15,10,40,.72);backdrop-filter:blur(6px);text-align:center;animation:mjSobe .5s ease-out}
+.mj-pousado p{margin:0;font-size:clamp(17px,2.4vw,22px);font-weight:800;color:#fff}
+@keyframes mjSobe{from{opacity:0;transform:translate(-50%,30px)}}
 #mj-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mj.bateu #mj-cv{animation:mjbate .4s ease}
 @keyframes mjbate{20%{filter:brightness(1.6) hue-rotate(-20deg)}}
@@ -654,11 +683,15 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .sam-pe svg *{transform-box:view-box}
 .traje-a{--t1:#fbfaff;--t2:#d9d2ee;--t3:#7b4bd1}
 .traje-b{--t1:#ddd0f7;--t2:#b39ee6;--t3:#6a3fc4}
-.sam-pe .sp-cab{position:absolute;left:7%;top:0;width:86%;transform-origin:50% 85%}
-.sam-pe .sp-cab:not(.cap){left:14%;width:72%;top:1%}
-.sam-pe .sp-cab img{display:block;width:100%;height:auto}
+.sam-pe .sp-cab{position:absolute;inset:0;transform-origin:50% 42.7%;pointer-events:none}
+.sam-pe .sp-rosto{position:absolute;left:1.4%;top:2.2%;width:70%;aspect-ratio:360/328;filter:drop-shadow(0 3px 3px rgba(40,20,80,.25))}
+.sam-pe .sp-rosto img{position:absolute;inset:0;display:block;width:100%;height:100%;transition:opacity .35s}
+.sam-pe .sp-cab.cap .sp-rosto{clip-path:ellipse(43% 47% at 69.5% 57.5%)}
+.sam-pe .sp-r2{opacity:0}
+.sam-pe.sorri .sp-r2{opacity:1}
+.sam-pe .sp-capacete{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:none}
 .sam-pe .boca,.sam-calor .boca{position:absolute;left:69.5%;top:62.8%;width:8%;height:3.4%;margin:-1.7% 0 0 -4%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#8a2a3a,#4a0d18);opacity:0;transform:scaleY(.3)}
-.sam-pe .sp-cab:not(.cap) .boca{left:70.8%;top:63.7%}
+.sam-pe .boca{left:50%;top:34.4%;width:9%;height:1.7%;margin:-.85% 0 0 -4.5%}
 .sam-calor .boca{left:66.4%;top:66.4%;width:9%;height:4%}
 .sam-pe.fala .boca,.sam-calor.fala .boca{opacity:.9;animation:bocaFala .22s ease-in-out infinite alternate}
 @keyframes bocaFala{from{transform:scaleY(.25)}to{transform:scaleY(1.15)}}
@@ -666,12 +699,14 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 @keyframes samFalaCab{from{rotate:-3deg}to{rotate:3deg}}
 .sam-pe .sp-be{transform-origin:47.5px 150px;transition:transform .4s}
 .sam-pe .sp-bd{transform-origin:152.5px 150px;transition:transform .4s}
-.sam-pe .sp-polegar{transform-origin:152.5px 211px;opacity:0;transition:opacity .2s,transform .4s}
+.sam-pe .sp-frente{transform-origin:146px 146px;opacity:0;transform:scale(.4)}
 .sam-pe .sp-perna{transform-origin:100px 205px}
-.sam-pe.polegar .sp-bd{transform:rotate(-135deg)}
-.sam-pe.polegar .sp-polegar{opacity:1;transform:rotate(135deg)}
-.sam-pe.polegar .sp-mao{opacity:0}
-.sam-pe.polegar .sp-cab{rotate:-6deg;transition:rotate .4s}
+.sam-pe.polegar .sp-bd{opacity:0}
+.sam-pe.polegar .sp-frente{animation:samLegal .5s cubic-bezier(.3,1.7,.5,1) forwards}
+@keyframes samLegal{0%{opacity:0;transform:scale(.4) translate(10px,10px)}60%{opacity:1;transform:scale(1.18)}100%{opacity:1;transform:scale(1)}}
+.sam-pe.polegar .sp-cab{rotate:-5deg;transition:rotate .4s}
+.sam-pe.polegar .sp-todo{animation:samLegalCorpo .5s ease-out}
+@keyframes samLegalCorpo{40%{transform:translateY(-3%) rotate(-2deg)}}
 .sam-pe.danca1 .sp-todo{animation:samPula .7s ease-in-out infinite}
 .sam-pe.danca1 .sp-be{animation:samBracoE .7s ease-in-out infinite}
 .sam-pe.danca1 .sp-bd{animation:samBracoD .7s ease-in-out infinite}
@@ -846,11 +881,13 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .amb img.fig{width:110px;height:110px;object-fit:contain}
 .op .num{font-family:'Baloo 2';font-size:84px;color:var(--violeta);line-height:1}
 .op .pal{font-family:'Baloo 2';font-size:34px;color:var(--tinta)}
+.op .pal-cor,.op .pal-fig{display:flex;flex-direction:column;align-items:center;gap:8px}
+.op .pal-cor .bolinha{width:84px;height:84px;border-radius:50%;border:6px solid #fff;box-shadow:0 0 0 3px #E7DCF5}
+.op .pal-fig .fig{width:110px;height:110px}
 .op:has(img.astro){background:radial-gradient(120% 90% at 50% 30%,#2b2066,#120c2e)}
 .op.certo{background:#E3F7F0;box-shadow:0 7px 0 var(--esm)}
 .op.errado{background:#FBEFF4;box-shadow:0 7px 0 #e7b6c8;opacity:.75}
 .op.dica{animation:brilho 1s ease-in-out infinite}
-.op.chute{outline:6px dashed var(--ouro);outline-offset:4px}
 .op .marca{position:absolute;top:-22px;right:-8px;width:74px}
 @keyframes brilho{0%,100%{box-shadow:0 7px 0 var(--lavanda),0 0 0 0 rgba(233,196,106,.0)}50%{box-shadow:0 7px 0 var(--lavanda),0 0 0 10px rgba(233,196,106,.55)}}
 .sn{display:flex;gap:16px}.sn button{flex:1;min-height:110px;border-radius:30px;background:#fff;box-shadow:0 7px 0 var(--lavanda);display:grid;place-items:center}
@@ -1025,8 +1062,43 @@ const CHAVE = 'mundo-samarina-v1';
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const novaArea = () => ({nivel: 1, seq: 0, err: 0, acertos: 0, tent: 0});
 const padrao = () => ({v: 1, atualizado: 0, areas: {astro: novaArea(), mat: novaArea(), idio: novaArea()}, penas: [], dias: {}, vistos: {}, cfg: {limite: 15, voz: 'pavao', vel: 1}});
+/* Segurança: o progresso salvo (no aparelho ou na nuvem) é conferido antes de usar.
+   Só entram números, textos curtos e campos conhecidos; qualquer coisa estranha é descartada. */
+function limpa(v, n = 0) {
+  if (n > 6) return undefined;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'string') return v.replace(/[<>"'`&]/g, '').slice(0, 120);
+  if (Array.isArray(v)) return v.slice(0, 1000).map(x => limpa(x, n + 1));
+  if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v).slice(0, 2000)) { if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue; o[k.slice(0, 40)] = limpa(v[k], n + 1); } return o; }
+  return undefined;
+}
+const inteiro = (x, min, max) => Math.min(max, Math.max(min, Math.round(Number(x) || 0)));
+const objeto = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+function carregarProgresso(bruto) {
+  const d = objeto(limpa(bruto)), base = padrao(), p = Object.assign(base, d);
+  p.areas = objeto(d.areas);
+  for (const k of ['astro', 'mat', 'idio']) {
+    const a = Object.assign(novaArea(), objeto(p.areas[k]));
+    a.nivel = inteiro(a.nivel || 1, 1, 4); for (const c of ['seq', 'err', 'acertos', 'tent']) a[c] = inteiro(a[c], 0, 1e7);
+    p.areas[k] = a;
+  }
+  p.penas = (Array.isArray(d.penas) ? d.penas : []).filter(x => x && typeof x === 'object').map(x => ({area: ['astro', 'mat', 'idio', 'missao'].includes(x.area) ? x.area : 'missao', motivo: String(x.motivo || ''), data: String(x.data || '').slice(0, 10)}));
+  p.dias = objeto(d.dias);
+  for (const [k, v] of Object.entries(p.dias)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== 'object') { delete p.dias[k]; continue; }
+    v.min = Math.max(0, Number(v.min) || 0); v.passo = inteiro(v.passo, 0, 9); v.acertos = inteiro(v.acertos, 0, 1e7); v.tent = inteiro(v.tent, 0, 1e7); v.missao = v.missao === true;
+  }
+  p.vistos = objeto(d.vistos); p.selos = objeto(d.selos);
+  if ('missaoEsp' in d) p.missaoEsp = objeto(d.missaoEsp);
+  const cfg = Object.assign(padrao().cfg, objeto(d.cfg));
+  if (!['pavao', 'claude-airy', 'claude-glassy', 'claude-buttery', 'claude-rounded', 'aparelho'].includes(cfg.voz)) cfg.voz = 'pavao';
+  if (![0.9, 1, 1.1].includes(cfg.vel)) cfg.vel = 1;
+  p.cfg = cfg; p.atualizado = Math.max(0, Number(d.atualizado) || 0);
+  return p;
+}
 let P = padrao();
-try { const s = localStorage.getItem(CHAVE); if (s) P = Object.assign(padrao(), JSON.parse(s)); } catch (e) {}
+try { const s = localStorage.getItem(CHAVE); if (s) P = carregarProgresso(JSON.parse(s)); } catch (e) { P = padrao(); }
 if (!P.cfg.vozV2) { P.cfg.voz = 'pavao'; P.cfg.vozV2 = 1; }
 const dia = () => (P.dias[hoje()] ||= {min: 0, missao: false, acertos: 0, tent: 0});
 let nuvem = null, salvando = false, pendente = false, tSalva = 0;
@@ -1042,7 +1114,7 @@ async function ligarNuvem() {
     const snap = await Promise.race([ref.get(), new Promise((_, r) => setTimeout(() => r(new Error('tempo')), 10000))]);
     if (snap.exists && !snap.metadata?.fromCache) {
       const d = snap.data();
-      if ((d.atualizado || 0) > (P.atualizado || 0)) { P = Object.assign(padrao(), JSON.parse(JSON.stringify(d))); if (!P.cfg.vozV2) { P.cfg.voz = 'pavao'; P.cfg.vozV2 = 1; } try { localStorage.setItem(CHAVE, JSON.stringify(P)); } catch (e) {} if (tela === 'inicio') inicio(); }
+      if ((d.atualizado || 0) > (P.atualizado || 0)) { P = carregarProgresso(JSON.parse(JSON.stringify(d))); if (!P.cfg.vozV2) { P.cfg.voz = 'pavao'; P.cfg.vozV2 = 1; } try { localStorage.setItem(CHAVE, JSON.stringify(P)); } catch (e) {} if (tela === 'inicio') inicio(); }
     }
     nuvem = ref;
     if (!snap.exists || (P.atualizado || 0) > ((snap.exists && snap.data().atualizado) || 0)) enviar();
@@ -1423,20 +1495,6 @@ async function pergunta(q, abertura) {
   ops.forEach((b, k) => b.onclick = () => tocou(k));
   if (abertura) { balao(abertura); await falar(abertura); }
   await dicaUmaVez('pergunta', F.arrastaPav);
-  if (q.opcoes.length > 1 && !q.lerOpcoes && Math.random() < 0.3) {
-    travado = true;
-    const chute = sorte(q.opcoes.map((_, k) => k).filter(k => k !== q.certa));
-    await fazerPergunta(); travado = true;
-    ops[chute].classList.add('chute');
-    ops[chute].insertAdjacentHTML('beforeend', `<img class="marca" src="img/pavaonildo.png" alt="">`);
-    balao(F.chute);
-    document.getElementById('extra').innerHTML = `<div class="sn"><button id="bt-sim" aria-label="Sim, acertou">${FIG.sim()}</button><button id="bt-nao" aria-label="Não, errou">${FIG.nao()}</button></div>`;
-    falar(F.chute);
-    const limpar = () => { document.getElementById('extra').innerHTML = ''; ops[chute].classList.remove('chute'); ops[chute].querySelector('.marca')?.remove(); travado = false; };
-    document.getElementById('bt-nao').onclick = async () => { pararFala(); limpar(); ops[chute].classList.add('errado'); sfx('pop'); balao(F.errei); await falar(F.errei); };
-    document.getElementById('bt-sim').onclick = async () => { pararFala(); limpar(); erros = 2; ops[q.certa].classList.add('dica'); balao(F.calma); await falar(F.calma); };
-    return;
-  }
   fazerPergunta();
 }
 
@@ -1713,7 +1771,7 @@ function conversa() {
     <div class="palco">${pavHTML()}<div class="balao" id="balao">${esc(F.conversaOi)}</div></div>
     <div class="conversa" id="msgs"></div>
     ${ditado ? `<button class="mic" id="bt-mic" aria-label="Falar com o Pavãonildo">${ICON.mic}</button><p class="nota" style="text-align:center">Toque no microfone, fale, e toque de novo para enviar.</p>` : ''}
-    <form class="escrever" id="f-escrever"><input id="in-txt" autocomplete="off" placeholder="${ditado ? 'Ou um adulto escreve aqui' : 'Um adulto escreve aqui o que a Samarina disse'}" aria-label="Mensagem para o Pavãonildo"><button class="grande" style="min-height:56px;padding:0 22px">${ICON.play}</button></form>
+    <form class="escrever" id="f-escrever"><input id="in-txt" autocomplete="off" maxlength="300" placeholder="${ditado ? 'Ou um adulto escreve aqui' : 'Um adulto escreve aqui o que a Samarina disse'}" aria-label="Mensagem para o Pavãonildo"><button class="grande" style="min-height:56px;padding:0 22px">${ICON.play}</button></form>
     <p class="nota">As respostas vêm da inteligência artificial do Claude, com regras para crianças. Um adulto deve acompanhar a conversa.</p></section>`;
   falar(F.conversaOi);
   const msgs = document.getElementById('msgs');
@@ -1721,7 +1779,7 @@ function conversa() {
   historia.forEach(m => add(m.role === 'user' ? 'ela' : 'ele', m.content));
   let ocupado = false;
   async function enviarMsg(t) {
-    t = t.trim(); if (!t || ocupado) return;
+    t = t.trim().slice(0, 300); if (!t || ocupado) return;
     ocupado = true; pararFala(); add('ela', t); historia.push({role: 'user', content: t});
     const d = add('ele', '…');
     try {
@@ -1752,7 +1810,7 @@ function conversa() {
 function portao(depois) {
   marcarTela('pais'); pararFala(); pararJogo();
   const a = 6 + Math.floor(Math.random() * 4), b = 4 + Math.floor(Math.random() * 5);
-  app.innerHTML = `<section class="portao cartao"><h3>Área dos pais</h3><p>Para entrar, responda: quanto é <b>${a} × ${b}</b>?</p><form id="f-portao" class="escrever"><input id="in-portao" inputmode="numeric" autocomplete="off" aria-label="Resposta"><button class="grande" style="min-height:56px;padding:0 22px">${ICON.play}</button></form><p class="nota" id="aviso-portao"></p><button class="btn2" id="bt-sair">Voltar</button></section>`;
+  app.innerHTML = `<section class="portao cartao"><h3>Área dos pais</h3><p>Para entrar, responda: quanto é <b>${a} × ${b}</b>?</p><form id="f-portao" class="escrever"><input id="in-portao" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="Resposta"><button class="grande" style="min-height:56px;padding:0 22px">${ICON.play}</button></form><p class="nota" id="aviso-portao"></p><button class="btn2" id="bt-sair">Voltar</button></section>`;
   document.getElementById('bt-sair').onclick = inicio;
   document.getElementById('f-portao').onsubmit = e => { e.preventDefault(); if (Number(document.getElementById('in-portao').value) === a * b) depois(); else document.getElementById('aviso-portao').textContent = 'Resposta errada. Tente de novo.'; };
 }

@@ -39,3 +39,10 @@ img/              personagens, astros e texturas
 - Personagens: imagens criadas para este projeto. Uso pessoal: as imagens da Samarina e do Pavãonildo não podem ser reutilizadas.
 
 Feito por **Igor Oliveira de Carvalho**, estudante de Engenharia de Software (Uninter).
+
+## Segurança
+
+- O app não tem login, anúncios, compras nem servidor próprio: é só uma página estática.
+- Na versão do GitHub Pages, uma política de segurança (CSP) só deixa o app carregar os próprios arquivos e bloqueia conexões com outros sites. O app também não abre dentro de outros sites.
+- O progresso salvo no aparelho é conferido antes de ser usado (só números, textos curtos e campos conhecidos).
+- O Three.js é a cópia oficial da versão r160 publicada no npm.
