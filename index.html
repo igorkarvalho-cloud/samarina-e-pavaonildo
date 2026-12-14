@@ -1406,7 +1406,7 @@ const apiEspaco = () => ({C, P: () => P, salvar, falar, falarComo, pararFala, sf
   ICON_SOM: ICON.som, ICON_CASA: document.querySelector('#bt-casa svg').outerHTML});
 async function abrirMissaoEspacial(aoSair) {
   pararFala(); marcarTela('missao-espacial');
-  try { await carregarScript('vendor/three.min.js'); await carregarScript('js/missao.js'); }
+  try { await carregarScript('vendor/three.min.js'); await carregarScript('js/mundos.js'); await carregarScript('js/missao.js'); }
   catch (e) { return; }
   window.MissaoEspacial.abrir(apiEspaco(), {aoSair: typeof aoSair === 'function' ? aoSair : null});
 }

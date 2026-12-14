@@ -28,6 +28,7 @@ index.html        app principal (telas, jogos, Pavãonildo animado)
 js/conteudo.js    perguntas, lições do Livro Mágico e falas
 js/expedicao.js   Expedição espacial (3D)
 js/missao.js      minigame Missão espacial (3D)
+js/mundos.js      o mundo em volta da nave em cada pouso (rio, mar, bichos, vulcões, nuvens, anéis...)
 audio/            falas gravadas, em pacotes
 img/              personagens, astros e texturas
 ```

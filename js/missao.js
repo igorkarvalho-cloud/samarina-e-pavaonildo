@@ -534,7 +534,8 @@
   const TERRENO = {
     lua: {tex: 'lua.jpg', cor: 0xb9b6b0, crateras: 40, prof: 0.24, pedras: 34, corPedra: 0x8d8a85, terraCeu: true},
     mercurio: {tex: 'mercurio.jpg', cor: 0xa8998a, crateras: 46, prof: 0.24, pedras: 30, corPedra: 0x7d7064},
-    marte: {tex: 'marte.jpg', cor: 0xd08a62, crateras: 12, prof: 0.16, pedras: 46, corPedra: 0x7a3a22}
+    marte: {tex: 'marte.jpg', cor: 0xd08a62, crateras: 12, prof: 0.16, pedras: 46, corPedra: 0x7a3a22},
+    venus: {tex: 'marte.jpg', cor: 0xb8763c, crateras: 4, prof: 0.1, pedras: 60, corPedra: 0x3e2418}
   };
   function criarTerreno(id, chao, R) {
     const K = TERRENO[id]; if (!K) return null;
@@ -614,11 +615,26 @@
     }
     E.pouso = {t: 0, tipo, R, chao, centro, posIni: E.destino.position.clone(), escIni: E.destino.scale.x, naveIni: n.g.position.clone(), jatos, poeira: [], tocou: false, camIni: camera.position.clone(), rotIni: E.destino.rotation.x};
     if (tipo === 'chao') { const ter = criarTerreno(E.id, chao, R); if (ter) { scene.add(ter); E.pouso.terreno = ter; } }
+    /* o mundo de cada astro em volta da nave: céu, água, plantas, bichos, montanhas, nuvens... (js/mundos.js) */
+    if (tipo !== 'sol' && window.MundosPouso) {
+      try {
+        const mundo = MundosPouso.criar(T, E.id, {chao, R, terreno: E.pouso.terreno || null, tex, texBrilho});
+        scene.add(mundo.g); E.pouso.mundo = mundo;
+        if (mundo.nevoa) scene.fog = new T.Fog(mundo.nevoa.cor, 9000, 20000);
+        /* as nebulosas coloridas do espaço somem quando entra o céu do planeta */
+        E.pouso.nebulas = mundo.semEstrelas ? scene.children.filter(c => c.isSprite && c.scale.x > 500) : [];
+        /* nos planetas de gás, as faixas de nuvens ficam mais perto e vão andando com o vento */
+        if (mundo.manterAstro && E.destino.material.map) { const mp = E.destino.material.map; mp.wrapS = mp.wrapT = T.RepeatWrapping; mp.repeat.set(9, 9); mp.needsUpdate = true; E.pouso.faixas = mp; }
+      } catch (e) { console.warn('mundo do pouso', e); }
+    }
+    /* sem bolha do escudo em volta da nave depois de pousar */
+    if (tipo !== 'sol') n.escudo.material.opacity = 0;
     n.g.rotation.set(0, 0, 0);
     if (tipo === 'sol') n.escudo.material.opacity = 0.45;
     { const f = $('#mj-fala'); if (f) { f.querySelector('p').textContent = M.pousando; f.classList.add('ativo'); clearTimeout(f._t); f._t = setTimeout(() => f.classList.remove('ativo'), 4000); } }
     som('chegada');
   }
+  const lerpN = (a, b, k) => a + (b - a) * k;
   function atualizarPouso(dt) {
     const E = est, Q = E.pouso, n = E.nave; Q.t += dt;
     const ease = k => 1 - Math.pow(1 - Math.min(1, k), 3);
@@ -633,7 +649,16 @@
     if (Q.terreno) {
       const f = Math.min(1, Math.max(0, (Q.t - 1.6) / 1.4));
       Q.terreno.userData.mats.forEach(m => { m.opacity = m.isSpriteMaterial ? f * 0.5 : f; if (f >= 1 && m.transparent && !m.isSpriteMaterial) { m.transparent = false; m.needsUpdate = true; } });
-      if (f >= 1 && E.destino.visible) E.destino.visible = false;
+      if (f >= 1 && E.destino.visible && !(Q.mundo && Q.mundo.manterAstro)) E.destino.visible = false;
+    }
+    if (Q.mundo) {
+      const M2 = Q.mundo, f = Math.min(1, Math.max(0, (Q.t - 1.6) / 1.4));
+      if (!Q.mundoPronto) { M2.fade(f); if (f >= 1) { Q.mundoPronto = true; if (!M2.manterAstro) E.destino.visible = false; } }
+      if (M2.nevoa && scene.fog) { scene.fog.near = lerpN(9000, M2.nevoa.perto, f); scene.fog.far = lerpN(20000, M2.nevoa.longe, f); }
+      if (M2.semEstrelas && E.estrelas) E.estrelas.material.opacity = 0.9 * (1 - f);
+      if (Q.nebulas) Q.nebulas.forEach(n => { n.material.opacity = 0.8 * (1 - f); n.visible = f < 1; });
+      if (Q.faixas) Q.faixas.offset.x += dt * 0.004;
+      M2.anim(dt);
     }
     /* 2) a nave desce devagar; os jatos vão encurtando perto do chão */
     const alvoY = Q.tipo === 'chao' ? Q.chao + 0.85 : Q.tipo === 'gas' ? Q.chao + 2.6 : 1.5;
