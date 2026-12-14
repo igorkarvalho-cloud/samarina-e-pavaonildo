@@ -1055,11 +1055,13 @@
      luvas com dedos e botas com solado; o braço da frente (sp-frente) é o "legal" esticado para a frente */
   const LUVA = (x, y) => `<g><circle cx="${x}" cy="${y}" r="15" fill="url(#spLuva)" stroke="#cfc6ea" stroke-width="1.6"/><path d="M${x - 9} ${y + 3}q4 5 9 5t9-5" fill="none" stroke="#cfc6ea" stroke-width="1.6"/><path d="M${x - 5} ${y + 6}v5M${x} ${y + 8}v5M${x + 5} ${y + 6}v5" stroke="#cfc6ea" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="${x - 5}" cy="${y - 6}" rx="5" ry="3" fill="#fff" opacity=".8"/></g>`;
   const PERNA = (x, cls) => `<g class="sp-perna ${cls}">
-      <rect x="${x}" y="198" width="32" height="68" rx="14" fill="url(#spTraje)"/><path d="M${x + 16} 202v56" stroke="rgba(90,70,150,.25)" stroke-width="1.4" stroke-dasharray="3 3"/>
-      <rect x="${x + 3}" y="222" width="26" height="15" rx="7" fill="url(#spJoelho)"/><circle cx="${x + 16}" cy="229.5" r="3" fill="#ffd24a"/>
-      <rect x="${x}" y="244" width="32" height="7" style="fill:var(--t3)"/>
-      <path d="M${x - 9} 262q0-8 9-8h27q10 0 12 10l2 16h-50z" fill="url(#spBota)"/><path d="M${x - 5} 262h44" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/><rect x="${x + 2}" y="266" width="24" height="5" rx="2.5" style="fill:var(--t3)"/>
-      <rect x="${x - 10}" y="279" width="53" height="10" rx="4" fill="#3b2470"/><path d="M${x - 6} 284h45" stroke="#5a3f99" stroke-width="2" stroke-dasharray="4 3"/></g>`;
+      <path d="M${x} 204q0-7 16-7t16 7l-2.5 48q0 5-13.5 5t-13.5-5z" fill="url(#spTraje)"/><path d="M${x + 5} 210q-2 20 1 40" stroke="rgba(255,255,255,.6)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M${x + 2} 214q14 4 28 0" stroke="rgba(90,70,150,.22)" stroke-width="1.4" fill="none"/>
+      <ellipse cx="${x + 16}" cy="230" rx="11.5" ry="8.5" fill="url(#spJoelho)"/><ellipse cx="${x + 13}" cy="227" rx="4" ry="2.2" fill="rgba(255,255,255,.35)"/>
+      <path d="M${x + 3} 245q13 4 26 0v7q-13 4-26 0z" style="fill:var(--t3)"/>
+      <path d="M${x - 5} 271q0-17 21-17t21 17v7q0 4-4 4h-34q-4 0-4-4z" fill="url(#spBota)"/><path d="M${x + 1} 263q6-5 13-5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85"/>
+      <path d="M${x - 3} 270q19 5 38 0" style="stroke:var(--t3)" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <rect x="${x - 7}" y="279" width="46" height="9" rx="4.5" fill="#3b2470"/><path d="M${x - 3} 284h38" stroke="#5a3f99" stroke-width="2" stroke-dasharray="4 3"/></g>`;
   const SVG_SAM = `<svg class="sp-corpo" viewBox="0 0 200 300" aria-hidden="true"><defs>
     <linearGradient id="spTraje" x1="0" x2="1"><stop offset="0" style="stop-color:var(--t2)"/><stop offset=".42" style="stop-color:var(--t1)"/><stop offset=".7" style="stop-color:var(--t1)"/><stop offset="1" style="stop-color:var(--t2)"/></linearGradient>
     <linearGradient id="spTronco" x1="0" x2="1" y1="0" y2="1"><stop offset="0" style="stop-color:var(--t1)"/><stop offset=".55" style="stop-color:var(--t1)"/><stop offset="1" style="stop-color:var(--t2)"/></linearGradient>
@@ -1068,21 +1070,22 @@
     <linearGradient id="spJoelho" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--t3)"/><stop offset="1" stop-color="#3b2470"/></linearGradient>
     <linearGradient id="spGola" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#e0a93a"/><stop offset="1" stop-color="#9a6414"/></linearGradient>
     <radialGradient id="spTela" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#3a3f8a"/><stop offset="1" stop-color="#161735"/></radialGradient></defs>
-    <rect x="42" y="132" width="116" height="78" rx="16" fill="#8f86b8"/><rect x="46" y="138" width="108" height="8" rx="4" fill="#776da6"/><rect x="46" y="190" width="10" height="16" rx="3" fill="#5e558e"/><rect x="144" y="190" width="10" height="16" rx="3" fill="#5e558e"/>
+    <rect x="50" y="134" width="100" height="70" rx="26" fill="#8f86b8"/><rect x="58" y="140" width="84" height="7" rx="3.5" fill="#776da6"/>
     ${PERNA(64, 'sp-pe1')}${PERNA(104, 'sp-pe2')}
-    <g class="sp-be"><rect x="33" y="140" width="29" height="66" rx="14" fill="url(#spTraje)"/><path d="M36 160q11 4 23 0" stroke="rgba(90,70,150,.3)" stroke-width="1.4" fill="none"/><rect x="33" y="170" width="29" height="6" style="fill:var(--t3)" opacity=".85"/><rect x="33" y="188" width="29" height="10" style="fill:var(--t3)"/><rect x="33" y="190" width="29" height="2" fill="rgba(255,255,255,.35)"/>${LUVA(47.5, 211)}</g>
-    <rect x="50" y="124" width="100" height="104" rx="38" fill="url(#spTronco)"/>
-    <path d="M58 150q42 -10 84 0" stroke="rgba(90,70,150,.22)" stroke-width="1.5" fill="none"/><path d="M100 132v70" stroke="rgba(90,70,150,.18)" stroke-width="1.4" stroke-dasharray="3 3"/>
-    <path d="M52 176q6 20 22 30" style="stroke:var(--t3)" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/><path d="M148 176q-6 20 -22 30" style="stroke:var(--t3)" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
-    <ellipse cx="100" cy="128" rx="42" ry="10" fill="url(#spGola)"/><ellipse cx="100" cy="126" rx="34" ry="6" fill="#6d4cc2"/><ellipse cx="100" cy="125" rx="30" ry="4" fill="#4a2f96"/>
-    <ellipse cx="100" cy="136" rx="38" ry="8" fill="rgba(40,20,80,.22)"/><path d="M56 140q-6 40 10 78" stroke="rgba(255,255,255,.55)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M146 146q6 36 -6 72" stroke="rgba(60,40,110,.18)" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="78" y="146" width="44" height="34" rx="8" fill="#d8d0ef" stroke="#a99ad4" stroke-width="1.5"/><rect x="81" y="149" width="38" height="17" rx="4" fill="url(#spTela)"/>
+    <g class="sp-be"><path d="M33.0 154q0-17 14.5-17t14.5 17l-2.5 42q0 5-12 5t-12-5z" fill="url(#spTraje)"/><path d="M37.0 150q-1 22 1 44" stroke="rgba(255,255,255,.6)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33.5 159q14 5 28 0v6q-14 5-28 0z" style="fill:var(--t3)" opacity=".85"/><path d="M37.0 178q10.5 3.5 21 0" stroke="rgba(90,70,150,.3)" stroke-width="1.4" fill="none"/><path d="M35.5 191q12 4 24 0v8q-12 4-24 0z" style="fill:var(--t3)"/><path d="M36.5 193q11 3 22 0" stroke="rgba(255,255,255,.35)" stroke-width="1.5" fill="none"/>${LUVA(47.5, 211)}</g>
+    <path d="M58 137q42-17 84 0q14 9 12 38q-2 29-15 39q-39 11-78 0q-13-10-15-39q-2-29 12-38z" fill="url(#spTraje)"/>
+    <path d="M58 137q42-17 84 0q14 9 12 38q-2 29-15 39q-39 11-78 0q-13-10-15-39q-2-29 12-38z" fill="url(#spTronco)" opacity=".55"/>
+    <path d="M60 146q-6 30 6 62" stroke="rgba(255,255,255,.7)" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M146 150q4 32-8 58" stroke="rgba(60,40,110,.16)" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M100 184v18" stroke="rgba(90,70,150,.2)" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <ellipse cx="100" cy="128" rx="38" ry="9" fill="url(#spGola)"/><ellipse cx="100" cy="126" rx="31" ry="5.5" fill="#6d4cc2"/><ellipse cx="100" cy="125" rx="27" ry="3.6" fill="#4a2f96"/>
+    <ellipse cx="100" cy="136" rx="34" ry="6" fill="rgba(40,20,80,.18)"/><rect x="78" y="146" width="44" height="34" rx="10" fill="#e4ddf5" stroke="#a99ad4" stroke-width="1.5"/><rect x="81" y="149" width="38" height="17" rx="4" fill="url(#spTela)"/>
     <path d="M84 158h6l3-5 4 10 3-5h16" stroke="#4fe3c1" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
     <circle cx="86" cy="172" r="3.6" fill="#4fe3c1"/><circle cx="96" cy="172" r="3.6" fill="#ffcf4a"/><circle cx="106" cy="172" r="3.6" fill="#ff6b8a"/><rect x="112" y="169.5" width="7" height="5" rx="1.5" fill="#7fb8ff"/>
-    <g transform="translate(56 148)"><rect width="18" height="13" rx="2" fill="#1f9d4c" stroke="#fff" stroke-width="1"/><path d="M9 2 L16.5 6.5 L9 11 L1.5 6.5Z" fill="#ffd400"/><circle cx="9" cy="6.5" r="3" fill="#1f3fa8"/></g>
-    <g transform="translate(128 147)"><circle cx="8" cy="8" r="8" fill="#2b2650" stroke="#e0a93a" stroke-width="1.5"/><ellipse cx="8" cy="9" rx="3.5" ry="4.5" fill="#1fb0a8"/><ellipse cx="8" cy="9.5" rx="1.8" ry="2.4" fill="#3b3fd0"/><path d="M8 4v-1" stroke="#4fe3c1" stroke-width="1.5"/></g>
-    <rect x="54" y="202" width="92" height="13" rx="6" style="fill:var(--t3)"/><rect x="58" y="205" width="12" height="7" rx="2" fill="rgba(255,255,255,.3)"/><rect x="130" y="205" width="12" height="7" rx="2" fill="rgba(255,255,255,.3)"/>
+    <g transform="translate(59 151)"><rect width="18" height="13" rx="2" fill="#1f9d4c" stroke="#fff" stroke-width="1"/><path d="M9 2 L16.5 6.5 L9 11 L1.5 6.5Z" fill="#ffd400"/><circle cx="9" cy="6.5" r="3" fill="#1f3fa8"/></g>
+    <g transform="translate(126 150)"><circle cx="8" cy="8" r="8" fill="#2b2650" stroke="#e0a93a" stroke-width="1.5"/><ellipse cx="8" cy="9" rx="3.5" ry="4.5" fill="#1fb0a8"/><ellipse cx="8" cy="9.5" rx="1.8" ry="2.4" fill="#3b3fd0"/><path d="M8 4v-1" stroke="#4fe3c1" stroke-width="1.5"/></g>
+    <path d="M54 199q46 12 92 0v11q-46 12-92 0z" style="fill:var(--t3)"/><path d="M57 203q43 10 86 0" stroke="rgba(255,255,255,.3)" stroke-width="1.6" fill="none"/>
     <rect x="89" y="200" width="22" height="17" rx="4" fill="url(#spGola)" stroke="#9a6414" stroke-width="1"/><circle cx="100" cy="208.5" r="3.4" fill="#fff6d0"/>
-    <g class="sp-bd"><rect x="138" y="140" width="29" height="66" rx="14" fill="url(#spTraje)"/><path d="M141 160q11 4 23 0" stroke="rgba(90,70,150,.3)" stroke-width="1.4" fill="none"/><rect x="138" y="170" width="29" height="6" style="fill:var(--t3)" opacity=".85"/><rect x="138" y="188" width="29" height="10" style="fill:var(--t3)"/><rect x="138" y="190" width="29" height="2" fill="rgba(255,255,255,.35)"/>
+    <g class="sp-bd"><path d="M138.0 154q0-17 14.5-17t14.5 17l-2.5 42q0 5-12 5t-12-5z" fill="url(#spTraje)"/><path d="M142.0 150q-1 22 1 44" stroke="rgba(255,255,255,.6)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M138.5 159q14 5 28 0v6q-14 5-28 0z" style="fill:var(--t3)" opacity=".85"/><path d="M142.0 178q10.5 3.5 21 0" stroke="rgba(90,70,150,.3)" stroke-width="1.4" fill="none"/><path d="M140.5 191q12 4 24 0v8q-12 4-24 0z" style="fill:var(--t3)"/><path d="M141.5 193q11 3 22 0" stroke="rgba(255,255,255,.35)" stroke-width="1.5" fill="none"/>
       <g class="sp-mao">${LUVA(152.5, 211)}</g></g>
     <g class="sp-frente">
       <path d="M134 140q20 -4 30 10l-8 30q-14 6 -26 -2z" fill="url(#spTraje)"/><path d="M128 176q14 7 28 0" style="stroke:var(--t3)" stroke-width="9" stroke-linecap="round" fill="none"/>
