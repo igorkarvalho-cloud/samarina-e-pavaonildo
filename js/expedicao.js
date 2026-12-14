@@ -1102,6 +1102,8 @@
     <circle cx="152" cy="40" r="3.6" fill="#4fe3c1"/></svg>`;
   function samHTML(n) {
     const cap = n === 'a';
+    /* com capacete (Lua e Marte): a Samarina nova em 3D, uma imagem leve só (bom para o iPad antigo) */
+    if (cap) return `<div class="pe sam-pe sam-foto traje-a" aria-label="Samarina"><div class="sp-todo"><img class="sp-foto" src="img/cena/sam-astronauta-corpo.webp" alt="" draggable="false"></div></div>`;
     return `<div class="pe sam-pe traje-${n}" aria-label="Samarina"><div class="sp-todo">${SVG_SAM}<div class="sp-cab ${cap ? 'cap' : ''}"><div class="sp-rosto"><img class="sp-r1" src="img/cena/sam-frente.webp" alt=""><img class="sp-r2" src="img/cena/sam-frente-sorri.webp" alt=""></div><i class="boca"></i>${cap ? CAPACETE : ''}</div></div></div>`;
   }
   /* sorriso de vez em quando e o "legal" (braço esticado para a frente com o polegar para cima) */

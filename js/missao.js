@@ -529,6 +529,74 @@
     raiz.querySelectorAll('.mj-escolher .mj-planeta').forEach(b => b.onclick = () => seguirViagem(b.dataset.id));
     $('#mj-escolher-volta').onclick = () => raiz.querySelector('.mj-escolher')?.remove();
   }
+  /* chão de verdade no pouso (Lua, Mercúrio e Marte): relevo 3D com crateras de borda alta, fundo escuro,
+     pedras espalhadas e a curva do astro. Malha leve (cerca de 20 mil pontos) para rodar no iPad antigo. */
+  const TERRENO = {
+    lua: {tex: 'lua.jpg', cor: 0xb9b6b0, crateras: 40, prof: 0.24, pedras: 34, corPedra: 0x8d8a85, terraCeu: true},
+    mercurio: {tex: 'mercurio.jpg', cor: 0xa8998a, crateras: 46, prof: 0.24, pedras: 30, corPedra: 0x7d7064},
+    marte: {tex: 'marte.jpg', cor: 0xd08a62, crateras: 12, prof: 0.16, pedras: 46, corPedra: 0x7a3a22}
+  };
+  function criarTerreno(id, chao, R) {
+    const K = TERRENO[id]; if (!K) return null;
+    let sem = 1234567; const rnd = () => { sem = (sem * 16807) % 2147483647; return sem / 2147483647; };
+    const g = new T.Group();
+    const TAM = 120, SEG = 140, zc = -8;
+    const geo = new T.PlaneGeometry(TAM, TAM, SEG, SEG); geo.rotateX(-Math.PI / 2);
+    /* crateras: muitas pequenas e poucas grandes; nenhuma embaixo da nave */
+    const cr = [];
+    /* algumas crateras bem à vista, na frente e dos lados da nave */
+    for (const [x, z, r] of [[-3.6, -11, 2.4], [4.8, -17, 3.6], [-6.5, -27, 5], [3, -40, 6.5], [-4.6, -3.6, 1.4], [3.6, 1.5, 0.9], [-3.4, 3.4, 1.1]]) cr.push({x, z, r, d: r * K.prof * 1.25, novo: false});
+    for (let i = 0; i < K.crateras; i++) {
+      const r = 0.4 + Math.pow(rnd(), 2.6) * 2.4;
+      /* a maioria dentro do que a câmera enxerga (na frente da nave) */
+      const z = -rnd() * 60 + 10, x = (rnd() - 0.5) * (rnd() < 0.75 ? 0.9 * (16 - z) : 90);
+      if (Math.hypot(x, z) < 3.5 + r || z > 4 || cr.some(o => Math.hypot(o.x - x, o.z - z) < (o.r + r) * 0.9)) continue;
+      cr.push({x, z, r, d: r * K.prof, novo: rnd() < 0.15});
+    }
+    const pos = geo.attributes.position, cores = new Float32Array(pos.count * 3), base = new T.Color(K.cor);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      const perto = Math.min(1, Math.max(0, (Math.hypot(x, z) - 3) / 6));
+      let h = (Math.sin(x * 0.11) * Math.cos(z * 0.09) * 0.25 + Math.sin(x * 0.37 + z * 0.23) * 0.12 + Math.sin(x * 1.3 - z * 1.1) * 0.03) * perto;
+      let luz = 1;
+      for (const c of cr) {
+        const dx = x - c.x, dz = z - c.z; if (Math.abs(dx) > c.r * 2.4 || Math.abs(dz) > c.r * 2.4) continue;
+        const k = Math.hypot(dx, dz) / c.r;
+        /* dentro do buraco: a parede do lado do Sol fica na sombra, a do outro lado fica clara */
+        if (k < 1) { h += c.d * (k * k - 1) + c.d * 0.35 * Math.pow(k, 6); luz *= (0.55 + 0.45 * k) * (1 - 0.45 * Math.max(0, -dx / c.r)) * (1 + 0.25 * Math.max(0, dx / c.r)); }
+        else { const b = Math.exp(-Math.pow((k - 1) / 0.45, 2)); h += c.d * 0.35 * b; luz *= 1 + 0.2 * b; if (c.novo && k < 2.4) luz *= 1 + 0.18 * (1 - (k - 1) / 1.4); }
+      }
+      /* a curva do astro: o chão vai descendo até sumir no horizonte */
+      const y = chao + h - (x * x + z * z) / (2 * R);
+      pos.setY(i, y);
+      const v = 0.9 + rnd() * 0.12;
+      cores[i * 3] = base.r * luz * v; cores[i * 3 + 1] = base.g * luz * v; cores[i * 3 + 2] = base.b * luz * v;
+    }
+    geo.setAttribute('color', new T.BufferAttribute(cores, 3)); geo.computeVertexNormals(); geo.translate(0, 0, zc);
+    const t = tex(K.tex); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(3, 3);
+    const mat = new T.MeshStandardMaterial({map: t, vertexColors: true, roughness: 1, metalness: 0, transparent: true, opacity: 0});
+    const solo = new T.Mesh(geo, mat); g.add(solo);
+    /* pedras de vários tamanhos */
+    const geoPedra = new T.IcosahedronGeometry(1, 0), matPedra = new T.MeshStandardMaterial({color: K.corPedra, roughness: 1, flatShading: true, transparent: true, opacity: 0});
+    for (let i = 0; i < K.pedras; i++) {
+      const z = 3 - rnd() * 48, x = (rnd() - 0.5) * 0.9 * (16 - z); if (Math.hypot(x, z) < 3.5) continue;
+      const s = (0.08 + Math.pow(rnd(), 2.5) * 0.7) * Math.min(1, (14 - z) / 14);
+      const m = new T.Mesh(geoPedra, matPedra); m.scale.set(s * (0.8 + rnd() * 0.6), s * (0.5 + rnd() * 0.4), s * (0.8 + rnd() * 0.6));
+      m.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
+      m.position.set(x, chao + 0.05 - (x * x + z * z) / (2 * R), z + zc); g.add(m);
+    }
+    const mats = [mat, matPedra];
+    /* na Lua, a Terra lá em cima no céu preto */
+    if (K.terraCeu) {
+      const tm = new T.MeshStandardMaterial({map: tex('terra.jpg'), roughness: 1, transparent: true, opacity: 0});
+      const terra = new T.Mesh(new T.SphereGeometry(3.2, 32, 20), tm); terra.position.set(-13, 15, -62); terra.rotation.set(0.4, 2.2, 0); g.add(terra);
+      const halo = new T.Sprite(new T.SpriteMaterial({map: texBrilho('rgba(120,180,255,1)', 1), blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0}));
+      halo.scale.setScalar(10); halo.position.copy(terra.position); g.add(halo);
+      mats.push(tm, halo.material);
+    }
+    g.userData.mats = mats;
+    return g;
+  }
   /* a nave chega pertinho do astro e desce devagar com jatos de ar embaixo; ao tocar o chão, levanta poeira */
   function pousar() {
     const E = est; if (!E || E.pouso) return;
@@ -545,6 +613,7 @@
       j.center.set(0.5, 1); j.position.set(x, -0.75, z); j.scale.set(0.55 * s, 2.4 * s, 1); n.g.add(j); jatos.push(j);
     }
     E.pouso = {t: 0, tipo, R, chao, centro, posIni: E.destino.position.clone(), escIni: E.destino.scale.x, naveIni: n.g.position.clone(), jatos, poeira: [], tocou: false, camIni: camera.position.clone(), rotIni: E.destino.rotation.x};
+    if (tipo === 'chao') { const ter = criarTerreno(E.id, chao, R); if (ter) { scene.add(ter); E.pouso.terreno = ter; } }
     n.g.rotation.set(0, 0, 0);
     if (tipo === 'sol') n.escudo.material.opacity = 0.45;
     { const f = $('#mj-fala'); if (f) { f.querySelector('p').textContent = M.pousando; f.classList.add('ativo'); clearTimeout(f._t); f._t = setTimeout(() => f.classList.remove('ativo'), 4000); } }
@@ -560,6 +629,12 @@
     if (!Q.tocou) E.destino.rotation.y += dt * 0.02 * (1 - a);
     /* gira o astro para a nave descer perto do equador (e não no polo gelado) */
     if (Q.tipo !== 'sol') E.destino.rotation.x = Q.rotIni + (Math.PI / 2 - Q.rotIni) * a;
+    /* o chão com crateras aparece quando o astro já virou chão; depois a bola some para não aparecer pelos buracos */
+    if (Q.terreno) {
+      const f = Math.min(1, Math.max(0, (Q.t - 1.6) / 1.4));
+      Q.terreno.userData.mats.forEach(m => { m.opacity = m.isSpriteMaterial ? f * 0.5 : f; if (f >= 1 && m.transparent && !m.isSpriteMaterial) { m.transparent = false; m.needsUpdate = true; } });
+      if (f >= 1 && E.destino.visible) E.destino.visible = false;
+    }
     /* 2) a nave desce devagar; os jatos vão encurtando perto do chão */
     const alvoY = Q.tipo === 'chao' ? Q.chao + 0.85 : Q.tipo === 'gas' ? Q.chao + 2.6 : 1.5;
     const d = ease(Math.max(0, Q.t - 0.6) / 4.4);
