@@ -103,7 +103,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid 
 .pino.visitado::after{border-radius:12px!important}
 .pino-visto{position:absolute;transform:translate(-50%,-50%);width:28px;padding:2px;border-radius:6px;background:#fff;opacity:.85;pointer-events:none}
 .pino-visto img{display:block;width:100%;border-radius:4px}
-.foguete.aviao{width:clamp(130px,17vw,190px)}
+.foguete.aviao{width:clamp(150px,20vw,230px)}
 .foguete.aviao svg{transform:none}
 .foguete.aviao.esq svg{transform:scaleX(-1)}
 .cartao-pais{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);display:flex;align-items:center;gap:22px;width:min(92%,620px);padding:22px;border-radius:30px;background:#fff;box-shadow:0 10px 0 var(--lavanda),0 20px 40px rgba(46,26,71,.3);animation:cp-entra .45s cubic-bezier(.3,1.4,.5,1)}
@@ -135,6 +135,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid 
 .ep-op:active{transform:translateY(4px)}
 .ep-op img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 6px #8652C7}
 .ep-op b{font-family:'Baloo 2';font-size:clamp(26px,3.4vw,36px);color:var(--violeta);line-height:1}
+.avatar-nicolas{order:3}
+@media(max-width:640px){.avatar-nicolas{display:none}}
+.aviao-img{position:relative;width:100%}
+.ai-corpo{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+.ai-rosto{position:absolute;width:12%;aspect-ratio:1;border-radius:50%;object-fit:cover;transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.foguete.aviao.esq .aviao-img{transform:scaleX(-1)}
+.ep-op .ep-aviao{width:100%;border-radius:0;box-shadow:none;aspect-ratio:auto;object-fit:contain;margin-top:-4px}
 .fig-pais{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
 .fig-pais .bandeira{width:min(220px,70%)}
 </style>
@@ -1128,18 +1135,8 @@ const ICON = {
 };
 const FOGUETE = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="janela"><circle cx="100" cy="76" r="21"/></clipPath></defs><path class="fogo" d="M80 122 Q100 196 120 122Z" fill="#F4A62A"/><path d="M100 18 Q140 52 138 120 H62 Q60 52 100 18Z" fill="#F2F0F7" stroke="#8652C7" stroke-width="6"/><circle cx="100" cy="76" r="22" fill="#40C9C6"/><image href="img/pavaonildo.png" x="62" y="46" width="86" height="86" clip-path="url(#janela)" transform="rotate(-30 100 76)"/><circle cx="100" cy="76" r="22" fill="none" stroke="#8652C7" stroke-width="6"/><path d="M62 104 36 140 64 132Z M138 104 164 140 136 132Z" fill="#B58BE8" stroke="#8652C7" stroke-width="5" stroke-linejoin="round"/></svg>`;
 const PILOTOS = {sam: {nome: 'Samarina', img: 'img/cena/piloto-sam.webp', voce: 'Você é a piloto'}, nicolas: {nome: 'Nicolas', img: 'img/cena/piloto-nicolas.webp', voce: 'Você é o piloto'}};
-const aviao = (pl = 'sam') => `<svg viewBox="0 0 260 150" aria-hidden="true"><defs><clipPath id="jan-s"><circle cx="168" cy="70" r="21"/></clipPath><clipPath id="jan-p"><circle cx="116" cy="72" r="19"/></clipPath></defs>
-<path d="M40 74 L10 36 L34 34 L66 66Z" fill="#8652C7" stroke="#5b3596" stroke-width="4" stroke-linejoin="round"/>
-<path d="M34 86 Q30 70 52 66 L200 54 Q236 56 238 78 Q236 100 200 102 L60 98 Q36 98 34 86Z" fill="#F2F0F7" stroke="#8652C7" stroke-width="5" stroke-linejoin="round"/>
-<path d="M50 86 L222 84" stroke="#B58BE8" stroke-width="9" stroke-linecap="round"/>
-<path d="M18 80 L60 80 L56 90 L20 90Z" fill="#B58BE8" stroke="#5b3596" stroke-width="4" stroke-linejoin="round"/>
-<rect x="88" y="36" width="140" height="14" rx="7" fill="#B58BE8" stroke="#5b3596" stroke-width="4"/>
-<path d="M132 50 L140 60 M190 50 L182 58" stroke="#5b3596" stroke-width="4" stroke-linecap="round"/>
-<circle cx="116" cy="72" r="20" fill="#bfe6ff"/><image href="img/cena/piloto-pav.webp" x="96" y="52" width="40" height="40" clip-path="url(#jan-p)"/><circle cx="116" cy="72" r="20" fill="none" stroke="#8652C7" stroke-width="5"/>
-<circle cx="168" cy="70" r="22" fill="#bfe6ff"/><image href="${PILOTOS[pl].img}" x="146" y="48" width="44" height="44" clip-path="url(#jan-s)"/><circle cx="168" cy="70" r="22" fill="none" stroke="#8652C7" stroke-width="5"/>
-<path d="M150 102 L144 124 M206 100 L212 124" stroke="#5b3596" stroke-width="5" stroke-linecap="round"/><circle cx="144" cy="128" r="9" fill="#2E1A47"/><circle cx="212" cy="128" r="9" fill="#2E1A47"/>
-<circle cx="242" cy="78" r="8" fill="#E9C46A" stroke="#8652C7" stroke-width="4"/>
-<g class="helice"><ellipse cx="248" cy="78" rx="5" ry="40" fill="#6B5A80" opacity=".55"/></g></svg>`;
+const POS_JANELA = {sam: {p: [65, 31], c: [53, 35]}, nicolas: {p: [64, 30], c: [51, 36]}};
+const aviao = (pl = 'sam') => { const j = POS_JANELA[pl]; return `<div class="aviao-img"><img class="ai-corpo" src="img/aviao-${pl}.webp" alt=""><img class="ai-rosto" src="img/cena/piloto-pav.webp" alt="" style="left:${j.c[0]}%;top:${j.c[1]}%"><img class="ai-rosto" src="${PILOTOS[pl].img}" alt="" style="left:${j.p[0]}%;top:${j.p[1]}%"></div>`; };
 const AVIAO = aviao();
 const CORES_AREA = {astro: '#8652C7', mat: '#40C9C6', idio: '#219B78', missao: '#E9C46A', mus: '#F49AC1', geo: '#2DB36F'};
 
@@ -1518,6 +1515,7 @@ function inicio() {
     <div class="boas-meio">
       <div class="linha-pav">${pavHTML()}<p class="balao" id="balao">${esc(F.oi)}</p></div>
     </div>
+    <img class="avatar avatar-nicolas" src="img/cena/piloto-nicolas.webp" alt="Nicolas">
   </section>
   ${bannerInstalar()}
   <section class="topo-acoes so-missao">
@@ -2004,7 +2002,7 @@ async function jogoMundo(abertura) {
   document.getElementById('rodadas').innerHTML = '<i></i>'.repeat(PARADAS);
   if (abertura) { balao(abertura); await falar(abertura); }
   /* quem pilota hoje? A Samarina ou o Nicolas — o Pavãonildo vai sempre de copiloto */
-  pj.innerHTML = `<div class="escolhe-piloto">${Object.entries(PILOTOS).map(([id, x]) => `<button class="ep-op" data-p="${id}"><img src="${x.img}" alt=""><b>${x.nome}</b></button>`).join('')}</div>`;
+  pj.innerHTML = `<div class="escolhe-piloto">${Object.entries(PILOTOS).map(([id, x]) => `<button class="ep-op" data-p="${id}"><img src="${x.img}" alt=""><b>${x.nome}</b><img class="ep-aviao" src="img/aviao-${id}.webp" alt=""></button>`).join('')}</div>`;
   const pergPiloto = 'Quem vai pilotar o aviãozinho hoje?';
   document.getElementById('bt-repete').onclick = () => { pararFala(); balao(pergPiloto); falar(pergPiloto); };
   balao(pergPiloto); falar(pergPiloto);
