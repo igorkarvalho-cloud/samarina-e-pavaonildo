@@ -154,7 +154,8 @@ body.astro-nicolas .vn-sam+.rubor-sam{-webkit-mask-image:url(img/nicolas/nave-sa
 .escolhe-astro .ea-ops{display:flex;justify-content:center;gap:18px;margin:8px 0 4px}
 .escolhe-astro .ep-op{width:clamp(130px,30vw,200px)}
 .corpo-inteiro{height:clamp(170px,26vw,250px);width:auto;flex:none;filter:drop-shadow(0 10px 14px rgba(134,82,199,.35));animation:respira 3.2s ease-in-out infinite;transform-origin:50% 100%}
-.corpo-nicolas{order:3;animation-delay:-1.6s}
+.corpo-nicolas{order:3;animation:pulinho 2.6s ease-in-out infinite}
+@keyframes pulinho{0%,55%,100%{transform:translateY(0) rotate(0)}65%{transform:translateY(-14px) rotate(-4deg)}75%{transform:translateY(0) rotate(2deg)}82%{transform:translateY(-6px) rotate(-1deg)}90%{transform:translateY(0)}}
 @keyframes respira{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
 @media(max-width:640px){.corpo-inteiro{height:150px}.corpo-nicolas{display:none}}
 .jg-voo{background:linear-gradient(180deg,#7cc0f5,#2f6fd8)!important;box-shadow:0 6px 0 #1d4aa6!important}
