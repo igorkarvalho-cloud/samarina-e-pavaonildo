@@ -45,7 +45,7 @@
 
   let tBalao = 0;
   async function falar(t) { api.pararFala(); balao(t); clearTimeout(tBalao); const r = await api.falar(t); tBalao = setTimeout(() => { const f = raiz && raiz.querySelector('.xp-fala'); f && f.classList.remove('ativo'); }, 4000); return r; }
-  const ROSTO = {pav: ['img/pav-astronauta.webp', 'Pavãonildo'], sam: ['img/sam-astronauta.webp', 'Samarina'], et: ['img/cena/amandex-rosto.webp', 'Amandex']};
+  const ROSTO = {pav: ['img/pav-astronauta.webp', 'Pavãonildo'], get sam() { return ['img/sam-astronauta.webp', window.ASTRO === 'nicolas' ? 'Nicolas' : 'Samarina']; }, et: ['img/cena/amandex-rosto.webp', 'Amandex']};
   function balao(t, quem = 'pav') { const b = $('#xp-balao'); if (b) { b.textContent = t; b.parentElement.classList.add('ativo'); b.parentElement.dataset.quem = quem; const im = b.parentElement.querySelector('img'); if (im && im.getAttribute('src') !== ROSTO[quem][0]) { im.src = ROSTO[quem][0]; im.alt = ROSTO[quem][1]; } } }
 
   /* ---------- montar a tela ---------- */

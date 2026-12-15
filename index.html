@@ -142,6 +142,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid 
 .ai-rosto{position:absolute;width:12%;aspect-ratio:1;border-radius:50%;object-fit:cover;transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(255,255,255,.8)}
 .foguete.aviao.esq .aviao-img{transform:scaleX(-1)}
 .ep-op .ep-aviao{width:100%;border-radius:0;box-shadow:none;aspect-ratio:auto;object-fit:contain;margin-top:-4px}
+.aviao-img .girando,.aviao-img .ai-helice,.aviao-img .ai-cone{display:none}
+.ai-corpo.girando,.ai-corpo.ai-cone{position:absolute;left:0;top:0}
+.ai-helice{position:absolute;height:92%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-21deg) scaleX(.34)}
+.ai-helice svg{width:100%;height:100%;display:block;filter:blur(.6px)}
+.ai-pas{animation:pas .09s linear infinite;transform-origin:0 0}
+@keyframes pas{to{transform:rotate(360deg)}}
+.foguete.voando .aviao-img .parado,.foguete.arrastando .aviao-img .parado{visibility:hidden}
+.foguete.voando .aviao-img .girando,.foguete.arrastando .aviao-img .girando,.foguete.voando .aviao-img .ai-helice,.foguete.arrastando .aviao-img .ai-helice,.foguete.voando .aviao-img .ai-cone,.foguete.arrastando .aviao-img .ai-cone{display:block}
+body.astro-nicolas .vn-sam+.rubor-sam{-webkit-mask-image:url(img/nicolas/nave-sam.webp);mask-image:url(img/nicolas/nave-sam.webp)}
+.escolhe-astro .ea-ops{display:flex;justify-content:center;gap:18px;margin:8px 0 4px}
+.escolhe-astro .ep-op{width:clamp(130px,30vw,200px)}
 .fig-pais{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
 .fig-pais .bandeira{width:min(220px,70%)}
 </style>
@@ -1135,9 +1146,42 @@ const ICON = {
 };
 const FOGUETE = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="janela"><circle cx="100" cy="76" r="21"/></clipPath></defs><path class="fogo" d="M80 122 Q100 196 120 122Z" fill="#F4A62A"/><path d="M100 18 Q140 52 138 120 H62 Q60 52 100 18Z" fill="#F2F0F7" stroke="#8652C7" stroke-width="6"/><circle cx="100" cy="76" r="22" fill="#40C9C6"/><image href="img/pavaonildo.png" x="62" y="46" width="86" height="86" clip-path="url(#janela)" transform="rotate(-30 100 76)"/><circle cx="100" cy="76" r="22" fill="none" stroke="#8652C7" stroke-width="6"/><path d="M62 104 36 140 64 132Z M138 104 164 140 136 132Z" fill="#B58BE8" stroke="#8652C7" stroke-width="5" stroke-linejoin="round"/></svg>`;
 const PILOTOS = {sam: {nome: 'Samarina', img: 'img/cena/piloto-sam.webp', voce: 'Você é a piloto'}, nicolas: {nome: 'Nicolas', img: 'img/cena/piloto-nicolas.webp', voce: 'Você é o piloto'}};
-const POS_JANELA = {sam: {p: [65, 31], c: [53, 35]}, nicolas: {p: [64, 30], c: [51, 36]}};
-const aviao = (pl = 'sam') => { const j = POS_JANELA[pl]; return `<div class="aviao-img"><img class="ai-corpo" src="img/aviao-${pl}.webp" alt=""><img class="ai-rosto" src="img/cena/piloto-pav.webp" alt="" style="left:${j.c[0]}%;top:${j.c[1]}%"><img class="ai-rosto" src="${PILOTOS[pl].img}" alt="" style="left:${j.p[0]}%;top:${j.p[1]}%"></div>`; };
+const POS_JANELA = {sam: {p: [65, 31], c: [53, 35], h: [90, 44.6], e: [4.9, 8.8], cor: '#9b3fd6'}, nicolas: {p: [64, 30], c: [51, 36], h: [87.7, 44.7], e: [4.9, 9.4], cor: '#2f6be0'}};
+const aviao = (pl = 'sam') => { const j = POS_JANELA[pl]; return `<div class="aviao-img"><img class="ai-corpo parado" src="img/aviao-${pl}.webp" alt=""><img class="ai-corpo girando" src="img/aviao-${pl}-gira.webp" alt=""><div class="ai-helice" style="left:${j.h[0]}%;top:${j.h[1]}%"><svg viewBox="-100 -100 200 200" aria-hidden="true"><ellipse rx="96" ry="96" fill="rgba(60,60,70,.18)"/><g class="ai-pas"><rect x="-9" y="-96" width="18" height="192" rx="9" fill="#3a3d46"/><rect x="-9" y="-96" width="18" height="22" rx="9" fill="${j.cor}"/><rect x="-9" y="74" width="18" height="22" rx="9" fill="${j.cor}"/></g></svg></div><img class="ai-corpo ai-cone" src="img/aviao-${pl}.webp" alt="" style="clip-path:ellipse(${j.e[0]}% ${j.e[1]}% at ${j.h[0]}% ${j.h[1]}%)"><img class="ai-rosto" src="img/cena/piloto-pav.webp" alt="" style="left:${j.c[0]}%;top:${j.c[1]}%"><img class="ai-rosto" src="${PILOTOS[pl].img}" alt="" style="left:${j.p[0]}%;top:${j.p[1]}%"></div>`; };
 const AVIAO = aviao();
+/* ---------- quem é o astronauta: a Samarina ou o Nicolas ----------
+   As cenas do espaço foram feitas com a Samarina. Quando o Nicolas pilota, as imagens trocam
+   pelas versões dele (pasta img/nicolas, mesmos nomes) e as falas mudam o nome e o gênero. */
+window.ASTRO = 'sam';
+const TROCA_ASTRO = new Set(['img/nave-capacete.webp', 'img/nave-sem-capacete.webp', 'img/nave-sam.webp', 'img/sam-astronauta.webp',
+  'img/cena/cab-sam-cap.webp', 'img/cena/cab-sam.webp', 'img/cena/sentado-sam-a.webp', 'img/cena/sentado-sam-b.webp',
+  'img/cena/sam-astronauta-corpo.webp', 'img/cena/sam-frente.webp', 'img/cena/sam-frente-sorri.webp']);
+const imgAstro = v => (window.ASTRO === 'nicolas' && TROCA_ASTRO.has(v)) ? 'img/nicolas/' + v.slice(4) : (window.ASTRO !== 'nicolas' && v && v.startsWith('img/nicolas/')) ? 'img/' + v.slice(12) : v;
+function trocarImgs(raiz) {
+  const els = raiz.matches ? [raiz, ...raiz.querySelectorAll('img, image')] : [...raiz.querySelectorAll('img, image')];
+  els.forEach(el => { if (!el.matches || !el.matches('img, image') || el.hasAttribute('data-fixo')) return; for (const a of ['src', 'href']) { const v = el.getAttribute(a); if (!v) continue; const n = imgAstro(v); if (n !== v) el.setAttribute(a, n); } });
+}
+new MutationObserver(ms => { for (const m of ms) { if (m.type === 'attributes') trocarImgs(m.target); else m.addedNodes.forEach(n => { if (n.nodeType === 1) trocarImgs(n); }); } })
+  .observe(document.documentElement, {subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'href']});
+const TEXTO_SAM = JSON.parse(JSON.stringify({EXPED: C.EXPED, MISSAO: C.MISSAO, SAM: C.SAM}));
+const paraNicolas = t => t.replace(/Samarina/g, 'Nicolas').replace(/uma astronauta/g, 'um astronauta').replace(/levinha/g, 'levinho').replace(/Bem-vinda/g, 'Bem-vindo');
+function aplicaTexto(dst, src, f) { for (const k of Object.keys(src)) { if (typeof src[k] === 'string') dst[k] = f(src[k]); else if (src[k] && typeof src[k] === 'object') aplicaTexto(dst[k], src[k], f); } }
+function definirAstro(quem) {
+  window.ASTRO = quem === 'nicolas' ? 'nicolas' : 'sam';
+  document.body.classList.toggle('astro-nicolas', window.ASTRO === 'nicolas');
+  for (const k of ['EXPED', 'MISSAO', 'SAM']) aplicaTexto(C[k], TEXTO_SAM[k], window.ASTRO === 'nicolas' ? paraNicolas : t => t);
+  trocarImgs(document.body);
+}
+/* antes da nave sair: quem vai pilotar hoje? */
+function escolherAstronauta() {
+  return new Promise(ok => {
+    const cx = document.createElement('div'); cx.className = 'folha-inst escolhe-astro';
+    cx.innerHTML = `<div class="folha-caixa" role="dialog" aria-modal="true" aria-labelledby="t-astro"><h2 id="t-astro">Quem vai pilotar a nave hoje?</h2><div class="ea-ops">${[['sam', 'Samarina', 'img/sam-astronauta.webp'], ['nicolas', 'Nicolas', 'img/nicolas/sam-astronauta.webp']].map(([id, n, im]) => `<button class="ep-op" data-a="${id}"><img src="${im}" data-fixo alt=""><b>${n}</b></button>`).join('')}</div></div>`;
+    document.body.append(cx);
+    const t = 'Quem vai pilotar a nave hoje?'; falar(t);
+    cx.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { pararFala(); sfx('ding'); cx.remove(); definirAstro(b.dataset.a); ok(b.dataset.a); });
+  });
+}
 const CORES_AREA = {astro: '#8652C7', mat: '#40C9C6', idio: '#219B78', missao: '#E9C46A', mus: '#F49AC1', geo: '#2DB36F'};
 
 function leque(penas, novo = -1, total = 12) {
@@ -1400,10 +1444,12 @@ async function falarComo(quem, txt) {
   };
   requestAnimationFrame(passo);
   const mexe = {stop() { rodando = false; }};
-  const arq = AUDIOS[quem + '|' + String(txt).trim()];
+  const nic = quem === 'sam' && window.ASTRO === 'nicolas';
+  const arq = AUDIOS[(nic ? 'nicolas' : quem) + '|' + String(txt).trim()];
   let ok = false;
   try {
     if (arq) { const u = await urlClip(arq); if (u && id === falaId) ok = await tocarClip(u); }
+    if (!ok && nic && tts && id === falaId) { try { await tts.speak(txt, {voice: 'rounded', language: 'pt-BR', rate: P.cfg.vel || 1}); ok = true; } catch (e) {} }
     if (!ok && id === falaId) { try { await falarNavegador(txt, PT); } catch (e) {} }
   } finally {
     mexe.stop();
@@ -1535,7 +1581,6 @@ function inicio() {
   <h2 class="secao-titulo">Lugares para aprender</h2>
   <section class="ambientes">
     ${Object.entries(AMB).map(([k, a]) => `<button class="amb" data-amb="${k}">${ICONE_AMB[k]()}<span>${a.nome}</span><small>Nível ${P.areas[k].nivel} de 4</small></button>`).join('')}
-    ${ia ? `<button class="amb" data-conversa><svg class="fig" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#F1E8FD"/><path d="M50 70h100a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14H96l-30 22v-22H50a14 14 0 0 1-14-14V84a14 14 0 0 1 14-14z" fill="#8652C7"/><circle cx="76" cy="104" r="8" fill="#fff"/><circle cx="100" cy="104" r="8" fill="#fff"/><circle cx="124" cy="104" r="8" fill="#fff"/></svg><span>Conversar com o Pavãonildo</span><small>Perguntas e respostas</small></button>` : ''}
   </section>`;
   document.getElementById('bt-missao').onclick = () => comecar('missao');
   ligarBannerInstalar(app);
@@ -1545,14 +1590,14 @@ function inicio() {
   document.getElementById('bt-exped').onclick = abrirExpedicao;
   document.getElementById('bt-mundo').onclick = () => comecar('mundo');
   document.getElementById('bt-cancao').onclick = () => comecar('cancao');
-  document.getElementById('bt-mjogo').onclick = () => abrirMissaoEspacial();
+  document.getElementById('bt-mjogo').onclick = async () => { await escolherAstronauta(); abrirMissaoEspacial(); };
   app.querySelector('[data-conversa]')?.addEventListener('click', conversa);
   document.querySelector('.pav').onclick = () => { trocarDanca(); diz(F.oi); };
 }
 
 const carregarScript = src => new Promise((ok, erro) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc); });
 async function abrirExpedicao() {
-  pararFala(); marcarTela('expedicao');
+  pararFala(); await escolherAstronauta(); marcarTela('expedicao');
   const bt = document.getElementById('bt-exped'); if (bt) bt.classList.add('carregando');
   try { await carregarScript('vendor/three.min.js'); await carregarScript('js/expedicao.js'); }
   catch (e) { if (bt) bt.classList.remove('carregando'); return; }
@@ -2017,6 +2062,9 @@ async function jogoMundo(abertura) {
     paradas.map(k => `<button class="alvo-astro pino oculto" data-id="${k}" style="left:${PA[k].x}%;top:${PA[k].y}%" aria-label="${PA[k].so}"><img src="img/bandeiras/${k}.svg" alt=""></button>`).join('') +
     `</div><div class="foguete aviao" id="fog" role="img" aria-label="Aviãozinho de ${PL.nome} com o Pavãonildo de copiloto">${aviao(piloto)}</div>`;
   const mapa = document.getElementById('mapa'), fog = document.getElementById('fog');
+  /* a hélice gira enquanto o avião voa (voo pelo toque) ou é arrastado */
+  fog.addEventListener('transitionrun', e => { if (e.target === fog && e.propertyName === 'transform') fog.classList.add('voando'); });
+  fog.addEventListener('transitionend', e => { if (e.target === fog && e.propertyName === 'transform') fog.classList.remove('voando'); });
   const ajusta = () => { const w = Math.min(pj.clientWidth * 0.97, pj.clientHeight * 0.94 * 1000 / 440); mapa.style.width = w + 'px'; };
   ajusta();
   /* o avião começa no último país visitado (ou no mar, perto da América do Sul) */
