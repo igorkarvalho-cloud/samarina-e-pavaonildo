@@ -158,6 +158,7 @@ body.astro-nicolas .vn-sam+.rubor-sam{-webkit-mask-image:url(img/nicolas/nave-sa
 @keyframes pulinho{0%,55%,100%{transform:translateY(0) rotate(0)}65%{transform:translateY(-14px) rotate(-4deg)}75%{transform:translateY(0) rotate(2deg)}82%{transform:translateY(-6px) rotate(-1deg)}90%{transform:translateY(0)}}
 @keyframes respira{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
 @media(max-width:640px){.corpo-inteiro{height:150px}.corpo-nicolas{display:none}}
+.voo-ico{position:relative;width:150px;height:96px;display:block}.voo-ico img{position:absolute;width:118px!important;height:auto!important}.voo-ico img:first-child{left:0;top:0}.voo-ico img:last-child{right:0;bottom:0}
 .jg-voo{background:linear-gradient(180deg,#7cc0f5,#2f6fd8)!important;box-shadow:0 6px 0 #1d4aa6!important}
 /* ===== Pilotar o avião ===== */
 .mj.vo{background:#bfe3ff}
@@ -487,10 +488,10 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .flutua{width:min(84vw,680px)}
 .nave-longe{width:180px}
 .xp-fala img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.8),0 6px 14px rgba(0,0,0,.45)}
-.exped-card{background:linear-gradient(90deg,#120c2e 0%,#120c2e 34%,rgba(18,12,46,.55) 52%,rgba(18,12,46,0) 70%),url(img/exped-capa.jpg) right 38% / auto 135% no-repeat,#120c2e;min-height:190px}
+.exped-card{background:linear-gradient(90deg,#120c2e 0%,#120c2e 34%,rgba(18,12,46,.55) 52%,rgba(18,12,46,0) 70%),url(img/exped-capa-ambos.jpg) right 38% / auto 135% no-repeat,#120c2e;min-height:190px}
 .exped-card::before{display:none}
 .ec-fig{display:none}
-@media(max-width:600px){.exped-card{background:linear-gradient(180deg,rgba(18,12,46,0) 30%,#120c2e 82%),url(img/exped-capa.jpg) center 30% / cover no-repeat;min-height:240px;align-items:flex-end}}
+@media(max-width:600px){.exped-card{background:linear-gradient(180deg,rgba(18,12,46,0) 30%,#120c2e 82%),url(img/exped-capa-ambos.jpg) center 30% / cover no-repeat;min-height:240px;align-items:flex-end}}
 </style>
 <style>
 /* voo pela atmosfera */
@@ -1618,10 +1619,10 @@ function inicio() {
   <button class="exped-card mundo-card" id="bt-mundo"><span class="ec-txt"><b>Volta ao mundo</b><small>Escolha quem pilota o aviãozinho, a Samarina ou o Nicolas, com o Pavãonildo de copiloto, e visite os países</small></span><span class="ec-fig" aria-hidden="true"><img src="img/mundo/mapa.svg" alt="" class="mc-mapa"><span class="mc-aviao">${AVIAO}</span></span></button>
   <h2 class="secao-titulo">Jogos</h2>
   <section class="jogos">
-    <button class="jg f" id="bt-mjogo"><img src="img/nave-capacete.webp" alt="" style="width:130px;height:auto"><span>Missão espacial</span></button>
+    <button class="jg f" id="bt-mjogo"><img src="img/nave-ambos.webp" alt="" style="width:150px;height:auto"><span>Missão espacial</span></button>
     <button class="jg f" data-jogo="astro">${FOGUETE}<span>Foguete espacial</span></button>
     <button class="jg f" id="bt-viagem"><span class="viagem-ico" aria-hidden="true"><svg viewBox="0 0 110 96"><path d="M10 82 C40 70 55 40 100 18" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/></svg><img src="img/astros/sol.png" alt="" style="left:-6px;bottom:0;height:44px"><img src="img/astros/terra.png" alt="" style="left:40px;top:40px;height:26px"><img src="img/astros/marte.png" alt="" style="left:62px;top:22px;height:20px"><img src="img/astros/netuno.png" alt="" style="right:0;top:2px;height:26px"></span><span>Viagem pelos planetas</span></button>
-    <button class="jg f jg-voo" id="bt-voo"><img src="img/aviao-sam.webp" alt="" style="width:150px;height:auto"><span>Pilotar o avião</span></button>
+    <button class="jg f jg-voo" id="bt-voo"><span class="voo-ico" aria-hidden="true"><img src="img/aviao-sam.webp" alt=""><img src="img/aviao-nicolas.webp" alt=""></span><span>Pilotar o avião</span></button>
     <button class="jg m" data-jogo="mus">${C.FIG.xilofone()}<span>Siga o Pavãonildo</span></button>
     <button class="jg m2" id="bt-cancao"><span class="cancao-ico" aria-hidden="true">${estrelinha}<b>♪</b><i>♫</i></span><span>Tocar uma música</span></button>
     <button class="jg b" data-jogo="idio"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="4"/><circle cx="36" cy="34" r="8" fill="#fff"/></svg><span>Bolhas mágicas</span></button>

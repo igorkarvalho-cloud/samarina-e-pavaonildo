@@ -239,6 +239,38 @@
       const car = new T.Mesh(new T.SphereGeometry(0.3, 14, 10), faixa); car.scale.set(0.6, 0.75, 1.35); car.position.set(x, -1.02, z); rodas.add(car);
     }
     g.add(rodas);
+    /* pintura igual à do avião da Volta ao mundo: faixas em onda, o nome do piloto com as asinhas douradas
+       e, no leme, a pena de pavão (Samarina) ou a lua com estrelas (Nicolas) */
+    const hex = piloto.id === 'nicolas' ? '#2f6be0' : '#8f3fd0', hex2 = piloto.id === 'nicolas' ? '#1d3f9e' : '#5b1f9a', ouro = '#e2a93b';
+    const texLado = canvasTex(1024, 256, (c, w, h) => {
+      c.clearRect(0, 0, w, h);
+      const onda = (y0, amp, esp, cor) => { c.strokeStyle = cor; c.lineWidth = esp; c.lineCap = 'round'; c.beginPath(); c.moveTo(20, y0 + 40); c.bezierCurveTo(260, y0 - amp, 520, y0 + amp, 1000, y0 - 30); c.stroke(); };
+      onda(190, 50, 30, hex); onda(214, 40, 12, piloto.id === 'nicolas' ? '#5fa0ff' : ouro); onda(166, 34, 8, hex2);
+      c.fillStyle = hex2; c.font = 'italic bold 86px Georgia, serif'; c.textAlign = 'center'; c.fillText(piloto.nome, 700, 108);
+      /* asinhas douradas com a estrela no meio */
+      c.fillStyle = ouro; for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(700, 140); c.quadraticCurveTo(700 + sx * 70, 118, 700 + sx * 130, 128); c.quadraticCurveTo(700 + sx * 80, 150, 700, 156); c.fill(); }
+      c.fillStyle = hex2; c.beginPath(); c.arc(700, 146, 20, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = 'bold 26px sans-serif'; c.fillText('★', 700, 156);
+    });
+    for (const s of [1, -1]) {
+      const dec = new T.Mesh(new T.PlaneGeometry(4.2, 1.05), new T.MeshStandardMaterial({map: texLado, transparent: true, roughness: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2}));
+      dec.rotation.y = s * Math.PI / 2; dec.position.set(s * 0.64, -0.06, 0.2); g.add(dec);
+    }
+    const texLeme = canvasTex(256, 256, (c, w, h) => {
+      c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
+      if (piloto.id === 'nicolas') {
+        c.fillStyle = '#2f6be0'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2c230';
+        c.beginPath(); c.arc(130, 140, 70, 0.4, Math.PI * 1.6); c.arc(150, 120, 56, Math.PI * 1.6, 0.4, true); c.fill();
+        c.font = 'bold 54px sans-serif'; c.fillText('★', 100, 150); for (const [x, y] of [[40, 60], [200, 50], [210, 200], [60, 210], [160, 90]]) { c.font = 'bold 26px sans-serif'; c.fillText('★', x, y); }
+      } else {
+        const g2 = c.createLinearGradient(0, 0, w, h); g2.addColorStop(0, '#8f3fd0'); g2.addColorStop(1, '#5b1f9a'); c.fillStyle = g2; c.fillRect(0, 0, w, h);
+        for (const [cor, k] of [['#2fd1c8', 1], ['#e9c46a', 0.72], ['#2b4fd0', 0.46], ['#10183a', 0.24]]) { c.fillStyle = cor; c.beginPath(); c.ellipse(128, 120, 70 * k, 96 * k, -0.4, 0, 7); c.fill(); }
+        c.strokeStyle = '#2fd18c'; c.lineWidth = 5; c.beginPath(); c.moveTo(100, 250); c.quadraticCurveTo(110, 200, 150, 170); c.stroke();
+      }
+    });
+    for (const s of [1, -1]) {
+      const dl = new T.Mesh(new T.PlaneGeometry(0.88, 1.18), new T.MeshStandardMaterial({map: texLeme, roughness: 0.5}));
+      dl.rotation.set(-0.35, s * Math.PI / 2, 0); dl.position.set(s * 0.05, 0.75, 3.05); g.add(dl);
+    }
     /* luzes nas pontas das asas (verde e vermelha) */
     const luzV = new T.Sprite(new T.SpriteMaterial({map: texBrilho('rgba(80,255,120,1)'), blending: T.AdditiveBlending, transparent: true, depthWrite: false})); luzV.position.set(4.55, 1, -0.3); luzV.scale.setScalar(0.6); g.add(luzV);
     const luzR = new T.Sprite(new T.SpriteMaterial({map: texBrilho('rgba(255,70,70,1)'), blending: T.AdditiveBlending, transparent: true, depthWrite: false})); luzR.position.set(-4.55, 1, -0.3); luzR.scale.setScalar(0.6); g.add(luzR);
@@ -290,6 +322,80 @@
     return {g, piscas, papi, bandeira, comp: COMP};
   }
 
+
+  /* ---------- detalhes da atmosfera: montanhas no horizonte, nuvens altas, barquinhos no mar,
+     gaivotas, aviões grandes deixando rastro branco, arco-íris e o céu ficando dourado no fim da tarde ---------- */
+  function criarAtmosfera() {
+    const A = {itens: []};
+    /* montanhas azuladas lá no horizonte, em volta de tudo */
+    const texMont = canvasTex(1024, 256, (c, w, h) => {
+      for (const [cor, base, alt] of [['rgba(120,150,200,.55)', 256, 150], ['rgba(90,120,175,.7)', 256, 105]]) {
+        c.fillStyle = cor; c.beginPath(); c.moveTo(0, base);
+        for (let x = 0; x <= w; x += 16) c.lineTo(x, base - alt * (0.45 + 0.35 * Math.sin(x * 0.013 + alt) + 0.2 * Math.sin(x * 0.041)));
+        c.lineTo(w, base); c.fill();
+      }
+    }, true);
+    texMont.repeat.set(4, 1);
+    const mont = new T.Mesh(new T.CylinderGeometry(900, 900, 160, 48, 1, true), new T.MeshBasicMaterial({map: texMont, transparent: true, side: T.BackSide, fog: false, depthWrite: false}));
+    scene.add(mont); A.mont = mont;
+    /* nuvens bem altas, finas e paradas no céu */
+    const texCirro = canvasTex(256, 64, (c) => { for (let i = 0; i < 10; i++) { const gr = c.createRadialGradient(30 + i * 20, 32, 0, 30 + i * 20, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 256, 64); } });
+    A.cirros = [];
+    for (let i = 0; i < 10; i++) { const sp = new T.Sprite(new T.SpriteMaterial({map: texCirro, transparent: true, depthWrite: false, fog: false, opacity: 0.8})); sp.scale.set(160, 30, 1); sp.position.set((Math.random() - 0.5) * 900, 90 + Math.random() * 80, -300 - Math.random() * 500); scene.add(sp); A.cirros.push(sp); }
+    /* barquinhos e navios lá embaixo no mar */
+    A.barcos = [];
+    const casco = new T.MeshStandardMaterial({color: 0xffffff, roughness: 0.6}), vela = new T.MeshStandardMaterial({color: 0xfff3d6, side: T.DoubleSide}), esteira = new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.55});
+    for (let i = 0; i < 9; i++) {
+      const b = new T.Group();
+      const c1 = new T.Mesh(new T.BoxGeometry(1.4, 0.5, 4), casco); b.add(c1);
+      if (i % 3) { const v = new T.Mesh(new T.ConeGeometry(1.4, 3.6, 3), vela); v.position.y = 2; v.scale.z = 0.15; b.add(v); }
+      else { const cab = new T.Mesh(new T.BoxGeometry(1.2, 1, 1.6), new T.MeshStandardMaterial({color: 0xe5484d})); cab.position.set(0, 0.7, 0.6); b.add(cab); }
+      const es = new T.Mesh(new T.PlaneGeometry(1.6, 9), esteira); es.rotation.x = -Math.PI / 2; es.position.set(0, -0.2, 6); b.add(es);
+      b.scale.setScalar(1.6); b.position.set((Math.random() - 0.5) * 300, 0, -Math.random() * 600); b.rotation.y = Math.random() * 6; scene.add(b); A.barcos.push(b);
+    }
+    /* gaivotas passando perto (não atrapalham o voo) */
+    A.gaivotas = [];
+    const matG = new T.MeshBasicMaterial({color: 0xffffff, side: T.DoubleSide});
+    for (let i = 0; i < 3; i++) {
+      const gv = new T.Group(); gv.userData.asas = [];
+      for (const sgn of [-1, 1]) { const piv = new T.Group(); const asa = new T.Mesh(new T.PlaneGeometry(0.8, 0.22), matG); asa.position.x = sgn * 0.4; asa.rotation.x = -Math.PI / 2; piv.add(asa); piv.userData.s = sgn; gv.add(piv); gv.userData.asas.push(piv); }
+      gv.position.set(LIM.x * 2.5 * (Math.random() < 0.5 ? -1 : 1), 3 + Math.random() * 6, -100 - Math.random() * 200); scene.add(gv); A.gaivotas.push(gv);
+    }
+    /* avião grande bem longe, cruzando o céu e deixando um rastro branco */
+    const jato = new T.Group();
+    const corpoJ = new T.Mesh(new T.CapsuleGeometry(0.8, 7, 4, 8), new T.MeshBasicMaterial({color: 0xf4f6fa})); corpoJ.rotation.z = Math.PI / 2; jato.add(corpoJ);
+    const asaJ = new T.Mesh(new T.BoxGeometry(2.2, 0.15, 9), new T.MeshBasicMaterial({color: 0xdfe4ee})); jato.add(asaJ);
+    const rastro = new T.Mesh(new T.PlaneGeometry(120, 2.2), new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.45, fog: false, depthWrite: false})); rastro.position.x = -64; jato.add(rastro);
+    jato.position.set(-500, 140, -650); scene.add(jato); A.jato = jato;
+    /* arco-íris que aparece de vez em quando depois da chuva */
+    const texArco = canvasTex(512, 256, (c) => { const cores = ['#ff4d4d', '#ff9f43', '#ffe14d', '#4cd964', '#4da6ff', '#6b5bff', '#b36bff']; c.lineWidth = 9; cores.forEach((cor, i) => { c.strokeStyle = cor; c.globalAlpha = 0.5; c.beginPath(); c.arc(256, 256, 230 - i * 9, Math.PI, 0); c.stroke(); }); });
+    A.arco = new T.Sprite(new T.SpriteMaterial({map: texArco, transparent: true, depthWrite: false, fog: false, opacity: 0})); A.arco.scale.set(520, 260, 1); A.arco.position.set(80, 20, -800); scene.add(A.arco);
+    A.tArco = 25 + Math.random() * 15;
+    return A;
+  }
+  let corManha = null, corTarde = null;
+  function atualizarAtmosfera(dt, vz) {
+    const E = est, A = E.atmos; if (!A) return;
+    if (!corManha) { corManha = new T.Color(0xcfe8ff); corTarde = new T.Color(0xffd9b0); }
+    A.mont.position.y = -E.alt + 40;
+    A.cirros.forEach(sp => { sp.position.z += vz * dt * 0.08; if (sp.position.z > 0) sp.position.z -= 800; });
+    const ySea = -E.alt - 0.8;
+    A.barcos.forEach(b => { b.visible = E.alt > 8 && E.fase === 'cruzeiro'; b.position.y = ySea; b.position.z += vz * dt * 0.9; b.translateZ(-dt * 2); if (b.position.z > 60) { b.position.z -= 660; b.position.x = (Math.random() - 0.5) * 300; } });
+    A.gaivotas.forEach((gv, i) => {
+      const f = Math.sin(E.t * 9 + i) * 0.6; gv.userData.asas.forEach(p => p.rotation.z = p.userData.s * f);
+      gv.position.z += vz * dt * 0.55; gv.position.x += Math.sin(E.t * 0.7 + i * 2) * dt * 2;
+      if (gv.position.z > 30) { gv.position.z = -220 - Math.random() * 100; gv.position.x = LIM.x * (1.6 + Math.random()) * (Math.random() < 0.5 ? -1 : 1); gv.position.y = 3 + Math.random() * 6; }
+    });
+    A.jato.position.x += dt * 22; if (A.jato.position.x > 600) { A.jato.position.x = -700; A.jato.position.y = 120 + Math.random() * 60; A.jato.position.z = -500 - Math.random() * 300; }
+    A.tArco -= dt;
+    if (A.tArco < 0 && E.fase === 'cruzeiro') { A.arcoT = 14; A.tArco = 45 + Math.random() * 30; }
+    if (A.arcoT > 0) { A.arcoT -= dt; A.arco.material.opacity = Math.min(1, Math.min(A.arcoT, 14 - A.arcoT) / 3) * 0.9; if (A.arcoT > 13.9 && E.fase === 'cruzeiro') copiloto('Olha, um arco-íris! Que lindo!'); } else A.arco.material.opacity = 0;
+    /* o céu vai ficando dourado no fim da viagem */
+    const k = E.fase === 'cruzeiro' ? Math.min(1, E.dist / E.dur) : E.fase === 'pista' ? 0 : 1;
+    scene.fog.color.copy(corManha).lerp(corTarde, k * 0.55);
+    if (E.ceu) E.ceu.material.color.setRGB(1, 1 - k * 0.12, 1 - k * 0.25);
+  }
+
   /* ---------- montar a cena ---------- */
   function montar3D(k) {
     try { renderer = new T.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'}); }
@@ -302,6 +408,7 @@
     scene.add(new T.HemisphereLight(0xdff0ff, 0x6a8f5a, 1.1));
     const sol = new T.DirectionalLight(0xfff4dd, 2.2); sol.position.set(-30, 60, 20); scene.add(sol);
     const ceu = new T.Mesh(new T.SphereGeometry(1200, 24, 16), new T.MeshBasicMaterial({map: texCeu(), side: T.BackSide, fog: false})); scene.add(ceu);
+    const atmos = criarAtmosfera();
     const solSp = new T.Sprite(new T.SpriteMaterial({map: texBrilho('rgba(255,240,190,1)'), blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false})); solSp.position.set(-300, 260, -900); solSp.scale.setScalar(260); scene.add(solSp);
     /* chão lá embaixo (mar e ilhas), que vai passando */
     const texC = texChao(); texC.repeat.set(6, 6);
@@ -317,7 +424,7 @@
     const de = dados().de;
     const aeroIni = criarAeroporto(de); scene.add(aeroIni.g);
     const dist = Math.hypot((C.PAISES[de].x - C.PAISES[k].x) * 2.27, C.PAISES[de].y - C.PAISES[k].y);
-    est = {k, aviao, chao, texC, enfeites, texN, texNE, aeroIni, aero: null,
+    est = {atmos, ceu, k, aviao, chao, texC, enfeites, texN, texNE, aeroIni, aero: null,
       fase: 'pista', t: 0, x: 0, y: 0, vx: 0, vy: 0, alt: 0, vel: 0, dist: 0, dur: Math.max(45, Math.min(80, 30 + dist * 0.35)),
       obst: [], proxSpawn: 3, vento: null, nuvemT: 0, chuvaT: 0, aneis: 0, batidas: 0, treme: 0, invul: 0, semBater: 0, dif: 0.8,
       chegando: false, pausado: false, tentativas: 0, girar: 0};
@@ -398,7 +505,7 @@
     raf = requestAnimationFrame(quadro);
     if (!est || !renderer) return;
     const dt = Math.min(clock.getDelta(), 0.05);
-    if (!est.pausado) atualizar(dt);
+    if (!est.pausado) { atualizar(dt); try { atualizarAtmosfera(dt, est.fase === 'cruzeiro' ? (34 + 10 * est.dif) * est.vel : est.fase === 'pouso' ? est.vPouso : (est.vel || 0) * 70); } catch (e) {} }
     posicionarCamera(dt);
     renderer.render(scene, camera);
   }
@@ -612,7 +719,8 @@
     const sh = E.treme > 0 ? (E.treme -= dt, E.treme * 0.5) : 0;
     const tx = (Math.random() - 0.5) * sh, ty = (Math.random() - 0.5) * sh;
     const alto = E.fase === 'pista' || E.fase === 'solo' ? 2.4 : 2.9;
-    const alvo = new T.Vector3(E.x * 0.7 + tx, E.y * 0.6 + alto + ty, 9.5);
+    const lado = E.fase === 'pista' ? 5.5 * (1 - Math.min(1, E.vel / 0.5)) : 0;
+    const alvo = new T.Vector3(E.x * 0.7 + tx + lado, E.y * 0.6 + alto + ty, 9.5 - lado * 0.6);
     camera.position.lerp(alvo, Math.min(1, dt * 4) || 1);
     const olhaY = E.fase === 'pouso' ? E.y * 0.6 - 1.4 : E.y * 0.6 + 0.2;
     camera.lookAt(E.x * 0.6, olhaY, -22);
