@@ -130,6 +130,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid 
 .mini-mapa img,.mini-mapa svg{position:absolute;inset:0;width:100%;height:100%}
 .mini-mapa .pulso{animation:pulso 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulso{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.8)}}
+.escolhe-piloto{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,56px);padding:16px}
+.ep-op{display:flex;flex-direction:column;align-items:center;gap:10px;width:clamp(140px,28vw,240px);padding:16px 14px 12px;border-radius:30px;background:#fff;box-shadow:0 8px 0 var(--lavanda);transition:transform .15s}
+.ep-op:active{transform:translateY(4px)}
+.ep-op img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 6px #8652C7}
+.ep-op b{font-family:'Baloo 2';font-size:clamp(26px,3.4vw,36px);color:var(--violeta);line-height:1}
 .fig-pais{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
 .fig-pais .bandeira{width:min(220px,70%)}
 </style>
@@ -1122,7 +1127,8 @@ const ICON = {
   mic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'
 };
 const FOGUETE = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="janela"><circle cx="100" cy="76" r="21"/></clipPath></defs><path class="fogo" d="M80 122 Q100 196 120 122Z" fill="#F4A62A"/><path d="M100 18 Q140 52 138 120 H62 Q60 52 100 18Z" fill="#F2F0F7" stroke="#8652C7" stroke-width="6"/><circle cx="100" cy="76" r="22" fill="#40C9C6"/><image href="img/pavaonildo.png" x="62" y="46" width="86" height="86" clip-path="url(#janela)" transform="rotate(-30 100 76)"/><circle cx="100" cy="76" r="22" fill="none" stroke="#8652C7" stroke-width="6"/><path d="M62 104 36 140 64 132Z M138 104 164 140 136 132Z" fill="#B58BE8" stroke="#8652C7" stroke-width="5" stroke-linejoin="round"/></svg>`;
-const AVIAO = `<svg viewBox="0 0 260 150" aria-hidden="true"><defs><clipPath id="jan-s"><circle cx="168" cy="70" r="21"/></clipPath><clipPath id="jan-p"><circle cx="116" cy="72" r="19"/></clipPath></defs>
+const PILOTOS = {sam: {nome: 'Samarina', img: 'img/cena/piloto-sam.webp', voce: 'Você é a piloto'}, nicolas: {nome: 'Nicolas', img: 'img/cena/piloto-nicolas.webp', voce: 'Você é o piloto'}};
+const aviao = (pl = 'sam') => `<svg viewBox="0 0 260 150" aria-hidden="true"><defs><clipPath id="jan-s"><circle cx="168" cy="70" r="21"/></clipPath><clipPath id="jan-p"><circle cx="116" cy="72" r="19"/></clipPath></defs>
 <path d="M40 74 L10 36 L34 34 L66 66Z" fill="#8652C7" stroke="#5b3596" stroke-width="4" stroke-linejoin="round"/>
 <path d="M34 86 Q30 70 52 66 L200 54 Q236 56 238 78 Q236 100 200 102 L60 98 Q36 98 34 86Z" fill="#F2F0F7" stroke="#8652C7" stroke-width="5" stroke-linejoin="round"/>
 <path d="M50 86 L222 84" stroke="#B58BE8" stroke-width="9" stroke-linecap="round"/>
@@ -1130,10 +1136,11 @@ const AVIAO = `<svg viewBox="0 0 260 150" aria-hidden="true"><defs><clipPath id=
 <rect x="88" y="36" width="140" height="14" rx="7" fill="#B58BE8" stroke="#5b3596" stroke-width="4"/>
 <path d="M132 50 L140 60 M190 50 L182 58" stroke="#5b3596" stroke-width="4" stroke-linecap="round"/>
 <circle cx="116" cy="72" r="20" fill="#bfe6ff"/><image href="img/cena/piloto-pav.webp" x="96" y="52" width="40" height="40" clip-path="url(#jan-p)"/><circle cx="116" cy="72" r="20" fill="none" stroke="#8652C7" stroke-width="5"/>
-<circle cx="168" cy="70" r="22" fill="#bfe6ff"/><image href="img/cena/piloto-sam.webp" x="146" y="48" width="44" height="44" clip-path="url(#jan-s)"/><circle cx="168" cy="70" r="22" fill="none" stroke="#8652C7" stroke-width="5"/>
+<circle cx="168" cy="70" r="22" fill="#bfe6ff"/><image href="${PILOTOS[pl].img}" x="146" y="48" width="44" height="44" clip-path="url(#jan-s)"/><circle cx="168" cy="70" r="22" fill="none" stroke="#8652C7" stroke-width="5"/>
 <path d="M150 102 L144 124 M206 100 L212 124" stroke="#5b3596" stroke-width="5" stroke-linecap="round"/><circle cx="144" cy="128" r="9" fill="#2E1A47"/><circle cx="212" cy="128" r="9" fill="#2E1A47"/>
 <circle cx="242" cy="78" r="8" fill="#E9C46A" stroke="#8652C7" stroke-width="4"/>
 <g class="helice"><ellipse cx="248" cy="78" rx="5" ry="40" fill="#6B5A80" opacity=".55"/></g></svg>`;
+const AVIAO = aviao();
 const CORES_AREA = {astro: '#8652C7', mat: '#40C9C6', idio: '#219B78', missao: '#E9C46A', mus: '#F49AC1', geo: '#2DB36F'};
 
 function leque(penas, novo = -1, total = 12) {
@@ -1517,7 +1524,7 @@ function inicio() {
     <button class="missao" id="bt-missao">${FIG.foguete().replace('class="fig"', '')}<span class="m-txt"><span>${dia().missao ? 'Brincar de novo' : dia().passo ? 'Continuar a missão' : 'Missão de hoje'}</span>${!dia().missao && dia().passo ? `<span class="m-prog"><i><b style="width:${Math.round(dia().passo / 9 * 100)}%"></b></i>${dia().passo} de 9</span>` : ''}</span></button>
   </section>
   <button class="exped-card" id="bt-exped"><span class="ec-txt"><b>Expedição espacial</b><small>Vire astronauta com o Pavãonildo e visite os planetas</small></span><span class="ec-fig" aria-hidden="true"><img src="img/astros/saturno.png" alt="" class="ec-sat"><img src="img/astros/terra.png" alt="" class="ec-ter"><span class="ec-nave"><img src="img/samarina-rosto.jpg" alt=""></span></span></button>
-  <button class="exped-card mundo-card" id="bt-mundo"><span class="ec-txt"><b>Volta ao mundo</b><small>Seja a piloto do aviãozinho, com o Pavãonildo de copiloto, e visite os países</small></span><span class="ec-fig" aria-hidden="true"><img src="img/mundo/mapa.svg" alt="" class="mc-mapa"><span class="mc-aviao">${AVIAO}</span></span></button>
+  <button class="exped-card mundo-card" id="bt-mundo"><span class="ec-txt"><b>Volta ao mundo</b><small>Escolha quem pilota o aviãozinho, a Samarina ou o Nicolas, com o Pavãonildo de copiloto, e visite os países</small></span><span class="ec-fig" aria-hidden="true"><img src="img/mundo/mapa.svg" alt="" class="mc-mapa"><span class="mc-aviao">${AVIAO}</span></span></button>
   <h2 class="secao-titulo">Jogos</h2>
   <section class="jogos">
     <button class="jg f" id="bt-mjogo"><img src="img/nave-capacete.webp" alt="" style="width:130px;height:auto"><span>Missão espacial</span></button>
@@ -1996,13 +2003,21 @@ async function jogoMundo(abertura) {
   const pj = telaJogo(area, 'ceu-mundo');
   document.getElementById('rodadas').innerHTML = '<i></i>'.repeat(PARADAS);
   if (abertura) { balao(abertura); await falar(abertura); }
+  /* quem pilota hoje? A Samarina ou o Nicolas — o Pavãonildo vai sempre de copiloto */
+  pj.innerHTML = `<div class="escolhe-piloto">${Object.entries(PILOTOS).map(([id, x]) => `<button class="ep-op" data-p="${id}"><img src="${x.img}" alt=""><b>${x.nome}</b></button>`).join('')}</div>`;
+  const pergPiloto = 'Quem vai pilotar o aviãozinho hoje?';
+  document.getElementById('bt-repete').onclick = () => { pararFala(); balao(pergPiloto); falar(pergPiloto); };
+  balao(pergPiloto); falar(pergPiloto);
+  const piloto = await new Promise(ok => pj.querySelectorAll('.ep-op').forEach(b => b.onclick = () => { pararFala(); sfx('ding'); ok(b.dataset.p); }));
+  if (!pj.isConnected) return;
+  const PL = PILOTOS[piloto];
   const ini = P.mundo.i, origem = ini > 0 ? R[(ini - 1) % R.length] : null;
   const paradas = Array.from({length: PARADAS}, (_, s) => R[(ini + s) % R.length]);
   const visitados = [...new Set(P.mundo.paises)].filter(k => !paradas.includes(k));
   pj.innerHTML = `<div class="mapa-mundo" id="mapa"><img src="img/mundo/mapa.svg" alt="Mapa do mundo">` +
     visitados.map(k => `<span class="pino-visto" style="left:${PA[k].x}%;top:${PA[k].y}%"><img src="img/bandeiras/${k}.svg" alt=""></span>`).join('') +
     paradas.map(k => `<button class="alvo-astro pino oculto" data-id="${k}" style="left:${PA[k].x}%;top:${PA[k].y}%" aria-label="${PA[k].so}"><img src="img/bandeiras/${k}.svg" alt=""></button>`).join('') +
-    `</div><div class="foguete aviao" id="fog" role="img" aria-label="Aviãozinho da Samarina com o Pavãonildo de copiloto">${AVIAO}</div>`;
+    `</div><div class="foguete aviao" id="fog" role="img" aria-label="Aviãozinho de ${PL.nome} com o Pavãonildo de copiloto">${aviao(piloto)}</div>`;
   const mapa = document.getElementById('mapa'), fog = document.getElementById('fog');
   const ajusta = () => { const w = Math.min(pj.clientWidth * 0.97, pj.clientHeight * 0.94 * 1000 / 440); mapa.style.width = w + 'px'; };
   ajusta();
@@ -2011,7 +2026,8 @@ async function jogoMundo(abertura) {
   const sx = origem ? mr.left - pr.left + PA[origem].x / 100 * mr.width : mr.left - pr.left + mr.width * 0.22;
   const sy = origem ? mr.top - pr.top + PA[origem].y / 100 * mr.height : mr.top - pr.top + mr.height * 0.86;
   fog.style.left = (sx - fw / 2) + 'px'; fog.style.top = (sy - fh / 2) + 'px'; fog.style.bottom = 'auto';
-  balao(F.mundoIntro); await falar(F.mundoIntro);
+  const intro = `Oba, ${PL.nome}! ${PL.voce} do aviãozinho, e eu vou de copiloto. Vamos visitar os países!`;
+  balao(intro); await falar(intro);
   if (ini > 0 && ini % R.length === 0) { balao(F.mundoVolta); await falar(F.mundoVolta); }
   let passo = 0, ocupado = false;
   const atual = () => pj.querySelector(`.pino[data-id="${paradas[passo]}"]`);
@@ -2038,7 +2054,8 @@ async function jogoMundo(abertura) {
     });
     vira();
   });
-  pararJogo(); balao(F.mundoFim); pavPula(); sfx('festa'); confete(pj); await falar(F.mundoFim); avancar();
+  const fimT = F.mundoFim.replace('Samarina', PL.nome);
+  pararJogo(); balao(fimT); pavPula(); sfx('festa'); confete(pj); await falar(fimT); avancar();
 }
 /* ao pousar: cartão grande com a bandeira, o nome, o continente, a língua e o "olá" */
 async function cartaoPais(pj, k) {
