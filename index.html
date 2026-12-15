@@ -153,6 +153,52 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid 
 body.astro-nicolas .vn-sam+.rubor-sam{-webkit-mask-image:url(img/nicolas/nave-sam.webp);mask-image:url(img/nicolas/nave-sam.webp)}
 .escolhe-astro .ea-ops{display:flex;justify-content:center;gap:18px;margin:8px 0 4px}
 .escolhe-astro .ep-op{width:clamp(130px,30vw,200px)}
+.corpo-inteiro{height:clamp(170px,26vw,250px);width:auto;flex:none;filter:drop-shadow(0 10px 14px rgba(134,82,199,.35));animation:respira 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.corpo-nicolas{order:3;animation-delay:-1.6s}
+@keyframes respira{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@media(max-width:640px){.corpo-inteiro{height:150px}.corpo-nicolas{display:none}}
+.jg-voo{background:linear-gradient(180deg,#7cc0f5,#2f6fd8)!important;box-shadow:0 6px 0 #1d4aa6!important}
+/* ===== Pilotar o avião ===== */
+.mj.vo{background:#bfe3ff}
+.vo-fundo{position:absolute;inset:0;background:linear-gradient(180deg,#2f6fd8 0%,#7cc0f5 55%,#dff1ff 100%)}
+.vo-fundo::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:radial-gradient(60% 60% at 20% 100%,#fff,transparent 70%),radial-gradient(50% 60% at 70% 100%,#fff,transparent 70%);opacity:.8}
+.vo .xp-topo{background:linear-gradient(180deg,rgba(20,50,110,.55),rgba(20,50,110,0))}
+.vo-pais img{width:min(20vw,108px);aspect-ratio:4/3;object-fit:cover;border-radius:10px;box-shadow:0 0 0 3px #fff,0 6px 16px rgba(0,0,0,.3)}
+.vo-pais{background:rgba(255,255,255,.18)!important}
+.vo-pais.aqui{opacity:.6}
+.vo-pais small{font:800 13px 'Nunito';color:#fff}
+.vo-brief p{color:#fff}
+.vo-rota{display:flex;align-items:center;gap:14px;width:min(90vw,620px)}
+.vo-rota>img{width:clamp(80px,16vw,130px);border-radius:12px;box-shadow:0 0 0 4px #fff,0 8px 20px rgba(0,0,0,.3)}
+.vo-tracejado{flex:1;position:relative;height:4px;background:repeating-linear-gradient(90deg,#fff 0 12px,transparent 12px 22px)}
+.vo-tracejado img{position:absolute;left:50%;top:50%;width:min(30vw,180px);transform:translate(-50%,-62%);animation:ecvoa 3s ease-in-out infinite}
+.vo .mj-hud-topo{background:linear-gradient(180deg,rgba(20,50,110,.6),rgba(20,50,110,0))}
+.vo .mj-prog img{width:42px;height:32px;object-fit:cover;border-radius:6px;box-shadow:0 0 0 2px #fff}
+.vo-aneis{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(20,40,90,.55);font-family:'Baloo 2';font-size:24px}
+.vo-aneis i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 5px #F7CF55}
+.vo .mj-destino{color:#fff}
+.vo-velocimetro{position:absolute;left:50%;bottom:28%;transform:translateX(-50%);width:min(70vw,420px);text-align:center;font:800 18px 'Nunito';color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.vo-velocimetro div{position:relative;height:18px;margin-top:6px;border-radius:999px;background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 2px #fff;overflow:hidden}
+.vo-velocimetro i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#40C9C6,#F7CF55,#2DB36F)}
+.vo-marca{position:absolute;left:72%;top:-2px;bottom:-2px;width:4px;background:#fff}
+.vo-guia[hidden],.vo-velocimetro[hidden]{display:none!important}
+.vo-guia{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 8px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:8px 14px;border-radius:999px;background:rgba(10,20,50,.6);font:800 16px 'Nunito';color:#ffd36b;white-space:nowrap}
+.vo-guia .ok{color:#7dffb0}
+.vg-papi{display:flex;gap:5px}.vg-papi i{width:16px;height:16px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 8px #ff3b3b}.vg-papi i.branca{background:#fff;box-shadow:0 0 8px #fff}
+@media(max-width:700px){.vo-guia{flex-direction:column;border-radius:20px;gap:4px;left:14px;transform:none}}
+.vo-chuva,.vo-nuvem,.vo-flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+.vo-chuva{background:repeating-linear-gradient(105deg,rgba(200,220,255,.0) 0 18px,rgba(200,220,255,.45) 18px 20px);background-size:200% 200%;animation:chove .25s linear infinite}
+@keyframes chove{to{background-position:-40px 120px}}
+.mj.na-chuva .vo-chuva{opacity:1}
+.vo-nuvem{background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,.8))}
+.mj.na-nuvem .vo-nuvem{opacity:.9}
+.vo-flash{background:#fff}.vo-flash.on{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+.vo-premio{background:radial-gradient(70% 60% at 50% 40%,rgba(30,80,170,.92),rgba(8,20,50,.97))!important}
+.vo-band-grande{width:clamp(130px,22vw,200px);border-radius:14px;box-shadow:0 0 0 5px #fff,0 10px 26px rgba(0,0,0,.4)}
+.vo-ola{font-family:'Baloo 2';font-size:clamp(26px,4vw,36px)!important;color:#F7CF55}
+.vo-ola i{font:700 16px 'Nunito';color:#fff}
+.vo-op img{width:86%;border-radius:8px}
 .fig-pais{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
 .fig-pais .bandeira{width:min(220px,70%)}
 </style>
@@ -1557,11 +1603,11 @@ function inicio() {
   const n = P.penas.length;
   app.innerHTML = `
   <section class="boas">
-    <img class="avatar" src="img/samarina-rosto.jpg" alt="Samarina">
+    <img class="corpo-inteiro" src="img/cena/sam-astronauta-corpo.webp" data-fixo alt="Samarina">
     <div class="boas-meio">
       <div class="linha-pav">${pavHTML()}<p class="balao" id="balao">${esc(F.oi)}</p></div>
     </div>
-    <img class="avatar avatar-nicolas" src="img/cena/piloto-nicolas.webp" alt="Nicolas">
+    <img class="corpo-inteiro corpo-nicolas" src="img/nicolas/cena/sam-astronauta-corpo.webp" data-fixo alt="Nicolas">
   </section>
   ${bannerInstalar()}
   <section class="topo-acoes so-missao">
@@ -1574,6 +1620,7 @@ function inicio() {
     <button class="jg f" id="bt-mjogo"><img src="img/nave-capacete.webp" alt="" style="width:130px;height:auto"><span>Missão espacial</span></button>
     <button class="jg f" data-jogo="astro">${FOGUETE}<span>Foguete espacial</span></button>
     <button class="jg f" id="bt-viagem"><span class="viagem-ico" aria-hidden="true"><svg viewBox="0 0 110 96"><path d="M10 82 C40 70 55 40 100 18" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/></svg><img src="img/astros/sol.png" alt="" style="left:-6px;bottom:0;height:44px"><img src="img/astros/terra.png" alt="" style="left:40px;top:40px;height:26px"><img src="img/astros/marte.png" alt="" style="left:62px;top:22px;height:20px"><img src="img/astros/netuno.png" alt="" style="right:0;top:2px;height:26px"></span><span>Viagem pelos planetas</span></button>
+    <button class="jg f jg-voo" id="bt-voo"><img src="img/aviao-sam.webp" alt="" style="width:150px;height:auto"><span>Pilotar o avião</span></button>
     <button class="jg m" data-jogo="mus">${C.FIG.xilofone()}<span>Siga o Pavãonildo</span></button>
     <button class="jg m2" id="bt-cancao"><span class="cancao-ico" aria-hidden="true">${estrelinha}<b>♪</b><i>♫</i></span><span>Tocar uma música</span></button>
     <button class="jg b" data-jogo="idio"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="4"/><circle cx="36" cy="34" r="8" fill="#fff"/></svg><span>Bolhas mágicas</span></button>
@@ -1590,6 +1637,7 @@ function inicio() {
   document.getElementById('bt-exped').onclick = abrirExpedicao;
   document.getElementById('bt-mundo').onclick = () => comecar('mundo');
   document.getElementById('bt-cancao').onclick = () => comecar('cancao');
+  document.getElementById('bt-voo').onclick = abrirVoo;
   document.getElementById('bt-mjogo').onclick = async () => { await escolherAstronauta(); abrirMissaoEspacial(); };
   app.querySelector('[data-conversa]')?.addEventListener('click', conversa);
   document.querySelector('.pav').onclick = () => { trocarDanca(); diz(F.oi); };
@@ -1605,6 +1653,19 @@ async function abrirExpedicao() {
 }
 const apiEspaco = () => ({C, P: () => P, salvar, falar, falarComo, pararFala, sfx, confete, inicio, ganharPena, abrirMissao: abrirMissaoEspacial,
   ICON_SOM: ICON.som, ICON_CASA: document.querySelector('#bt-casa svg').outerHTML});
+/* Pilotar o avião: escolhe quem pilota, depois o país; decola, voa desviando de balões e raios, e pousa no aeroporto */
+async function abrirVoo() {
+  pararFala();
+  const pl = await new Promise(ok => {
+    const cx = document.createElement('div'); cx.className = 'folha-inst escolhe-astro';
+    cx.innerHTML = `<div class="folha-caixa" role="dialog" aria-modal="true" aria-labelledby="t-voo"><h2 id="t-voo">Quem vai pilotar o avião hoje?</h2><div class="ea-ops">${Object.entries(PILOTOS).map(([id, x]) => `<button class="ep-op" data-p="${id}"><img src="${x.img}" data-fixo alt=""><b>${x.nome}</b><img class="ep-aviao" src="img/aviao-${id}.webp" data-fixo alt=""></button>`).join('')}</div></div>`;
+    document.body.append(cx); falar('Quem vai pilotar o avião hoje?');
+    cx.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { pararFala(); sfx('ding'); cx.remove(); ok(b.dataset.p); });
+  });
+  marcarTela('voo');
+  try { await carregarScript('vendor/three.min.js'); await carregarScript('js/voo.js'); } catch (e) { return; }
+  window.VooMundo.abrir(apiEspaco(), {id: pl, nome: PILOTOS[pl].nome, img: PILOTOS[pl].img});
+}
 async function abrirMissaoEspacial(aoSair) {
   pararFala(); marcarTela('missao-espacial');
   try { await carregarScript('vendor/three.min.js'); await carregarScript('js/mundos.js'); await carregarScript('js/missao.js'); }
