@@ -9,6 +9,8 @@
   let est = null, audio = null, piloto = null;
   const $ = s => raiz.querySelector(s);
   const LIM = {x: 9, yMin: -4.5, yMax: 6};
+  /* iPad e tablets: menos detalhes e imagem um pouco mais leve, para o jogo rodar liso no iPad antigo */
+  const LEVE = /iPad|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const ALT = 42;          /* altura do voo de cruzeiro */
   const LARG_PISTA = 9;    /* largura da pista */
   const dados = () => { const P = api.P(); return (P.vooMundo ||= {de: 'br', feitos: {}, efeitos: true, musica: true}); };
@@ -312,7 +314,7 @@
     /* árvores em volta */
     const matCopa = new T.MeshStandardMaterial({color: 0x2f8f4e, roughness: 1, flatShading: true}), matTronco = new T.MeshStandardMaterial({color: 0x7a5230});
     const geoCopa = new T.ConeGeometry(2.4, 6, 7), geoTronco = new T.CylinderGeometry(0.3, 0.4, 1.6, 6);
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < (LEVE ? 36 : 70); i++) {
       const lado = rnd() < 0.5 ? -1 : 1, x = lado * (18 + rnd() * 120), z = 40 - rnd() * 400;
       if (Math.abs(x) < 40 && z < -50 && z > -170) continue;
       const s = 0.7 + rnd() * 0.8;
@@ -345,7 +347,7 @@
     /* barquinhos e navios lá embaixo no mar */
     A.barcos = [];
     const casco = new T.MeshStandardMaterial({color: 0xffffff, roughness: 0.6}), vela = new T.MeshStandardMaterial({color: 0xfff3d6, side: T.DoubleSide}), esteira = new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.55});
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < (LEVE ? 5 : 9); i++) {
       const b = new T.Group();
       const c1 = new T.Mesh(new T.BoxGeometry(1.4, 0.5, 4), casco); b.add(c1);
       if (i % 3) { const v = new T.Mesh(new T.ConeGeometry(1.4, 3.6, 3), vela); v.position.y = 2; v.scale.z = 0.15; b.add(v); }
@@ -398,9 +400,9 @@
 
   /* ---------- montar a cena ---------- */
   function montar3D(k) {
-    try { renderer = new T.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'}); }
+    try { renderer = new T.WebGLRenderer({canvas: cv, antialias: !LEVE, powerPreference: 'high-performance'}); }
     catch (e) { renderer = new T.WebGLRenderer({canvas: cv, antialias: false, powerPreference: 'default', failIfMajorPerformanceCaveat: false}); }
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LEVE ? 1.25 : 1.5));
     scene = new T.Scene();
     scene.fog = new T.Fog(0xcfe8ff, 140, 520);
     camera = new T.PerspectiveCamera(60, 1, 0.1, 2500);
@@ -416,7 +418,7 @@
     /* nuvens de enfeite lá embaixo e dos lados (sensação de velocidade) */
     const texN = texNuvem(false), texNE = texNuvem(true);
     const enfeites = [];
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < (LEVE ? 14 : 26); i++) {
       const sp = new T.Sprite(new T.SpriteMaterial({map: texN, transparent: true, depthWrite: false, opacity: 0.9}));
       sp.scale.set(40 + rnd() * 40, 22 + rnd() * 16, 1); sp.position.set((rnd() - 0.5) * 360, -20 - rnd() * 18, -rnd() * 520); scene.add(sp); enfeites.push(sp);
     }
@@ -480,7 +482,7 @@
       o.r = 3.4; o.raio = 0;
       for (let i = 0; i < 4; i++) { const sp = new T.Sprite(new T.SpriteMaterial({map: E.texNE, transparent: true, depthWrite: false, opacity: 0.97})); sp.scale.set(13, 8, 1); sp.position.set((Math.random() - 0.5) * 5, 1 + (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 5); o.g.add(sp); }
       /* gotas de chuva caindo embaixo da nuvem escura */
-      const n = 120, pos = new Float32Array(n * 6);
+      const n = LEVE ? 60 : 120, pos = new Float32Array(n * 6);
       for (let i = 0; i < n; i++) { const px = (Math.random() - 0.5) * 9, py = Math.random() * -14, pz = (Math.random() - 0.5) * 9; pos.set([px, py, pz, px - 0.1, py - 0.9, pz], i * 6); }
       const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.BufferAttribute(pos, 3));
       o.chuva = new T.LineSegments(gg, new T.LineBasicMaterial({color: 0xbfd6ff, transparent: true, opacity: 0.7})); o.g.add(o.chuva);
@@ -719,7 +721,7 @@
     const sh = E.treme > 0 ? (E.treme -= dt, E.treme * 0.5) : 0;
     const tx = (Math.random() - 0.5) * sh, ty = (Math.random() - 0.5) * sh;
     const alto = E.fase === 'pista' || E.fase === 'solo' ? 2.4 : 2.9;
-    const lado = E.fase === 'pista' ? 5.5 * (1 - Math.min(1, E.vel / 0.5)) : 0;
+    const lado = E.fase === 'pista' ? (camera.aspect < 1 ? 2.2 : 5.5) * (1 - Math.min(1, E.vel / 0.5)) : 0;
     const alvo = new T.Vector3(E.x * 0.7 + tx + lado, E.y * 0.6 + alto + ty, 9.5 - lado * 0.6);
     camera.position.lerp(alvo, Math.min(1, dt * 4) || 1);
     const olhaY = E.fase === 'pouso' ? E.y * 0.6 - 1.4 : E.y * 0.6 + 0.2;
