@@ -28,7 +28,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#8652C7">
 <title>O Mundo Encantado da Samarina</title>
-<meta name="claude:search" content="Aplicativo educativo infantil bilíngue que mistura aprendizado e jogo: uma criança ensina um pavão amigo sobre o sistema solar, números e palavras em português e inglês. Tem mini-jogos de foguete, chuva de penas e bolhas, missão do dia, cauda de penas como progresso e área dos pais. Visual lilás com penas de pavão e botões grandes.">
+<meta name="claude:search" content="Aplicativo educativo infantil bilíngue que mistura aprendizado e jogo: uma criança ensina um pavão amigo sobre o sistema solar, números, palavras em português e inglês, as notas musicais e os países do mundo. Tem mini-jogos de foguete, xilofone, uma volta ao mundo de aviãozinho com bandeiras e bolhas, missão do dia, cauda de penas como progresso e área dos pais. Visual lilás com penas de pavão e botões grandes.">
 <style>
 /* fontes guardadas junto com o app (funcionam mesmo se a rede bloquear o Google Fonts) */
 @font-face{font-family:'Baloo 2';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format('woff2')}
@@ -53,6 +53,85 @@ h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.05;margin:0;te
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--turq);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* ===== Jardim da música ===== */
+.jogos .jg.m{background:linear-gradient(180deg,#F7B7D2,#D9578F);box-shadow:0 6px 0 #a3305f}
+.jogos .jg.m2{background:radial-gradient(120% 90% at 50% 20%,#3a2b86,#120c2e);box-shadow:0 6px 0 #120c2e}
+.jg.m svg{width:110px;height:110px}
+.cancao-ico{position:relative;width:96px;height:96px;display:block}
+.cancao-ico svg{position:absolute;left:18px;top:6px;width:60px;height:60px}
+.cancao-ico b,.cancao-ico i{position:absolute;font-family:'Baloo 2';font-style:normal;color:#F7CF55;font-size:40px;line-height:1}
+.cancao-ico b{left:0;bottom:2px}.cancao-ico i{right:0;bottom:8px;color:#F49AC1}
+.nota-op{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:min(96px,60%);height:150px;padding:10px 0;border-radius:18px;background:var(--c);box-shadow:inset 0 -10px 0 rgba(0,0,0,.14),0 4px 0 rgba(46,26,71,.18)}
+.nota-op i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.85)}
+.nota-op b{font-family:'Baloo 2';font-size:38px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);line-height:1}
+.conta .nota-op{width:78px;height:120px}
+.conta .nota-op b{font-size:30px}
+.palco-jogo.musica{background:radial-gradient(120% 100% at 50% 0%,#fff1f7,#f6cfe2 60%,#e9a9c8);display:flex;align-items:center;justify-content:center;padding:16px}
+.xilo{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.4vw,14px);width:100%;height:86%;max-width:900px;padding:18px clamp(10px,2vw,24px);border-radius:28px;background:linear-gradient(180deg,#a86d43,#7a4a2a);box-shadow:0 10px 0 #5a3820,inset 0 4px 0 rgba(255,255,255,.2)}
+.barra-nota{flex:1;max-width:110px;height:var(--h);min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 0;border-radius:16px;background:var(--c);box-shadow:inset 0 -12px 0 rgba(0,0,0,.15),0 6px 0 rgba(0,0,0,.25);touch-action:manipulation;transition:transform .1s,filter .1s}
+.barra-nota i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.8)}
+.barra-nota b{font-family:'Baloo 2';font-size:clamp(24px,3.6vw,40px);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.28);pointer-events:none}
+.barra-nota.toca{transform:translateY(6px) scale(.97);filter:brightness(1.25);box-shadow:inset 0 -6px 0 rgba(0,0,0,.15),0 0 0 6px rgba(255,255,255,.75),0 0 26px 6px var(--c)}
+.barra-nota.proxima{animation:proxima 0.9s ease-in-out infinite}
+@keyframes proxima{0%,100%{box-shadow:inset 0 -12px 0 rgba(0,0,0,.15),0 6px 0 rgba(0,0,0,.25),0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:inset 0 -12px 0 rgba(0,0,0,.15),0 6px 0 rgba(0,0,0,.25),0 0 0 9px rgba(255,255,255,.95)}}
+.cancao-ceu{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
+.cancao-ceu svg{width:40px;height:40px;animation:pisca-est 1.6s ease-in-out infinite}
+.cancao-ceu svg:nth-child(2){animation-delay:.5s}.cancao-ceu svg:nth-child(3){animation-delay:1s}
+@keyframes pisca-est{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
+.palco-jogo.musica .xilo{margin-top:30px;height:78%}
+/* ===== Volta ao mundo ===== */
+.mundo-card{background:linear-gradient(90deg,#1d4aa6 0%,#1d4aa6 54%,rgba(29,74,166,.6) 60%,rgba(29,74,166,0) 72%),url(img/mundo-capa.jpg) right 30% / auto 150% no-repeat,#1d4aa6!important;box-shadow:0 6px 0 #12306e!important;min-height:190px}
+@media(max-width:600px){.mundo-card{background:linear-gradient(180deg,rgba(29,74,166,0) 30%,#1d4aa6 82%),url(img/mundo-capa.jpg) center 25% / cover no-repeat,#1d4aa6!important;min-height:240px;align-items:flex-end}}
+.mundo-card::before{display:none}
+.mundo-card .ec-fig{display:none!important}
+.mc-mapa{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.95}
+.mc-aviao{position:absolute;left:40px;top:28px;width:130px;animation:ecvoa 3s ease-in-out infinite}
+.mc-aviao svg{width:100%;height:auto;display:block}
+@media(max-width:600px){.mundo-card .ec-fig{width:130px}.mc-aviao{left:0;width:110px}}
+.helice{transform-origin:248px 78px;animation:helice .12s linear infinite}
+@keyframes helice{0%{transform:scaleY(1)}50%{transform:scaleY(.15)}100%{transform:scaleY(1)}}
+.palco-jogo.ceu-mundo{background:linear-gradient(180deg,#8fd0ff,#cfe9ff);}
+.mapa-mundo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:1000/440;border-radius:24px;background:#4aa7e8;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35)}
+.mapa-mundo>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pino{width:clamp(44px,6vw,64px)!important;border-radius:10px!important;padding:4px;background:#fff;box-shadow:0 4px 0 rgba(46,26,71,.25)}
+.pino img{border-radius:6px;object-fit:cover!important;aspect-ratio:4/3;height:auto!important}
+.pino.oculto{display:none}
+.pino.dica{animation:pino-brilha 1s ease-in-out infinite}
+@keyframes pino-brilha{0%,100%{box-shadow:0 4px 0 rgba(46,26,71,.25),0 0 0 0 rgba(255,236,120,0)}50%{box-shadow:0 4px 0 rgba(46,26,71,.25),0 0 0 12px rgba(255,236,120,.9)}}
+.pino.visitado::after{border-radius:12px!important}
+.pino-visto{position:absolute;transform:translate(-50%,-50%);width:28px;padding:2px;border-radius:6px;background:#fff;opacity:.85;pointer-events:none}
+.pino-visto img{display:block;width:100%;border-radius:4px}
+.foguete.aviao{width:clamp(130px,17vw,190px)}
+.foguete.aviao svg{transform:none}
+.foguete.aviao.esq svg{transform:scaleX(-1)}
+.cartao-pais{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);display:flex;align-items:center;gap:22px;width:min(92%,620px);padding:22px;border-radius:30px;background:#fff;box-shadow:0 10px 0 var(--lavanda),0 20px 40px rgba(46,26,71,.3);animation:cp-entra .45s cubic-bezier(.3,1.4,.5,1)}
+.cartao-pais.sai{animation:cp-sai .4s ease-in forwards}
+@keyframes cp-entra{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+@keyframes cp-sai{to{transform:translate(-50%,-50%) scale(.7);opacity:0}}
+.cp-band{width:min(240px,42%);border-radius:14px;box-shadow:0 0 0 4px #fff,0 4px 14px rgba(0,0,0,.25)}
+.cp-txt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cp-txt b{font-family:'Baloo 2';font-size:clamp(30px,4.4vw,46px);color:var(--violeta);line-height:1}
+.cp-txt small{font:800 18px 'Nunito';color:var(--suave)}
+.cp-lingua{font:800 20px 'Nunito';color:var(--tinta)}
+.cp-ola{align-self:flex-start;margin-top:6px;padding:8px 18px;border-radius:20px 20px 20px 4px;background:#F1E8FD;font-family:'Baloo 2';font-size:30px;color:var(--violeta);opacity:.25;transition:opacity .3s,transform .3s}
+.cp-ola i{font:700 16px 'Nunito';color:var(--suave)}
+.cartao-pais.ola .cp-ola{opacity:1;transform:scale(1.08)}
+@media(max-width:600px){.cartao-pais{flex-direction:column;text-align:center}.cp-ola{align-self:center}}
+.pergunta-band{position:absolute;inset:auto 0 18px 0;z-index:4;display:flex;justify-content:center;gap:clamp(18px,4vw,40px)}
+.pb-op{width:clamp(150px,26vw,240px);padding:10px;border-radius:22px;background:#fff;box-shadow:0 7px 0 var(--lavanda);transition:transform .15s}
+.pb-op img{display:block;width:100%;border-radius:12px}
+.pb-op.certo{box-shadow:0 7px 0 #219B78,0 0 0 6px #219B78}
+.pb-op.errado{animation:treme .45s}
+.bandeira{border-radius:12px;object-fit:cover!important;aspect-ratio:4/3!important;box-shadow:0 0 0 4px #fff,0 4px 12px rgba(0,0,0,.18)}
+.op img.bandeira{width:min(190px,86%)}
+.mini-mapa{position:relative;display:block;width:100%;aspect-ratio:1000/440;border-radius:14px;background:#4aa7e8;overflow:hidden}
+.mini-mapa img,.mini-mapa svg{position:absolute;inset:0;width:100%;height:100%}
+.mini-mapa .pulso{animation:pulso 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulso{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.8)}}
+.fig-pais{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.fig-pais .bandeira{width:min(220px,70%)}
 </style>
 </head>
 <body>
@@ -1036,13 +1115,26 @@ canvas.part{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 {
 const C = window.CONTEUDO;
 const {LICOES, FIG_LICAO, EXPED, FIG, cor, pena, estrelinha, grupo, NUM_PT, NUM_EN, CEU, PALAVRAS, CORES, sorte, mistura, GERA, JOGO, F, AMB, PT, EN, Cap} = C;
+C.paisesVistos = () => (P && P.mundo ? P.mundo.paises : []);
 const ICON = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="#fff"/></svg>',
   som: '<svg viewBox="0 0 24 24" fill="none" stroke="#8652C7" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#DCC8F5"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
   mic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'
 };
 const FOGUETE = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="janela"><circle cx="100" cy="76" r="21"/></clipPath></defs><path class="fogo" d="M80 122 Q100 196 120 122Z" fill="#F4A62A"/><path d="M100 18 Q140 52 138 120 H62 Q60 52 100 18Z" fill="#F2F0F7" stroke="#8652C7" stroke-width="6"/><circle cx="100" cy="76" r="22" fill="#40C9C6"/><image href="img/pavaonildo.png" x="62" y="46" width="86" height="86" clip-path="url(#janela)" transform="rotate(-30 100 76)"/><circle cx="100" cy="76" r="22" fill="none" stroke="#8652C7" stroke-width="6"/><path d="M62 104 36 140 64 132Z M138 104 164 140 136 132Z" fill="#B58BE8" stroke="#8652C7" stroke-width="5" stroke-linejoin="round"/></svg>`;
-const CORES_AREA = {astro: '#8652C7', mat: '#40C9C6', idio: '#219B78', missao: '#E9C46A'};
+const AVIAO = `<svg viewBox="0 0 260 150" aria-hidden="true"><defs><clipPath id="jan-s"><circle cx="168" cy="70" r="21"/></clipPath><clipPath id="jan-p"><circle cx="116" cy="72" r="19"/></clipPath></defs>
+<path d="M40 74 L10 36 L34 34 L66 66Z" fill="#8652C7" stroke="#5b3596" stroke-width="4" stroke-linejoin="round"/>
+<path d="M34 86 Q30 70 52 66 L200 54 Q236 56 238 78 Q236 100 200 102 L60 98 Q36 98 34 86Z" fill="#F2F0F7" stroke="#8652C7" stroke-width="5" stroke-linejoin="round"/>
+<path d="M50 86 L222 84" stroke="#B58BE8" stroke-width="9" stroke-linecap="round"/>
+<path d="M18 80 L60 80 L56 90 L20 90Z" fill="#B58BE8" stroke="#5b3596" stroke-width="4" stroke-linejoin="round"/>
+<rect x="88" y="36" width="140" height="14" rx="7" fill="#B58BE8" stroke="#5b3596" stroke-width="4"/>
+<path d="M132 50 L140 60 M190 50 L182 58" stroke="#5b3596" stroke-width="4" stroke-linecap="round"/>
+<circle cx="116" cy="72" r="20" fill="#bfe6ff"/><image href="img/cena/piloto-pav.webp" x="96" y="52" width="40" height="40" clip-path="url(#jan-p)"/><circle cx="116" cy="72" r="20" fill="none" stroke="#8652C7" stroke-width="5"/>
+<circle cx="168" cy="70" r="22" fill="#bfe6ff"/><image href="img/cena/piloto-sam.webp" x="146" y="48" width="44" height="44" clip-path="url(#jan-s)"/><circle cx="168" cy="70" r="22" fill="none" stroke="#8652C7" stroke-width="5"/>
+<path d="M150 102 L144 124 M206 100 L212 124" stroke="#5b3596" stroke-width="5" stroke-linecap="round"/><circle cx="144" cy="128" r="9" fill="#2E1A47"/><circle cx="212" cy="128" r="9" fill="#2E1A47"/>
+<circle cx="242" cy="78" r="8" fill="#E9C46A" stroke="#8652C7" stroke-width="4"/>
+<g class="helice"><ellipse cx="248" cy="78" rx="5" ry="40" fill="#6B5A80" opacity=".55"/></g></svg>`;
+const CORES_AREA = {astro: '#8652C7', mat: '#40C9C6', idio: '#219B78', missao: '#E9C46A', mus: '#F49AC1', geo: '#2DB36F'};
 
 function leque(penas, novo = -1, total = 12) {
   const vis = penas.slice(-total);
@@ -1063,7 +1155,7 @@ function leque(penas, novo = -1, total = 12) {
 const CHAVE = 'mundo-samarina-v1';
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const novaArea = () => ({nivel: 1, seq: 0, err: 0, acertos: 0, tent: 0});
-const padrao = () => ({v: 1, atualizado: 0, areas: {astro: novaArea(), mat: novaArea(), idio: novaArea()}, penas: [], dias: {}, vistos: {}, cfg: {limite: 15, voz: 'pavao', vel: 1}});
+const padrao = () => ({v: 1, mundo: {i: 0, paises: []}, atualizado: 0, areas: {astro: novaArea(), mat: novaArea(), idio: novaArea(), mus: novaArea(), geo: novaArea()}, penas: [], dias: {}, vistos: {}, cfg: {limite: 15, voz: 'pavao', vel: 1}});
 /* Segurança: o progresso salvo (no aparelho ou na nuvem) é conferido antes de usar.
    Só entram números, textos curtos e campos conhecidos; qualquer coisa estranha é descartada. */
 function limpa(v, n = 0) {
@@ -1080,18 +1172,19 @@ const objeto = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
 function carregarProgresso(bruto) {
   const d = objeto(limpa(bruto)), base = padrao(), p = Object.assign(base, d);
   p.areas = objeto(d.areas);
-  for (const k of ['astro', 'mat', 'idio']) {
+  for (const k of ['astro', 'mat', 'idio', 'mus', 'geo']) {
     const a = Object.assign(novaArea(), objeto(p.areas[k]));
     a.nivel = inteiro(a.nivel || 1, 1, 4); for (const c of ['seq', 'err', 'acertos', 'tent']) a[c] = inteiro(a[c], 0, 1e7);
     p.areas[k] = a;
   }
-  p.penas = (Array.isArray(d.penas) ? d.penas : []).filter(x => x && typeof x === 'object').map(x => ({area: ['astro', 'mat', 'idio', 'missao'].includes(x.area) ? x.area : 'missao', motivo: String(x.motivo || ''), data: String(x.data || '').slice(0, 10)}));
+  p.penas = (Array.isArray(d.penas) ? d.penas : []).filter(x => x && typeof x === 'object').map(x => ({area: ['astro', 'mat', 'idio', 'missao', 'mus', 'geo'].includes(x.area) ? x.area : 'missao', motivo: String(x.motivo || ''), data: String(x.data || '').slice(0, 10)}));
   p.dias = objeto(d.dias);
   for (const [k, v] of Object.entries(p.dias)) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== 'object') { delete p.dias[k]; continue; }
     v.min = Math.max(0, Number(v.min) || 0); v.passo = inteiro(v.passo, 0, 9); v.acertos = inteiro(v.acertos, 0, 1e7); v.tent = inteiro(v.tent, 0, 1e7); v.missao = v.missao === true;
   }
   p.vistos = objeto(d.vistos); p.selos = objeto(d.selos);
+  p.mundo = Object.assign({i: 0, paises: []}, objeto(d.mundo)); p.mundo.i = inteiro(p.mundo.i, 0, 1e6); p.mundo.paises = (Array.isArray(p.mundo.paises) ? p.mundo.paises : []).filter(k => C.PAISES[k]);
   if ('missaoEsp' in d) p.missaoEsp = objeto(d.missaoEsp);
   const cfg = Object.assign(padrao().cfg, objeto(d.cfg));
   if (!['pavao', 'claude-airy', 'claude-glassy', 'claude-buttery', 'claude-rounded', 'aparelho'].includes(cfg.voz)) cfg.voz = 'pavao';
@@ -1161,6 +1254,46 @@ function sfx(tipo, n = 0) {
     else if (tipo === 'festa') { [523, 659, 784, 659, 784, 1047].forEach((f, i) => nota(f, i * 0.12, 0.4, 'triangle')); }
   } catch (e) {}
 }
+/* ---------- música: xilofone e tambor tocados na hora (Web Audio) ---------- */
+function tom(f, ini = 0, dur = 1.2, vol = 0.32) {
+  if (!actx) return;
+  try {
+    const t0 = actx.currentTime + ini, saida = actx.createGain();
+    saida.gain.setValueAtTime(vol, t0); saida.connect(actx.destination);
+    /* som de xilofone: a nota principal, um brilho mais agudo que some rápido e um "toc" de baqueta */
+    [[1, 1, dur], [3.93, 0.28, dur * 0.22], [9.4, 0.08, 0.06]].forEach(([m, v, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * m, t0);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t0 + d);
+      o.connect(g).connect(saida); o.start(t0); o.stop(t0 + d + 0.05);
+    });
+  } catch (e) {}
+}
+function tum(ini = 0, vol = 0.6) {
+  if (!actx) return;
+  try {
+    const t0 = actx.currentTime + ini, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(50, t0 + 0.25);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35); o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + 0.4);
+    const n = actx.createBufferSource(), b = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.06), actx.sampleRate), dd = b.getChannelData(0);
+    for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * (1 - i / dd.length);
+    const gn = actx.createGain(), fl = actx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 1200; gn.gain.value = 0.25;
+    n.buffer = b; n.connect(fl).connect(gn).connect(actx.destination); n.start(t0);
+  } catch (e) {}
+}
+/* toca uma lista de sons (números = notas em Hz, 'tum' = tambor). Devolve false se alguém mandou parar. */
+async function tocarSons(lista, {passo = 0.62, aoTocar} = {}) {
+  destravar();
+  const meu = falaId;
+  for (let i = 0; i < lista.length; i++) {
+    if (falaId !== meu) return false;
+    const x = lista[i];
+    if (x === 'tum') tum(); else tom(x);
+    aoTocar && aoTocar(i);
+    await espera(passo * 1000);
+  }
+  await espera(250);
+  return falaId === meu;
+}
 function confete(el) {
   const r = el ? el.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0};
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -1221,6 +1354,7 @@ let falaId = 0;
 const chaveAudio = (t, lang) => (lang === EN ? 'en' : 'pt') + '|' + String(t).trim();
 async function falar(txt, lang = PT) {
   if (!txt) return;
+  if (lang !== PT && lang !== EN) return falarIdioma(txt, lang);
   const id = ++falaId;
   document.querySelectorAll('.pav, .pav-calor').forEach(p => p.classList.add('fala'));
   const v = P.cfg.voz || 'pavao';
@@ -1235,7 +1369,17 @@ async function falar(txt, lang = PT) {
   }
   if (id === falaId) document.querySelectorAll('.pav, .pav-calor').forEach(p => p.classList.remove('fala'));
 }
-async function falarSeq(segs) { const id = falaId + 1; for (const [t, l] of segs) { await falar(t, l); if (falaId > id + segs.length) return; } }
+/* "olá" em outras línguas (geografia): voz do Claude quando der, senão a voz do aparelho naquela língua */
+async function falarIdioma(txt, lang) {
+  const id = ++falaId;
+  document.querySelectorAll('.pav, .pav-calor').forEach(p => p.classList.add('fala'));
+  try {
+    let ok = false;
+    if (tts && P.cfg.voz !== 'aparelho') { try { await tts.speak(txt, {voice: 'airy', language: lang, rate: P.cfg.vel || 1}); ok = true; } catch (e) { if (e?.code === 'viewer_stopped' || e?.code === 'busy') ok = true; } }
+    if (!ok && id === falaId) await falarNavegador(txt, lang);
+  } finally { if (id === falaId) document.querySelectorAll('.pav, .pav-calor').forEach(p => p.classList.remove('fala')); }
+}
+async function falarSeq(segs) { const id = falaId + 1; for (const s of segs) { if (!Array.isArray(s)) { if (s.toca && !(await tocarSons(s.toca))) return; continue; } await falar(s[0], s[1]); if (falaId > id + segs.length) return; } }
 /* falas da Samarina e da Amandex: cada uma com a sua voz gravada; a boca de quem fala mexe */
 async function falarComo(quem, txt) {
   if (!txt) return;
@@ -1263,7 +1407,7 @@ async function falarComo(quem, txt) {
   }
 }
 function pararFala() { falaId++; try { player.pause(); } catch (e) {} try { tts?.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
-const texto = segs => segs.map(s => s[0]).join(' ');
+const texto = segs => segs.filter(Array.isArray).map(s => s[0]).join(' ');
 const balao = t => { const b = document.getElementById('balao'); if (b) b.textContent = t; };
 async function diz(t, lang) { balao(t); await falar(t, lang); }
 const app = document.getElementById('app');
@@ -1311,6 +1455,8 @@ async function dicaUmaVez(chave, fala) { if (dicas[chave]) return; dicas[chave] 
 const ICONE_AMB = {
   astro: () => FIG.saturno(),
   mat: () => `<svg viewBox="0 0 200 200" class="fig"><circle cx="100" cy="100" r="80" fill="#DDF6F5"/><text x="100" y="128" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="88" fill="#40C9C6">123</text></svg>`,
+  mus: () => C.FIG.xilofone(),
+  geo: () => `<svg viewBox="0 0 200 200" class="fig"><circle cx="100" cy="100" r="80" fill="#5BB8F0"/><path d="M58 52 q22 -8 34 6 q-4 18 -22 20 q-6 16 -20 12 q-10 -18 8 -38z M112 40 q30 4 44 30 q-14 10 -28 2 q-14 6 -20 -10z M120 96 q26 -4 34 22 q-8 30 -30 40 q-10 -20 -4 -36 q-12 -10 0 -26z M60 110 q20 2 22 22 q-4 20 -20 30 q-14 -20 -2 -52z" fill="#8fd6a3"/><circle cx="100" cy="100" r="80" fill="none" stroke="#2F6BE0" stroke-width="6"/></svg>`,
   idio: () => `<svg viewBox="0 0 200 200" class="fig"><rect x="18" y="40" width="104" height="72" rx="20" fill="#219B78"/><path d="M42 112 30 136 66 112Z" fill="#219B78"/><text x="70" y="88" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="34" fill="#fff">Olá</text><rect x="80" y="92" width="104" height="72" rx="20" fill="#B58BE8"/><path d="M160 164 172 188 136 164Z" fill="#B58BE8"/><text x="132" y="140" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="34" fill="#fff">Hi!</text></svg>`
 };
 
@@ -1371,11 +1517,14 @@ function inicio() {
     <button class="missao" id="bt-missao">${FIG.foguete().replace('class="fig"', '')}<span class="m-txt"><span>${dia().missao ? 'Brincar de novo' : dia().passo ? 'Continuar a missão' : 'Missão de hoje'}</span>${!dia().missao && dia().passo ? `<span class="m-prog"><i><b style="width:${Math.round(dia().passo / 9 * 100)}%"></b></i>${dia().passo} de 9</span>` : ''}</span></button>
   </section>
   <button class="exped-card" id="bt-exped"><span class="ec-txt"><b>Expedição espacial</b><small>Vire astronauta com o Pavãonildo e visite os planetas</small></span><span class="ec-fig" aria-hidden="true"><img src="img/astros/saturno.png" alt="" class="ec-sat"><img src="img/astros/terra.png" alt="" class="ec-ter"><span class="ec-nave"><img src="img/samarina-rosto.jpg" alt=""></span></span></button>
+  <button class="exped-card mundo-card" id="bt-mundo"><span class="ec-txt"><b>Volta ao mundo</b><small>Seja a piloto do aviãozinho, com o Pavãonildo de copiloto, e visite os países</small></span><span class="ec-fig" aria-hidden="true"><img src="img/mundo/mapa.svg" alt="" class="mc-mapa"><span class="mc-aviao">${AVIAO}</span></span></button>
   <h2 class="secao-titulo">Jogos</h2>
   <section class="jogos">
     <button class="jg f" id="bt-mjogo"><img src="img/nave-capacete.webp" alt="" style="width:130px;height:auto"><span>Missão espacial</span></button>
     <button class="jg f" data-jogo="astro">${FOGUETE}<span>Foguete espacial</span></button>
     <button class="jg f" id="bt-viagem"><span class="viagem-ico" aria-hidden="true"><svg viewBox="0 0 110 96"><path d="M10 82 C40 70 55 40 100 18" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/></svg><img src="img/astros/sol.png" alt="" style="left:-6px;bottom:0;height:44px"><img src="img/astros/terra.png" alt="" style="left:40px;top:40px;height:26px"><img src="img/astros/marte.png" alt="" style="left:62px;top:22px;height:20px"><img src="img/astros/netuno.png" alt="" style="right:0;top:2px;height:26px"></span><span>Viagem pelos planetas</span></button>
+    <button class="jg m" data-jogo="mus">${C.FIG.xilofone()}<span>Siga o Pavãonildo</span></button>
+    <button class="jg m2" id="bt-cancao"><span class="cancao-ico" aria-hidden="true">${estrelinha}<b>♪</b><i>♫</i></span><span>Tocar uma música</span></button>
     <button class="jg b" data-jogo="idio"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="4"/><circle cx="36" cy="34" r="8" fill="#fff"/></svg><span>Bolhas mágicas</span></button>
   </section>
   <h2 class="secao-titulo">Lugares para aprender</h2>
@@ -1389,6 +1538,8 @@ function inicio() {
   app.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => comecar('jogo-' + b.dataset.jogo));
   document.getElementById('bt-viagem').onclick = () => comecar('viagem');
   document.getElementById('bt-exped').onclick = abrirExpedicao;
+  document.getElementById('bt-mundo').onclick = () => comecar('mundo');
+  document.getElementById('bt-cancao').onclick = () => comecar('cancao');
   document.getElementById('bt-mjogo').onclick = () => abrirMissaoEspacial();
   app.querySelector('[data-conversa]')?.addEventListener('click', conversa);
   document.querySelector('.pav').onclick = () => { trocarDanca(); diz(F.oi); };
@@ -1417,24 +1568,29 @@ function comecar(modo) {
   let fila;
   if (modo === 'missao') fila = [['astro','q'],['astro','jogo'],['mat','q'],['mat','q'],['idio','q'],['idio','jogo'],['astro','q'],['mat','q'],['idio','q']];
   else if (modo === 'viagem') fila = [['astro', 'viagem']];
+  else if (modo === 'mundo') fila = [['geo', 'mundo']];
+  else if (modo === 'cancao') fila = [['mus', 'cancao']];
   else if (modo.startsWith('jogo-')) fila = [[modo.slice(5), 'jogo']];
   else fila = [[modo,'q'],[modo,'q'],[modo, modo === 'mat' ? 'q' : 'jogo'],[modo,'q'],[modo,'q']];
   const retoma = modo === 'missao' && !dia().missao && dia().passo > 0 && dia().passo < fila.length ? dia().passo : 0;
   rodada = {modo, fila, i: retoma, acertos: 0, rodadasJogo: modo.startsWith('jogo-') ? 5 : 3, estrelas: 0};
   marcarTela('atividade');
-  const ola = modo === 'missao' ? (retoma ? F.continua : F.missao) : (modo.startsWith('jogo-') || modo === 'viagem') ? null : AMB[modo].ola;
+  const ola = modo === 'missao' ? (retoma ? F.continua : F.missao) : (modo.startsWith('jogo-') || ['viagem', 'mundo', 'cancao'].includes(modo)) ? null : AMB[modo].ola;
   proxima(ola);
 }
 function proxima(abertura) {
   if (rodada.i >= rodada.fila.length) return fimRodada();
   const [area, tipo] = rodada.fila[rodada.i];
   if (tipo === 'viagem') return jogoViagem(abertura);
-  if (tipo === 'jogo') return ({astro: jogoFoguete, idio: jogoBolhas})[area](abertura);
+  if (tipo === 'mundo') return jogoMundo(abertura);
+  if (tipo === 'cancao') return jogoCancao(abertura);
+  if (tipo === 'jogo') return ({astro: jogoFoguete, idio: jogoBolhas, mus: jogoXilofone, geo: jogoMundo})[area](abertura);
   const q = GERA[area](P.areas[area].nivel); q.area = area;
   if (q.livro && !P.vistos[q.livro]) return livroMagico(q, abertura);
   pergunta(q, abertura);
 }
-function titulo(area) { return rodada.modo === 'viagem' ? 'Viagem pelos planetas' : rodada.modo === 'missao' ? 'Missão de hoje' : rodada.modo.startsWith('jogo-') ? JOGO[area].nome : AMB[area].nome; }
+const NOME_MODO = {viagem: 'Viagem pelos planetas', mundo: 'Volta ao mundo', cancao: 'Brilha, brilha, estrelinha'};
+function titulo(area) { return NOME_MODO[rodada.modo] ? NOME_MODO[rodada.modo] : rodada.modo === 'missao' ? 'Missão de hoje' : rodada.modo.startsWith('jogo-') ? JOGO[area].nome : AMB[area].nome; }
 function cabecalho(area) {
   return `<div class="barra"><h2>${titulo(area)}</h2>${rodada.fila.length > 1 ? `<div class="pontos" aria-label="Etapa ${rodada.i + 1} de ${rodada.fila.length}">${rodada.fila.map((_, k) => `<i class="${k < rodada.i ? 'ok' : k === rodada.i ? 'agora' : ''}"></i>`).join('')}</div>` : ''}</div>`;
 }
@@ -1451,10 +1607,15 @@ async function livroMagico(q, abertura) {
   app.innerHTML = `<section class="tela">${cabecalho(q.area)}
     <div class="livro"><div class="ceu">${FIG[FIG_LICAO[q.livro] || q.livro]()}</div><div style="display:flex;flex-direction:column;gap:16px"><span class="rot">Livro Mágico</span><p id="balao">${esc(c.livro)}</p><button class="grande" id="bt-entendi">${ICON.play}<span>Entendi!</span></button></div></div>  ${acoes()}
   </section>`;
-  document.getElementById('bt-repete').onclick = () => { pararFala(); falar(c.livro); };
+  document.getElementById('bt-repete').onclick = async () => { pararFala(); const meu = falaId + 1; await falar(c.livro); if (falaId === meu && c.toca) tocarSons(c.toca, {passo: 0.5}); if (falaId === meu && c.ola) { const pa = C.PAISES[c.ola]; await falar(F.mundoOla); falar(pa.ola, pa.lang); } };
   document.getElementById('bt-entendi').onclick = () => { pararFala(); P.vistos[q.livro] = 1; salvar(); pergunta(q); };
   if (abertura) await falar(abertura);
-  await falar(F.livro); falar(c.livro);
+  await falar(F.livro);
+  const meu = falaId + 1;
+  await falar(c.livro);
+  if (falaId !== meu || !document.getElementById('bt-entendi')) return;
+  if (c.toca) await tocarSons(c.toca, {passo: c.toca[0] === 'tum' ? 0.55 : 0.5});
+  if (c.ola) { const pa = C.PAISES[c.ola]; await falar(F.mundoOla); if (falaId === meu + 1) await falar(pa.ola, pa.lang); }
 }
 
 async function pergunta(q, abertura) {
@@ -1469,7 +1630,8 @@ async function pergunta(q, abertura) {
   const ops = [...app.querySelectorAll('.op')];
   let erros = 0, fim = false, travado = false;
   const fazerPergunta = async () => {
-    pararFala(); balao(texto(q.pergunta)); await falarSeq(q.pergunta);
+    pararFala(); travado = false; balao(texto(q.pergunta)); await falarSeq(q.pergunta);
+    if (q.toca) { const meu = falaId; travado = true; await tocarSons(q.toca); if (falaId === meu) travado = false; }
     if (q.lerOpcoes) { travado = true; for (let k = 0; k < q.opcoes.length; k++) { ops[k].classList.add('dica'); await falar(q.opcoes[k].fala, q.opcoes[k].lang); ops[k].classList.remove('dica'); } travado = false; }
   };
   document.getElementById('bt-repete').onclick = fazerPergunta;
@@ -1487,6 +1649,7 @@ async function pergunta(q, abertura) {
     if (fim || travado) return;
     pararFala();
     const o = q.opcoes[k];
+    if (o.toca) { travado = true; tom(o.toca[0]); await espera(450); travado = false; }
     if (k === q.certa) { if (o.fala && o.lang === EN) await falar(o.fala, o.lang); return acertou(k); }
     erros++; ops[k].classList.add('errado'); sfx('erro');
     if (o.fala) await falar(o.fala, o.lang || PT);
@@ -1735,15 +1898,197 @@ async function jogoBolhas(abertura) {
   fimJogo(area);
 }
 
+/* ---------------- música: xilofone ---------------- */
+const xiloHTML = n => `<div class="xilo" role="group" aria-label="Xilofone">${C.NOTAS.slice(0, n).map((x, i) => `<button class="barra-nota" data-i="${i}" style="--c:${x.hex};--h:${100 - i * 7}%" aria-label="${x.nome}"><i></i><b>${x.nome}</b><i></i></button>`).join('')}</div>`;
+function ligarXilo(pj) {
+  const barras = [...pj.querySelectorAll('.barra-nota')];
+  const brilha = i => { const b = barras[i]; if (!b) return; b.classList.remove('toca'); void b.offsetWidth; b.classList.add('toca'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('toca'), 420); };
+  return {barras, brilha};
+}
+/* Siga o Pavãonildo: ele toca uma sequência de notas e ela repete */
+async function jogoXilofone(abertura) {
+  const area = 'mus', N = P.areas[area].nivel;
+  const pj = telaJogo(area, 'musica');
+  await introJogo(area, abertura);
+  for (let r = 0; r < rodada.rodadasJogo; r++) {
+    if (!pj.isConnected) return;
+    const R = JOGO.mus.rodada(N);
+    pj.innerHTML = xiloHTML(R.pool);
+    const {barras, brilha} = ligarXilo(pj);
+    let travado = true, pos = 0, errosR = 0;
+    const marcaDica = () => { barras.forEach(b => b.classList.remove('proxima')); if (errosR >= 2 && !travado) barras[R.seq[pos]]?.classList.add('proxima'); };
+    const demo = async () => {
+      travado = true; pos = 0; marcaDica(); pararFala(); balao(texto(R.pedido)); await falarSeq(R.pedido);
+      const meu = falaId;
+      if (!(await tocarSons(R.seq.map(i => C.NOTAS[i].hz), {passo: 0.8, aoTocar: k => brilha(R.seq[k])}))) return;
+      if (falaId !== meu || !pj.isConnected) return;
+      balao(F.suaVez); await falar(F.suaVez); travado = false; marcaDica();
+    };
+    document.getElementById('bt-repete').onclick = () => demo();
+    await new Promise(fim => {
+      barras.forEach(b => b.onpointerdown = async () => {
+        const i = Number(b.dataset.i); destravar(); tom(C.NOTAS[i].hz); brilha(i);
+        if (travado) return;
+        if (i === R.seq[pos]) {
+          pos++; marcaDica();
+          if (pos >= R.seq.length) {
+            travado = true; barras.forEach(x => x.classList.remove('proxima'));
+            await espera(450); confete(pj.querySelector('.xilo')); sfx('acerto'); pavPula(); marcaRodada(r); registrar(area, errosR === 0);
+            balao(texto(R.certo)); await falarSeq(R.certo); fim();
+          }
+        } else {
+          errosR++; travado = true; sfx('erro'); balao(F.outraNota); await espera(350); await falar(F.outraNota); demo();
+        }
+      });
+      demo();
+    });
+  }
+  fimJogo(area);
+}
+/* Tocar uma música: Brilha, brilha, estrelinha — o Pavãonildo toca, depois ela toca a nota que brilhar */
+async function jogoCancao(abertura) {
+  const area = 'mus';
+  const pj = telaJogo(area, 'musica');
+  document.getElementById('rodadas').innerHTML = '<i></i><i></i>';
+  if (abertura) { balao(abertura); await falar(abertura); }
+  pj.innerHTML = `<div class="cancao-ceu" aria-hidden="true">${estrelinha}${estrelinha}${estrelinha}</div>` + xiloHTML(7);
+  const {barras, brilha} = ligarXilo(pj);
+  barras.forEach(b => b.onpointerdown = () => { const i = Number(b.dataset.i); destravar(); tom(C.NOTAS[i].hz); brilha(i); });
+  const tocarTrecho = async notas => {
+    destravar(); const meu = falaId;
+    for (const [i, d] of notas) { if (falaId !== meu || !pj.isConnected) return false; tom(C.NOTAS[i].hz, 0, 0.6 + d * 0.4); brilha(i); await espera(d * 540); }
+    await espera(300); return falaId === meu;
+  };
+  balao(F.cancaoIntro); await falar(F.cancaoIntro);
+  const partes = [C.MELODIA.slice(0, 7), C.MELODIA.slice(7)];
+  for (let p = 0; p < partes.length; p++) {
+    if (!pj.isConnected) return;
+    const trecho = partes[p];
+    const demo = async () => { pararFala(); const t = p === 0 ? F.cancaoEscuta : F.cancaoParte2; balao(t); await falar(t); return tocarTrecho(trecho); };
+    document.getElementById('bt-repete').onclick = () => demo();
+    await demo();
+    if (!pj.isConnected) return;
+    balao(F.suaVez); falar(F.suaVez);
+    await new Promise(fim => {
+      let pos = 0;
+      const marca = () => { barras.forEach(b => b.classList.remove('proxima')); if (pos < trecho.length) barras[trecho[pos][0]].classList.add('proxima'); };
+      marca();
+      barras.forEach(b => b.onpointerdown = () => {
+        const i = Number(b.dataset.i); destravar(); tom(C.NOTAS[i].hz, 0, 0.6 + (trecho[pos]?.[1] || 1) * 0.4); brilha(i);
+        if (pos < trecho.length && i === trecho[pos][0]) { pos++; rodada.acertos++; marca(); if (pos >= trecho.length) setTimeout(fim, 500); }
+      });
+    });
+    barras.forEach(b => b.onpointerdown = () => { const i = Number(b.dataset.i); destravar(); tom(C.NOTAS[i].hz); brilha(i); });
+    marcaRodada(p); confete(pj.querySelector('.xilo')); pavPula();
+    const t = sorte(F.acerto); balao(t); await falar(t);
+  }
+  if (!pj.isConnected) return;
+  document.getElementById('bt-repete').onclick = () => { pararFala(); tocarTrecho(C.MELODIA); };
+  balao(F.cancaoInteira); await falar(F.cancaoInteira);
+  await tocarTrecho(C.MELODIA);
+  if (!pj.isConnected) return;
+  pararJogo(); balao(F.cancaoFim); pavPula(); sfx('festa'); confete(pj); await falar(F.cancaoFim); avancar();
+}
+
+/* ---------------- Volta ao mundo: a Samarina pilota o aviãozinho, o Pavãonildo vai de copiloto ---------------- */
+async function jogoMundo(abertura) {
+  const area = 'geo', PARADAS = 4, R = C.ROTA, PA = C.PAISES;
+  const pj = telaJogo(area, 'ceu-mundo');
+  document.getElementById('rodadas').innerHTML = '<i></i>'.repeat(PARADAS);
+  if (abertura) { balao(abertura); await falar(abertura); }
+  const ini = P.mundo.i, origem = ini > 0 ? R[(ini - 1) % R.length] : null;
+  const paradas = Array.from({length: PARADAS}, (_, s) => R[(ini + s) % R.length]);
+  const visitados = [...new Set(P.mundo.paises)].filter(k => !paradas.includes(k));
+  pj.innerHTML = `<div class="mapa-mundo" id="mapa"><img src="img/mundo/mapa.svg" alt="Mapa do mundo">` +
+    visitados.map(k => `<span class="pino-visto" style="left:${PA[k].x}%;top:${PA[k].y}%"><img src="img/bandeiras/${k}.svg" alt=""></span>`).join('') +
+    paradas.map(k => `<button class="alvo-astro pino oculto" data-id="${k}" style="left:${PA[k].x}%;top:${PA[k].y}%" aria-label="${PA[k].so}"><img src="img/bandeiras/${k}.svg" alt=""></button>`).join('') +
+    `</div><div class="foguete aviao" id="fog" role="img" aria-label="Aviãozinho da Samarina com o Pavãonildo de copiloto">${AVIAO}</div>`;
+  const mapa = document.getElementById('mapa'), fog = document.getElementById('fog');
+  const ajusta = () => { const w = Math.min(pj.clientWidth * 0.97, pj.clientHeight * 0.94 * 1000 / 440); mapa.style.width = w + 'px'; };
+  ajusta();
+  /* o avião começa no último país visitado (ou no mar, perto da América do Sul) */
+  const pr = pj.getBoundingClientRect(), mr = mapa.getBoundingClientRect(), fw = fog.offsetWidth, fh = fog.offsetHeight;
+  const sx = origem ? mr.left - pr.left + PA[origem].x / 100 * mr.width : mr.left - pr.left + mr.width * 0.22;
+  const sy = origem ? mr.top - pr.top + PA[origem].y / 100 * mr.height : mr.top - pr.top + mr.height * 0.86;
+  fog.style.left = (sx - fw / 2) + 'px'; fog.style.top = (sy - fh / 2) + 'px'; fog.style.bottom = 'auto';
+  balao(F.mundoIntro); await falar(F.mundoIntro);
+  if (ini > 0 && ini % R.length === 0) { balao(F.mundoVolta); await falar(F.mundoVolta); }
+  let passo = 0, ocupado = false;
+  const atual = () => pj.querySelector(`.pino[data-id="${paradas[passo]}"]`);
+  const vira = () => { const a = atual(); if (!a) return; const ar = a.getBoundingClientRect(), fr = fog.getBoundingClientRect(); fog.classList.toggle('esq', ar.left + ar.width / 2 < fr.left + fr.width / 2 - 4); };
+  const pedir = async () => { const pa = PA[paradas[passo]]; const t = `Vamos voar até ${pa.nome}! Leva o avião até a bandeirinha que está brilhando.`; balao(t); await falar(t); };
+  const mostrar = () => { const a = atual(); a.classList.remove('oculto'); a.classList.add('dica'); vira(); };
+  document.getElementById('bt-repete').onclick = () => { pararFala(); pedir(); };
+  mostrar(); await pedir();
+  await dicaUmaVez('aviao', F.mundoArrasta);
+  await new Promise(fim => {
+    montarVoo(pj, async b => {
+      if (ocupado || b.dataset.id !== paradas[passo]) return false;
+      ocupado = true;
+      const k = paradas[passo], pa = PA[k];
+      b.classList.remove('dica'); b.classList.add('chegou', 'visitado'); confete(b); sfx('acerto'); pavPula(); marcaRodada(passo);
+      P.mundo.i = ini + passo + 1; if (!P.mundo.paises.includes(k)) P.mundo.paises.push(k); P.vistos['pais-' + k] = 1; salvar();
+      await cartaoPais(pj, k);
+      if (!pj.isConnected) return false;
+      await perguntaBandeira(pj, k);
+      if (!pj.isConnected) return false;
+      passo++; ocupado = false;
+      if (passo >= PARADAS) { fim(); return false; }
+      mostrar(); await pedir(); return false;
+    });
+    vira();
+  });
+  pararJogo(); balao(F.mundoFim); pavPula(); sfx('festa'); confete(pj); await falar(F.mundoFim); avancar();
+}
+/* ao pousar: cartão grande com a bandeira, o nome, o continente, a língua e o "olá" */
+async function cartaoPais(pj, k) {
+  const pa = C.PAISES[k];
+  pj.insertAdjacentHTML('beforeend', `<div class="cartao-pais" role="dialog" aria-label="${pa.so}"><img class="cp-band" src="img/bandeiras/${k}.svg" alt="Bandeira ${C.de(pa.nome)}"><div class="cp-txt"><b>${pa.so}</b><small>${pa.cont}</small><span class="cp-lingua">Língua: ${pa.lingua}</span><span class="cp-ola" lang="${pa.lang}">${pa.ola}${pa.ler ? ` <i>(${pa.ler})</i>` : ''}</span></div></div>`);
+  const c = pj.querySelector('.cartao-pais:last-child');
+  const meu = falaId + 1;
+  const chegou = `Pousamos ${C.em(pa.nome)}! Uhuu!`;
+  balao(chegou); await falar(chegou); if (falaId !== meu) { c.remove(); return; }
+  balao(C.licaoPais(k)); await falar(C.licaoPais(k));
+  c.classList.add('ola'); balao(F.mundoOla + ' ' + pa.ola); await falar(F.mundoOla); await falar(pa.ola, pa.lang);
+  const fato = `${Cap(pa.nome)} ${pa.fato}!`; balao(fato); await falar(fato);
+  await espera(400); c.classList.add('sai'); await espera(400); c.remove();
+}
+/* depois de conhecer o país, a Samarina ensina o Pavãonildo: qual é a bandeira? */
+async function perguntaBandeira(pj, k) {
+  const pa = C.PAISES[k];
+  const outro = sorte(C.ROTA.filter(x => x !== k && C.PAISES[x].cont !== pa.cont));
+  const ops = mistura([k, outro]);
+  pj.insertAdjacentHTML('beforeend', `<div class="pergunta-band">${ops.map(x => `<button class="pb-op" data-k="${x}" aria-label="Bandeira ${C.de(C.PAISES[x].nome)}"><img src="img/bandeiras/${x}.svg" alt=""></button>`).join('')}</div>`);
+  const caixa = pj.querySelector('.pergunta-band:last-child');
+  const t = `${F.mundoPergunta} qual é a bandeira ${C.de(pa.nome)}?`;
+  const pedir = async () => { balao(t); await falar(t); };
+  document.getElementById('bt-repete').onclick = () => { pararFala(); pedir(); };
+  pedir();
+  let erros = 0;
+  await new Promise(fim => {
+    caixa.querySelectorAll('.pb-op').forEach(b => b.onclick = async () => {
+      if (caixa.dataset.fim) return; pararFala();
+      if (b.dataset.k === k) {
+        caixa.dataset.fim = 1; b.classList.add('certo'); confete(b); sfx('acerto'); pavPula(); registrar('geo', erros === 0);
+        const c = `Isso! Essa é a bandeira ${C.de(pa.nome)}! Obrigado, comandante!`; balao(c); await falar(c);
+        caixa.remove(); fim();
+      } else {
+        erros++; b.classList.add('errado'); sfx('erro'); setTimeout(() => b.classList.remove('errado'), 900);
+        const e = `Essa é a bandeira ${C.de(C.PAISES[b.dataset.k].nome)}. ${F.tenta}`; balao(e); await falar(e);
+      }
+    });
+  });
+}
+
 /* ---------------- fim da sessão ---------------- */
 function ganharPena(area, motivo) { P.penas.push({area, motivo, data: hoje()}); salvar(); return P.penas.length - 1; }
 async function fimRodada() {
   pararJogo();
   const novas = [];
-  const nomeLugar = a => rodada.modo === 'viagem' ? 'Viagem pelos planetas' : rodada.modo.startsWith('jogo-') ? JOGO[a].nome : AMB[a].nome;
+  const nomeLugar = a => NOME_MODO[rodada.modo] || (rodada.modo.startsWith('jogo-') ? JOGO[a].nome : AMB[a].nome);
   if (rodada.modo === 'missao' && !dia().missao) { dia().missao = true; dia().passo = 0; novas.push(ganharPena('missao', 'Missão do dia')); }
   if (rodada.subiu) novas.push(ganharPena(rodada.subiu, 'Subiu de nível em ' + nomeLugar(rodada.subiu)));
-  const areaModo = rodada.modo === 'viagem' ? 'astro' : rodada.modo.replace('jogo-', '');
+  const areaModo = ({viagem: 'astro', mundo: 'geo', cancao: 'mus'})[rodada.modo] || rodada.modo.replace('jogo-', '');
   if (rodada.modo !== 'missao' && rodada.acertos >= 4 && !novas.length) novas.push(ganharPena(areaModo, nomeLugar(areaModo)));
   const txt = novas.length > 1 ? F.festaPenas : novas.length ? F.festaPena : F.festa;
   const div = document.createElement('div');
