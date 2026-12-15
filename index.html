@@ -2021,8 +2021,10 @@ async function jogoMundo(abertura) {
   ajusta();
   /* o avião começa no último país visitado (ou no mar, perto da América do Sul) */
   const pr = pj.getBoundingClientRect(), mr = mapa.getBoundingClientRect(), fw = fog.offsetWidth, fh = fog.offsetHeight;
-  const sx = origem ? mr.left - pr.left + PA[origem].x / 100 * mr.width : mr.left - pr.left + mr.width * 0.22;
-  const sy = origem ? mr.top - pr.top + PA[origem].y / 100 * mr.height : mr.top - pr.top + mr.height * 0.86;
+  /* sem país anterior: o avião sai do lado oposto do mapa, longe do primeiro destino */
+  const longe = PA[paradas[0]].x < 50 ? 0.86 : 0.12;
+  const sx = origem ? mr.left - pr.left + PA[origem].x / 100 * mr.width : mr.left - pr.left + mr.width * longe;
+  const sy = origem ? mr.top - pr.top + PA[origem].y / 100 * mr.height : mr.top - pr.top + mr.height * 0.82;
   fog.style.left = (sx - fw / 2) + 'px'; fog.style.top = (sy - fh / 2) + 'px'; fog.style.bottom = 'auto';
   const intro = `Oba, ${PL.nome}! ${PL.voce} do aviãozinho, e eu vou de copiloto. Vamos visitar os países!`;
   balao(intro); await falar(intro);
